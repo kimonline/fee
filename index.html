@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>മദ്‌റസ വരിസംഖ്യ സിസ്റ്റം</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --primary: #065f46; --primary-light: #047857; --accent: #0f766e;
+      --danger: #dc2626; --danger-soft: #fef2f2; --warn: #d97706; --warn-soft: #fffbeb;
+      --bg: #f3f6f4; --card: #ffffff; --text: #1f2937; --muted: #6b7280; --border: #e5e7eb; --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Noto Sans Malayalam', system-ui, -apple-system, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.55; min-height: 100vh;
+      display: flex; flex-direction: column;
+    }
+    main.container { max-width: 980px; width: 100%; margin: 0 auto; padding: 14px; flex: 1; }
+    .topbar { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: #fff; padding: 15px 16px; box-shadow: 0 4px 12px rgba(6,95,70,0.18); }
+    .topbar-inner { max-width: 980px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-logo { width: 50px; height: 50px; border-radius: 12px; background: #fff; object-fit: contain; padding: 3px; display: none; flex-shrink: 0; }
+    .brand h1 { font-size: 1.12rem; font-weight: 700; line-height: 1.3; }
+    .brand p { font-size: 0.78rem; opacity: 0.92; }
+    .lock-btn {
+      background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.4); color: #fff;
+      width: 42px; height: 42px; border-radius: 11px; cursor: pointer; font-family: inherit;
+      font-size: 1.15rem; display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0; -webkit-tap-highlight-color: transparent; transition: background 0.15s;
+    }
+    .lock-btn:hover { background: rgba(255,255,255,0.3); }
+    .site-footer {
+      max-width: 980px; width: 100%; margin: 10px auto 0; padding: 14px;
+      text-align: center; font-size: 0.78rem; color: var(--muted); border-top: 1px solid var(--border);
+    }
+    .card { background: var(--card); border-radius: var(--radius); padding: 17px; margin-bottom: 15px; border: 1px solid var(--border); box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+    .card-title { font-size: 1rem; font-weight: 700; color: var(--primary); margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    .helper { font-size: 0.8rem; color: var(--muted); background: #f9fafb; border-left: 3px solid var(--primary-light); padding: 8px 11px; border-radius: 6px; margin-bottom: 12px; }
+    .helper.warn { background: var(--warn-soft); border-left-color: var(--warn); color: #92400e; }
+    .helper.danger { background: var(--danger-soft); border-left-color: var(--danger); color: #991b1b; }
+    label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; color: #374151; }
+    input, select, textarea { width: 100%; padding: 9px 12px; border: 1px solid #d1d5db; border-radius: 10px; font-family: inherit; font-size: 0.9rem; background: #fff; color: var(--text); outline: none; }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary-light); box-shadow: 0 0 0 3px rgba(4,120,87,0.12); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+    .field { margin-bottom: 10px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 15px; border-radius: 10px; border: none; text-decoration: none; font-family: inherit; font-size: 0.86rem; font-weight: 600; cursor: pointer; }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; } .btn-secondary { background: #e5e7eb; color: #1f2937; }
+    .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+    .btn-danger { background: var(--danger); color: #fff; } .btn-wa { background: #16a34a; color: #fff; }
+    .btn-sm { padding: 6px 10px; font-size: 0.77rem; border-radius: 8px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-bottom: 15px; }
+    .stat-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 13px; }
+    .stat-box .lbl { font-size: 0.76rem; color: var(--muted); } .stat-box .val { font-size: 1.3rem; font-weight: 700; margin-top: 3px; color: var(--primary); }
+    .stat-box.red .val { color: var(--danger); } .stat-box.amber .val { color: var(--warn); }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; }
+    .badge-green { background: #d1fae5; color: #065f46; } .badge-red { background: #fee2e2; color: #991b1b; } .badge-gray { background: #e5e7eb; color: #374151; }
+    .sync-bar { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .sync-status { font-size: 0.78rem; color: var(--primary); font-weight: 600; display: flex; align-items: center; gap: 6px; }
+    .pulse-dot { width: 9px; height: 9px; border-radius: 50%; background: #10b981; display: inline-block; }
+    .upi-box { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; background: #ecfdf5; border: 1px solid #6ee7b7; border-radius: 12px; padding: 14px; margin-bottom: 15px; }
+    #pubUpiQr { background: #fff; padding: 8px; border-radius: 10px; border: 1px solid #d1fae5; }
+    .month-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(142px, 1fr)); gap: 9px; }
+    .m-card { border-radius: 11px; padding: 10px; border: 1px solid var(--border); font-size: 0.81rem; }
+    .m-card.paid { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+    .m-card.pending { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+    .m-card.exempt, .m-card.upcoming { background: #f3f4f6; border-color: #d1d5db; color: #4b5563; }
+    .m-card .m-name { font-weight: 700; font-size: 0.88rem; } .m-card .m-amt { font-weight: 700; font-size: 0.98rem; margin: 2px 0; } .m-card .m-meta { font-size: 0.71rem; opacity: 0.88; }
+    .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.77rem; margin-bottom: 10px; }
+    .legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .dot.g { background: #10b981; } .dot.r { background: #ef4444; } .dot.x { background: #9ca3af; }
+    .admin-tabs { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; -webkit-overflow-scrolling: touch; }
+    .tab-btn { padding: 8px 13px; border-radius: 10px; border: 1px solid var(--border); background: #fff; color: var(--text); font-family: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    th, td { padding: 8px 9px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #f9fafb; color: #374151; font-weight: 700; white-space: nowrap; }
+    .fee-check-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 8px; margin: 9px 0; }
+    .fee-check { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 10px; cursor: pointer; background: #fff; }
+    .fee-check input { width: auto; transform: scale(1.15); accent-color: var(--primary); }
+    .fee-check.pending-chk { border-color: #fca5a5; background: #fff5f5; } .fee-check.advance-chk { border-color: #bfdbfe; background: #eff6ff; }
+    .sign-pad-wrap { border: 1.5px dashed #9ca3af; border-radius: 10px; background: #fff; display: inline-block; padding: 4px; touch-action: none; }
+    #signPadCanvas { display: block; cursor: crosshair; touch-action: none; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.58); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 9000; overflow-y: auto; }
+    .modal-backdrop.show { display: flex; }
+    .modal { background: #fff; border-radius: 16px; width: 100%; max-width: 540px; max-height: 92vh; overflow-y: auto; padding: 18px; box-shadow: 0 20px 40px rgba(0,0,0,0.25); }
+    #receiptCanvasArea { background: #fff; border: 2px solid var(--primary); border-radius: 14px; padding: 17px; color: #111827; max-width: 420px; margin: 0 auto 14px; }
+    .rc-head { text-align: center; border-bottom: 1.5px dashed #9ca3af; padding-bottom: 9px; margin-bottom: 9px; }
+    .rc-head img { width: 56px; height: 56px; object-fit: contain; margin-bottom: 4px; }
+    .rc-head h2 { font-size: 1.05rem; color: var(--primary); } .rc-head p { font-size: 0.77rem; color: #4b5563; }
+    .rc-tag { display: inline-block; background: var(--primary); color: #fff; font-size: 0.74rem; font-weight: 700; padding: 2px 12px; border-radius: 999px; margin-top: 5px; }
+    .rc-row { display: flex; justify-content: space-between; font-size: 0.82rem; padding: 3px 0; gap: 10px; }
+    .rc-row .k { color: #4b5563; } .rc-row .v { font-weight: 600; text-align: right; }
+    .rc-total { background: #ecfdf5; border: 1px solid #6ee7b7; border-radius: 10px; padding: 9px 12px; margin: 9px 0; display: flex; justify-content: space-between; font-size: 1.02rem; font-weight: 700; color: var(--primary); }
+    .rc-auth-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 12px; padding-top: 10px; border-top: 1px dashed #d1d5db; }
+    .rc-qr-wrap { text-align: center; } #rcQrBox { display: inline-block; padding: 4px; background: #fff; border: 1px solid #e5e7eb; border-radius: 6px; }
+    .rc-qr-cap { font-size: 0.65rem; color: #4b5563; margin-top: 2px; max-width: 110px; word-break: break-all; }
+    .rc-sign-wrap { text-align: center; margin-left: auto; min-width: 120px; }
+    #rcSignImg { max-height: 48px; max-width: 135px; object-fit: contain; display: none; margin: 0 auto 2px; }
+    .rc-sign-line { border-top: 1px solid #6b7280; padding-top: 3px; font-size: 0.72rem; font-weight: 600; color: #374151; }
+    .rc-foot { text-align: center; font-size: 0.71rem; color: #6b7280; margin-top: 9px; padding-top: 6px; border-top: 1px solid #f3f4f6; }
+    .loader-overlay { position: fixed; inset: 0; background: rgba(255,255,255,0.75); display: none; align-items: center; justify-content: center; z-index: 9500; flex-direction: column; gap: 10px; font-weight: 600; color: var(--primary); }
+    .loader-overlay.show { display: flex; }
+    .spinner { width: 34px; height: 34px; border: 4px solid #d1fae5; border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #111827; color: #fff; padding: 10px 18px; border-radius: 10px; font-size: 0.84rem; z-index: 9999; display: none; max-width: 92vw; text-align: center; }
+    .toast.show { display: block; }
+    .hidden { display: none !important; }
+    #printReportArea { display: none; }
+    @media print {
+      body > *:not(#printReportArea) { display: none !important; }
+      #printReportArea { display: block !important; padding: 10px; background: #fff; color: #000; }
+      #printReportArea table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 10px; }
+      #printReportArea th, #printReportArea td { border: 1px solid #999; padding: 5px 7px; }
+      #printReportArea th { background: #ecfdf5 !important; -webkit-print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="loader" class="loader-overlay"><div class="spinner"></div><div id="loaderText">ലോഡ് ചെയ്യുന്നു...</div></div>
+  <div id="toast" class="toast"></div>
+  <div id="printReportArea"></div>
+
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img id="hdrLogo" class="brand-logo" alt="Logo" />
+        <div>
+          <h1 id="hdrName">മദ്‌റസ വരിസംഖ്യ സിസ്റ്റം</h1>
+          <p id="hdrSub">ഓൺലൈൻ വരിസംഖ്യ പരിശോധനയും മാനേജ്മെന്റും</p>
+        </div>
+      </div>
+      <button type="button" id="adminToggleBtn" class="lock-btn" onclick="openAdminGate()" title="അഡ്മിൻ ലോഗിൻ" aria-label="അഡ്മിൻ ലോഗിൻ">🔒</button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ==================== PUBLIC CHECK VIEW ==================== -->
+    <section id="publicSection">
+      <div class="card">
+        <div class="card-title">വരിസംഖ്യ സ്റ്റാറ്റസ് പരിശോധിക്കുക</div>
+        <div class="helper">മദ്‌റസയിൽ രജിസ്റ്റർ ചെയ്ത <b>10 അക്ക മൊബൈൽ നമ്പറോ</b>, നിങ്ങളുടെ <b>Parent ID-യോ</b> (ഉദാ: P001) നൽകി പരിശോധിക്കുക.</div>
+        <div style="display:flex; gap:8px;">
+          <input id="pubQuery" type="text" placeholder="മൊബൈൽ നമ്പർ അല്ലെങ്കിൽ Parent ID..." onkeydown="if(event.key==='Enter') runPublicCheck()" />
+          <button type="button" class="btn btn-primary" onclick="runPublicCheck()">പരിശോധിക്കുക</button>
+        </div>
+      </div>
+
+      <div id="pubResult" class="hidden">
+        <div class="card">
+          <div class="card-title">
+            <span id="pubParentName">-</span>
+            <div class="btn-row">
+              <span id="pubParentId" class="badge badge-green">-</span>
+              <button type="button" class="btn btn-outline btn-sm" onclick="printParentStatement(STATE.lastPublicLedger)">🖨️ PDF / പ്രിന്റ്</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="exportParentStatementCSV(STATE.lastPublicLedger)">📥 CSV</button>
+            </div>
+          </div>
+          <div class="grid-3" style="font-size:0.85rem; margin-bottom:11px;">
+            <div><span style="color:var(--muted)">മൊബൈൽ:</span> <b id="pubMobile">-</b></div>
+            <div><span style="color:var(--muted)">നിലവിലെ മാസവരിസംഖ്യ:</span> <b id="pubRate">₹0</b></div>
+            <div><span style="color:var(--muted)">സജീവ കുട്ടികൾ:</span> <b id="pubKidsCount">0</b></div>
+          </div>
+          <div style="font-size:0.83rem; font-weight:700; margin-bottom:6px; color:var(--primary);">വിദ്യാർത്ഥികളുടെ വിവരങ്ങൾ:</div>
+          <div id="pubStudentsList" class="table-wrap"></div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box red"><div class="lbl">ആകെ അടയ്ക്കാനുള്ള കുടിശ്ശിക</div><div class="val" id="pubTotalPending">₹0</div></div>
+          <div class="stat-box amber"><div class="lbl">മുൻവർഷ ബാലൻസ് (ബാക്കി)</div><div class="val" id="pubOldBal">₹0</div></div>
+          <div class="stat-box"><div class="lbl">ഈ വർഷം അടച്ച ആകെ തുക</div><div class="val" id="pubYearPaid">₹0</div></div>
+        </div>
+
+        <div id="pubUnpaidAlert" class="helper danger hidden"></div>
+
+        <div id="pubUpiCard" class="upi-box hidden">
+          <div id="pubUpiQr"></div>
+          <div style="flex:1; min-width:200px;">
+            <div style="font-weight:700; color:var(--primary); font-size:0.95rem;">📲 GPay / UPI വഴി ഓൺലൈനായി അടയ്ക്കാം</div>
+            <div id="pubUpiDetails" style="font-size:0.82rem; color:#065f46; margin:4px 0 8px;"></div>
+            <a id="pubUpiPayBtn" href="#" class="btn btn-primary btn-sm">💳 GPay / UPI ആപ്പ് തുറക്കുക</a>
+            <div style="font-size:0.74rem; color:#374151; margin-top:6px;">പണം അടച്ച ശേഷം സ്ക്രീൻഷോട്ട് മദ്‌റസ ഓഫീസിലേക്ക് വാട്സ്ആപ്പിൽ അയക്കുക.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>മാസവരിസംഖ്യ വിവരങ്ങൾ</span>
+            <select id="pubYearSelect" style="width:auto; padding:5px 11px;" onchange="runPublicCheck(this.value)"></select>
+          </div>
+          <div class="legend">
+            <span><i class="dot g"></i> അടച്ചു (Paid)</span>
+            <span><i class="dot r"></i> കുടിശ്ശിക (Unpaid)</span>
+            <span><i class="dot x"></i> ഒഴിവ് / വരാനിരിക്കുന്ന മാസം</span>
+          </div>
+          <div id="pubMonthsGrid" class="month-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">പെയ്മെന്റ് ചരിത്രം (രസീതുകൾ)</div>
+          <div id="pubReceiptsWrap" class="table-wrap"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ADMIN SECTION ==================== -->
+    <section id="adminSection" class="hidden">
+      <div class="sync-bar">
+        <div class="sync-status"><span class="pulse-dot"></span><span id="syncStatusText">ക്ലൗഡ് സിങ്ക് സജ്ജമാണ്</span></div>
+        <div class="btn-row">
+          <a id="openSheetLink" href="#" target="_blank" class="btn btn-outline btn-sm">📊 Google Sheet</a>
+          <button type="button" class="btn btn-primary btn-sm" onclick="runFullCloudSheetSync()">☁️ സിങ്ക്</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="logoutAdmin()">പുറത്തുകടക്കുക</button>
+        </div>
+      </div>
+
+      <div class="admin-tabs">
+        <button type="button" class="tab-btn active" onclick="switchAdminTab('dash', this)">📊 ഡാഷ്‌ബോർഡ്</button>
+        <button type="button" class="tab-btn" onclick="switchAdminTab('collect', this)">💵 ഫീസ് വാങ്ങുക</button>
+        <button type="button" class="tab-btn" onclick="switchAdminTab('remind', this)">📣 ഓർമ്മപ്പെടുത്തൽ</button>
+        <button type="button" class="tab-btn" onclick="switchAdminTab('reports', this)">📑 റിപ്പോർട്ടുകൾ</button>
+        <button type="button" class="tab-btn" onclick="switchAdminTab('parents', this)">👨‍👩‍👧‍👦 രക്ഷിതാക്കൾ</button>
+        <button type="button" class="tab-btn" onclick="switchAdminTab('promote', this)">🎓 പ്രൊമോഷൻ</button>
+        <button type="button" class="tab-btn" onclick="switchAdminTab('settings', this)">⚙️ സെറ്റിംഗ്സ് & സിങ്ക്</button>
+      </div>
+
+      <!-- TAB 1: DASHBOARD -->
+      <div id="tab-dash" class="admin-tab-pane">
+        <div class="stats-grid">
+          <div class="stat-box"><div class="lbl">ഇന്നത്തെ പിരിവ്</div><div class="val" id="stToday">₹0</div></div>
+          <div class="stat-box"><div class="lbl">ഈ മാസത്തെ പിരിവ്</div><div class="val" id="stMonth">₹0</div></div>
+          <div class="stat-box red"><div class="lbl">ആകെ കുടിശ്ശിക</div><div class="val" id="stPending">₹0</div></div>
+          <div class="stat-box"><div class="lbl">രക്ഷിതാക്കൾ / കുട്ടികൾ</div><div class="val" id="stCounts">0 / 0</div></div>
+        </div>
+        <div class="card">
+          <div class="card-title">
+            <span>കുടിശ്ശികയുള്ളവരുടെ പട്ടിക</span>
+            <div class="btn-row">
+              <button type="button" class="btn btn-outline btn-sm" onclick="printPendingReport()">🖨️ പ്രിന്റ് / PDF</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="exportPendingCSV()">📥 CSV</button>
+            </div>
+          </div>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <select id="pendingBranchFilter" onchange="renderPendingTable()"><option value="">എല്ലാ ബ്രാഞ്ചുകളും</option></select>
+            <input id="pendingSearch" type="text" placeholder="പേര്, മൊബൈൽ, Parent ID തിരയുക..." oninput="renderPendingTable()" />
+          </div>
+          <div id="pendingTableWrap" class="table-wrap"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">അവസാന രസീതുകൾ</div>
+          <div id="recentReceiptsWrap" class="table-wrap"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: FEE COLLECTION -->
+      <div id="tab-collect" class="admin-tab-pane hidden">
+        <div class="card">
+          <div class="card-title">വരിസംഖ്യ സ്വീകരിക്കുക</div>
+          <div class="helper">രക്ഷിതാവിനെ തിരഞ്ഞെടുത്ത് പണം നൽകുന്ന മാസങ്ങൾ ടിക്ക് ചെയ്യുക. ഹാർഡ് കോപ്പി രസീത് ബുക്കിലെ നമ്പർ എഡിറ്റ് ചെയ്ത് നൽകാം.</div>
+          <div class="field">
+            <label>രക്ഷിതാവിനെ തിരയുക</label>
+            <input id="colParentSearch" type="text" placeholder="പേര്, മൊബൈൽ നമ്പർ, അല്ലെങ്കിൽ P001..." oninput="filterCollectParents()" />
+            <div id="colSearchResults" style="margin-top:6px;"></div>
+          </div>
+        </div>
+
+        <div id="collectWorkArea" class="card hidden">
+          <div class="card-title"><span id="colPName">-</span><span id="colPId" class="badge badge-green">-</span></div>
+          <div id="colPInfo" style="font-size:0.83rem; color:var(--muted); margin-bottom:10px;"></div>
+          <div style="font-weight:700; font-size:0.87rem; color:var(--danger); margin-top:6px;">കുടിശ്ശികയുള്ള മാസങ്ങൾ:</div>
+          <div id="colPendingMonths" class="fee-check-grid"></div>
+          <details style="margin:9px 0;">
+            <summary style="cursor:pointer; font-size:0.84rem; font-weight:600; color:var(--accent);">+ അഡ്വാൻസ് മാസങ്ങൾ (മുൻകൂർ അടയ്ക്കാൻ)</summary>
+            <div id="colUpcomingMonths" class="fee-check-grid"></div>
+          </details>
+          <div id="colOldBalBox" class="field hidden" style="background:var(--warn-soft); padding:10px; border-radius:10px; margin-top:9px;">
+            <label>മുൻവർഷ കുടിശ്ശികയിൽ നിന്ന് ഇപ്പോൾ അടയ്ക്കുന്ന തുക (ബാക്കി: ₹<span id="colOldBalRem">0</span>)</label>
+            <input id="colOldBalPay" type="number" min="0" value="0" oninput="recalcCollectTotal()" />
+          </div>
+          <hr style="border:none; border-top:1px solid var(--border); margin:12px 0;" />
+          <div class="grid-2">
+            <div class="field"><label>രസീത് നമ്പർ (ഹാർഡ് കോപ്പി നമ്പർ നൽകാം)</label><input id="colReceiptNo" type="text" /></div>
+            <div class="field"><label>തീയതി</label><input id="colDate" type="date" /></div>
+            <div class="field">
+              <label>പണമടച്ച രീതി</label>
+              <select id="colMode"><option value="Cash">Cash (നേരിട്ട്)</option><option value="GPay / UPI">GPay / UPI</option><option value="Bank Transfer">Bank Transfer</option></select>
+            </div>
+            <div class="field"><label>പണം കൈപ്പറ്റിയ ആളുടെ പേര്</label><input id="colCollector" type="text" placeholder="ഉദാ: ഉസ്താദ് അഹമ്മദ്" /></div>
+          </div>
+          <div class="rc-total"><span>ആകെ അടയ്ക്കുന്ന തുക</span><span id="colGrandTotal">₹0</span></div>
+          <button type="button" class="btn btn-primary" style="width:100%; padding:12px;" onclick="submitCollection()">✅ സേവ് ചെയ്ത് രസീത് തയ്യാറാക്കുക</button>
+        </div>
+      </div>
+
+      <!-- TAB 3: REMINDERS -->
+      <div id="tab-remind" class="admin-tab-pane hidden">
+        <div class="card">
+          <div class="card-title">📢 മാസാരംഭ പൊതു ഓർമ്മപ്പെടുത്തൽ (വാട്സ്ആപ്പ് ഗ്രൂപ്പിലേക്ക്)</div>
+          <div class="field"><textarea id="groupReminderMsg" rows="6"></textarea></div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary btn-sm" onclick="copyGroupReminder()">📋 കോപ്പി</button>
+            <button type="button" class="btn btn-wa btn-sm" onclick="shareGroupReminderWA()">💬 വാട്സ്ആപ്പ് ഷെയർ</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="resetGroupReminderTemplate()">🔄 ഡിഫോൾട്ട്</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">💬 വ്യക്തിഗത വാട്സ്ആപ്പ് ഓർമ്മപ്പെടുത്തൽ</div>
+          <div class="grid-3" style="margin-bottom:10px;">
+            <div class="field"><label>ആർക്കാണ്?</label><select id="remAudience" onchange="onReminderAudienceChange()"><option value="pending">കുടിശ്ശികയുള്ളവർക്ക് മാത്രം</option><option value="all">എല്ലാ സജീവ രക്ഷിതാക്കൾക്കും (മാസാരംഭം)</option></select></div>
+            <div class="field"><label>ബ്രാഞ്ച്</label><select id="remBranchFilter" onchange="renderReminderList()"><option value="">എല്ലാ ബ്രാഞ്ചുകളും</option></select></div>
+            <div class="field"><label>തിരയുക</label><input id="remSearch" type="text" placeholder="പേര് / മൊബൈൽ..." oninput="renderReminderList()" /></div>
+          </div>
+          <details style="margin-bottom:12px;">
+            <summary style="cursor:pointer; font-size:0.83rem; font-weight:600; color:var(--primary);">✏️ മെസ്സേജ് എഡിറ്റ് ചെയ്യുക</summary>
+            <div style="margin-top:8px;"><textarea id="remCustomTemplate" rows="5"></textarea></div>
+          </details>
+          <div id="remListWrap" class="table-wrap"></div>
+        </div>
+      </div>
+
+      <!-- TAB 4: REPORTS -->
+      <div id="tab-reports" class="admin-tab-pane hidden">
+        <div class="card">
+          <div class="card-title">
+            <span>📊 പ്രതിമാസ / വാർഷിക കളക്ഷൻ റിപ്പോർട്ട്</span>
+            <div class="btn-row">
+              <button type="button" class="btn btn-outline btn-sm" onclick="printCollectionReport()">🖨️ പ്രിന്റ് / PDF</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="exportCollectionCSV()">📥 CSV</button>
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="field"><label>റിപ്പോർട്ട് രീതി</label><select id="repPeriodType" onchange="onRepPeriodTypeChange()"><option value="month">പ്രതിമാസ റിപ്പോർട്ട്</option><option value="year">വാർഷിക റിപ്പോർട്ട്</option><option value="custom">തീയതികൾ തിരഞ്ഞെടുക്കുക</option><option value="all">എല്ലാം</option></select></div>
+            <div class="field" id="repMonthBox"><label>മാസം</label><input id="repMonth" type="month" onchange="renderCollectionReport()" /></div>
+            <div class="field hidden" id="repYearBox"><label>വർഷം</label><input id="repYear" type="number" min="2020" max="2040" onchange="renderCollectionReport()" /></div>
+            <div class="field hidden" id="repFromBox"><label>മുതൽ</label><input id="repFrom" type="date" onchange="renderCollectionReport()" /></div>
+            <div class="field hidden" id="repToBox"><label>വരെ</label><input id="repTo" type="date" onchange="renderCollectionReport()" /></div>
+            <div class="field"><label>ബ്രാഞ്ച്</label><select id="repBranch" onchange="renderCollectionReport()"><option value="">എല്ലാ ബ്രാഞ്ചുകളും</option></select></div>
+            <div class="field"><label>രീതി</label><select id="repMode" onchange="renderCollectionReport()"><option value="">എല്ലാം</option><option value="Cash">Cash</option><option value="GPay / UPI">GPay / UPI</option><option value="Bank Transfer">Bank Transfer</option></select></div>
+          </div>
+          <div class="stats-grid" style="margin-top:8px;">
+            <div class="stat-box"><div class="lbl">ആകെ പിരിവ്</div><div class="val" id="repSumTotal">₹0</div></div>
+            <div class="stat-box"><div class="lbl">Cash / UPI / Bank</div><div class="val" style="font-size:0.92rem;" id="repSumModes">-</div></div>
+            <div class="stat-box"><div class="lbl">ആകെ രസീതുകൾ</div><div class="val" id="repRecCount">0</div></div>
+          </div>
+          <div id="collectionReportTableWrap" class="table-wrap"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">👨‍👩‍👧‍👦 രക്ഷിതാവിന്റെ പെയ്മെന്റ് റിപ്പോർട്ട് (Parent Statement)</div>
+          <div class="field"><input id="repParentSearch" type="text" placeholder="രക്ഷിതാവിന്റെ പേര്, മൊബൈൽ, Parent ID..." oninput="filterReportParents()" /><div id="repParentResults" style="margin-top:6px;"></div></div>
+          <div id="repParentStatementBox" class="hidden" style="border:1px solid var(--border); border-radius:12px; padding:14px; margin-top:10px; background:#fafafa;">
+            <div class="card-title">
+              <span id="rpName">-</span>
+              <div class="btn-row">
+                <button type="button" class="btn btn-outline btn-sm" onclick="printParentStatement(STATE.selectedReportLedger)">🖨️ പ്രിന്റ് / PDF</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="exportParentStatementCSV(STATE.selectedReportLedger)">📥 CSV</button>
+              </div>
+            </div>
+            <div id="rpSummary" style="font-size:0.84rem; margin-bottom:10px;"></div>
+            <div id="rpTableWrap" class="table-wrap"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: PARENTS & STUDENTS -->
+      <div id="tab-parents" class="admin-tab-pane hidden">
+        <div class="card">
+          <div class="card-title"><span>രക്ഷിതാക്കളും വിദ്യാർത്ഥികളും</span><button type="button" class="btn btn-primary btn-sm" onclick="openNewParentModal()">+ പുതിയ രക്ഷിതാവ് & അഡ്മിഷൻ</button></div>
+          <input id="psSearch" type="text" placeholder="രക്ഷിതാവിന്റെയോ കുട്ടിയുടെയോ പേര്, മൊബൈൽ, Parent ID..." oninput="renderParentsList()" style="margin-bottom:12px;" />
+          <div id="parentsListContainer"></div>
+        </div>
+      </div>
+
+      <!-- TAB 6: BULK PROMOTION -->
+      <div id="tab-promote" class="admin-tab-pane hidden">
+        <div class="card">
+          <div class="card-title">പുതിയ വർഷത്തെ ക്ലാസ് മാറ്റം (ശവ്വാൽ അപ്‌ഡേറ്റ്)</div>
+          <div class="helper warn">പുതിയ അധ്യയന വർഷത്തിൽ ഒരിക്കൽ മാത്രം ഉപയോഗിക്കുക. ചെറിയ ബ്രാഞ്ചിലെ അവസാന ക്ലാസ് കഴിഞ്ഞവരെ കേന്ദ്ര മദ്‌റസയിലേക്ക് മാറ്റാനോ 'Passed Out' ആക്കാനോ സാധിക്കും.</div>
+          <div class="grid-2" style="margin-bottom:12px;">
+            <div class="field"><label>ബ്രാഞ്ച്</label><select id="promoBranchFilter" onchange="renderPromotionPreview()"></select></div>
+            <div class="field"><label>ഫീസ് മാറ്റം പ്രാബല്യത്തിൽ വരുന്ന മാസം</label><input id="promoEffMonth" type="month" /></div>
+          </div>
+          <div id="promoTableWrap" class="table-wrap"></div>
+          <div style="margin-top:14px;"><button type="button" class="btn btn-primary" onclick="executeBulkPromotion()">🎓 ക്ലാസ് കയറ്റം നൽകുക</button></div>
+        </div>
+      </div>
+
+      <!-- TAB 7: SETTINGS, HEADER/FOOTER, QR, SIGNATURE & SYNC -->
+      <div id="tab-settings" class="admin-tab-pane hidden">
+        <div class="card">
+          <div class="card-title">☁️ ക്ലൗഡ് സിങ്ക്, ഷീറ്റ് ഓട്ടോ സിങ്ക് & GitHub ഹോസ്റ്റിംഗ്</div>
+          <div class="grid-2" style="margin-bottom:14px;">
+            <div style="border:1px solid var(--border); border-radius:11px; padding:12px; background:#f9fafb;">
+              <div style="font-weight:700; font-size:0.88rem; margin-bottom:5px;">⚡ Google Sheet ഓട്ടോ സിങ്ക്</div>
+              <div class="btn-row">
+                <span id="sheetAutoSyncBadge" class="badge badge-gray">പരിശോധിക്കുന്നു...</span>
+                <button type="button" id="toggleSheetAutoSyncBtn" class="btn btn-outline btn-sm" onclick="toggleSheetAutoSync()">ഓൺ / ഓഫ്</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="runFullCloudSheetSync()">ഇപ്പോൾ സിങ്ക്</button>
+              </div>
+            </div>
+            <div style="border:1px solid var(--border); border-radius:11px; padding:12px; background:#f9fafb;">
+              <div style="font-weight:700; font-size:0.88rem; margin-bottom:5px;">🔄 ആപ്പ് ക്ലൗഡ് ഓട്ടോ സിങ്ക്</div>
+              <div class="btn-row">
+                <span id="appAutoSyncBadge" class="badge badge-green">ON</span>
+                <button type="button" class="btn btn-outline btn-sm" onclick="toggleAppAutoSync()">മാറ്റുക</button>
+                <a id="openSheetLink2" href="#" target="_blank" class="btn btn-secondary btn-sm">📊 Google Sheet</a>
+              </div>
+            </div>
+          </div>
+          <div style="border:1px solid #a7f3d0; background:#ecfdf5; border-radius:12px; padding:13px;">
+            <div style="font-weight:700; font-size:0.9rem; color:var(--primary); margin-bottom:6px;">🚀 GitHub Pages-നുള്ള index.html ഡൗൺലോഡ് ചെയ്യുക</div>
+            <div class="field"><input id="ghScriptUrlInput" type="url" placeholder="https://script.google.com/macros/s/..../exec" /></div>
+            <button type="button" class="btn btn-primary" onclick="downloadGithubIndex()">📥 GitHub-നുള്ള index.html ഡൗൺലോഡ്</button>
+          </div>
+        </div>
+
+        <!-- Central Madrasa Info + Website Header & Footer + QR + Signature -->
+        <div class="card">
+          <div class="card-title">🕌 വെബ്സൈറ്റ് ഹെഡർ, ഫൂട്ടർ, മദ്‌റസ വിവരങ്ങൾ, QR & ഒപ്പ്</div>
+
+          <div style="background:#ecfdf5; border:1px solid #a7f3d0; border-radius:11px; padding:12px; margin-bottom:13px;">
+            <div style="font-weight:700; font-size:0.88rem; color:var(--primary); margin-bottom:8px;">🖥️ വെബ്സൈറ്റ് ഹെഡറും ഫൂട്ടറും എഡിറ്റ് ചെയ്യുക</div>
+            <div class="grid-2">
+              <div class="field">
+                <label>ഹെഡർ ടൈറ്റിൽ (മുകളിൽ പ്രധാനമായി കാണുന്നത്)</label>
+                <input id="setHeaderTitle" type="text" placeholder="ഉദാ: മദ്‌റസത്തുൽ ഇസ്‌ലാം, പൂക്കാട്ടിരി" />
+              </div>
+              <div class="field">
+                <label>ഹെഡർ സബ്‌ടൈറ്റിൽ (ടൈറ്റിലിന് താഴെ കാണുന്നത്)</label>
+                <input id="setHeaderSub" type="text" placeholder="ഉദാ: ഓൺലൈൻ വരിസംഖ്യ പോർട്ടൽ" />
+              </div>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label>പേജ് ഫൂട്ടർ (വെബ്സൈറ്റിന്റെ ഏറ്റവും താഴെ കാണുന്നത്)</label>
+              <input id="setPageFooter" type="text" placeholder="ഉദാ: © മദ്‌റസത്തുൽ ഇസ്‌ലാം | എല്ലാ അവകാശങ്ങളും നിക്ഷിപ്തം" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field"><label>മദ്‌റസയുടെ പേര് (രസീതിലും റിപ്പോർട്ടിലും)</label><input id="setName" type="text" /></div>
+            <div class="field"><label>സ്ഥലം</label><input id="setPlace" type="text" /></div>
+            <div class="field"><label>പ്രധാന രജിസ്റ്റർ നമ്പർ</label><input id="setRegNo" type="text" /></div>
+            <div class="field"><label>ഓഫീസ് ഫോൺ നമ്പർ</label><input id="setPhone" type="text" /></div>
+            <div class="field"><label>അവസാന രസീത് നമ്പർ</label><input id="setLastRec" type="text" /></div>
+            <div class="field"><label>പബ്ലിക് വെബ്സൈറ്റ് ലിങ്ക് (GitHub URL)</label><input id="setPubSiteUrl" type="url" placeholder="https://yourname.github.io/madrasa-fee/" /></div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label>രസീത് അടിക്കുറിപ്പ് (Receipt Footer)</label><input id="setFooter" type="text" /></div>
+            <div class="field"><label>പുതിയ അഡ്മിൻ PIN (മാറ്റണമെങ്കിൽ മാത്രം - കുറഞ്ഞത് 4 അക്കം)</label><input id="setNewPin" type="password" placeholder="പുതിയ PIN..." /></div>
+          </div>
+
+          <hr style="border:none; border-top:1px solid var(--border); margin:12px 0;" />
+
+          <div class="grid-2">
+            <div class="field"><label>മദ്‌റസയുടെ UPI ID (GPay / PhonePe)</label><input id="setUpiId" type="text" placeholder="ഉദാ: madrasa@oksbi" /></div>
+            <div class="field">
+              <label>ഡിജിറ്റൽ രസീതിലെ QR കോഡ്</label>
+              <select id="setQrMode"><option value="verify">രസീത് വെരിഫിക്കേഷൻ QR</option><option value="upi">മദ്‌റസയുടെ UPI പേയ്‌മെന്റ് QR</option><option value="none">QR കോഡ് വേണ്ട</option></select>
+            </div>
+          </div>
+
+          <hr style="border:none; border-top:1px solid var(--border); margin:12px 0;" />
+
+          <div class="grid-2">
+            <div class="field">
+              <label>മദ്‌റസ ലോഗോ അപ്‌ലോഡ് ചെയ്യുക</label>
+              <input id="setLogoFile" type="file" accept="image/*" onchange="handleImageUpload(this, 'central')" />
+              <div style="margin-top:8px; display:flex; align-items:center; gap:10px;">
+                <img id="setLogoPreview" style="width:52px; height:52px; object-fit:contain; border:1px solid var(--border); border-radius:8px; display:none;" />
+                <button type="button" class="btn btn-secondary btn-sm" onclick="clearCentralLogo()">ലോഗോ നീക്കം ചെയ്യുക</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>ഡിജിറ്റൽ ഒപ്പിന് താഴെയുള്ള പേര് / പദവി</label>
+              <input id="setSignLabel" type="text" placeholder="ഉദാ: സദർ മുഅല്ലിം / സെക്രട്ടറി" />
+              <label style="margin-top:8px;">ഒപ്പിന്റെ ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക (അല്ലെങ്കിൽ താഴെ വരയ്ക്കുക)</label>
+              <input id="setSignFile" type="file" accept="image/*" onchange="handleImageUpload(this, 'signature')" />
+            </div>
+          </div>
+
+          <div style="background:#f9fafb; border:1px solid var(--border); border-radius:11px; padding:11px; margin-bottom:12px;">
+            <div style="font-size:0.82rem; font-weight:700; margin-bottom:6px;">✍️ വിരൽ / മൗസ് ഉപയോഗിച്ച് ഡിജിറ്റൽ ഒപ്പ് വരയ്ക്കുക:</div>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px;">
+              <div class="sign-pad-wrap"><canvas id="signPadCanvas" width="240" height="86"></canvas></div>
+              <div>
+                <div class="btn-row" style="margin-bottom:8px;">
+                  <button type="button" class="btn btn-outline btn-sm" onclick="applySignaturePad()">✅ ഈ ഒപ്പ് ഉപയോഗിക്കുക</button>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="clearSignaturePad()">🧹 മായ്ക്കുക</button>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <img id="setSignPreview" style="max-height:46px; max-width:130px; object-fit:contain; border:1px solid var(--border); border-radius:6px; background:#fff; padding:2px; display:none;" />
+                  <button type="button" class="btn btn-danger btn-sm" onclick="clearSavedSignature()">ഒപ്പ് ഒഴിവാക്കുക</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary" onclick="saveCentralSettings()">💾 എല്ലാ വിവരങ്ങളും സേവ് ചെയ്യുക</button>
+        </div>
+
+        <!-- Branches -->
+        <div class="card">
+          <div class="card-title"><span>ബ്രാഞ്ചുകളും ക്ലാസുകളും</span><button type="button" class="btn btn-primary btn-sm" onclick="openBranchModal(null)">+ പുതിയ ബ്രാഞ്ച്</button></div>
+          <div id="branchesListWrap" class="table-wrap"></div>
+        </div>
+
+        <!-- Dynamic Fee Slabs -->
+        <div class="card">
+          <div class="card-title">മാസവരിസംഖ്യ നിരക്കുകൾ (Dynamic Fee Slabs)</div>
+          <div id="ratesHistoryWrap" class="table-wrap" style="margin-bottom:14px;"></div>
+          <div style="background:#f9fafb; padding:13px; border-radius:12px; border:1px solid var(--border);">
+            <div style="font-weight:700; font-size:0.88rem; margin-bottom:9px; color:var(--primary);">പുതിയ ഫീസ് നിരക്ക് ചേർക്കുക / പുതുക്കുക</div>
+            <div class="grid-2">
+              <div class="field"><label>പ്രാബല്യ മാസം</label><input id="rateEffMonth" type="month" /></div>
+              <div class="field"><label>കുറിപ്പ്</label><input id="rateNote" type="text" placeholder="ഉദാ: 2027 കമ്മിറ്റി നിരക്ക്" /></div>
+            </div>
+            <div id="slabInputsWrap" class="grid-3" style="margin-bottom:8px;"></div>
+            <div class="btn-row" style="margin-bottom:10px;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="addSlabInput()">+ അടുത്ത നിരക്ക് ചേർക്കുക</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="removeSlabInput()">- അവസാന നിരക്ക് ഒഴിവാക്കുക</button>
+            </div>
+            <div class="field"><label>അധികമുള്ള ഓരോ കുട്ടിക്കും (₹) — 0 നൽകിയാൽ അവസാന തുക പരിധിയാകും</label><input id="rateExtraKid" type="number" min="0" value="0" /></div>
+            <button type="button" class="btn btn-primary" onclick="saveNewRate()">💾 പുതിയ നിരക്ക് സേവ് ചെയ്യുക</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Editable Page Footer -->
+  <footer id="pageFooter" class="site-footer">© മദ്‌റസ വരിസംഖ്യ മാനേജ്മെന്റ് സിസ്റ്റം</footer>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <div id="pinModal" class="modal-backdrop">
+    <div class="modal" style="max-width:350px;">
+      <div class="card-title">അഡ്മിൻ ലോഗിൻ</div>
+      <div class="helper">അഡ്മിൻ PIN നൽകുക. (തുടക്കത്തിൽ ഡിഫോൾട്ട് PIN: <b>1234</b>)</div>
+      <div class="field"><input id="pinInput" type="password" inputmode="numeric" placeholder="PIN..." onkeydown="if(event.key==='Enter') submitAdminLogin()" /></div>
+      <div class="btn-row" style="justify-content:flex-end;">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('pinModal')">റദ്ദാക്കുക</button>
+        <button type="button" class="btn btn-primary" onclick="submitAdminLogin()">ലോഗിൻ</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="receiptModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="card-title"><span>വരിസംഖ്യ രസീത്</span><button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('receiptModal')">✕ അടയ്ക്കുക</button></div>
+      <div id="receiptCanvasArea">
+        <div class="rc-head"><img id="rcLogo" style="display:none;" /><h2 id="rcMadrasaName">-</h2><p id="rcMadrasaSub">-</p><span class="rc-tag">വരിസംഖ്യ രസീത്</span></div>
+        <div class="rc-row"><span class="k">രസീത് നമ്പർ:</span><span class="v" id="rcNo">-</span></div>
+        <div class="rc-row"><span class="k">തീയതി:</span><span class="v" id="rcDate">-</span></div>
+        <div class="rc-row"><span class="k">രക്ഷിതാവ്:</span><span class="v" id="rcParent">-</span></div>
+        <div class="rc-row"><span class="k">കുട്ടികൾ:</span><span class="v" id="rcKids">-</span></div>
+        <div class="rc-row"><span class="k">അടച്ച വിവരം:</span><span class="v" id="rcMonths">-</span></div>
+        <div class="rc-row"><span class="k">രീതി / കൈപ്പറ്റിയത്:</span><span class="v" id="rcModeCol">-</span></div>
+        <div class="rc-total"><span>ആകെ അടച്ച തുക</span><span id="rcTotal">₹0</span></div>
+        <div class="rc-row"><span class="k">ബാക്കി കുടിശ്ശിക:</span><span class="v" style="color:var(--danger);" id="rcRem">₹0</span></div>
+        <div class="rc-auth-row">
+          <div id="rcQrWrap" class="rc-qr-wrap"><div id="rcQrBox"></div><div id="rcQrCaption" class="rc-qr-cap"></div></div>
+          <div class="rc-sign-wrap"><img id="rcSignImg" alt="Signature" /><div id="rcSignLabel" class="rc-sign-line">അധികൃതരുടെ ഒപ്പ്</div></div>
+        </div>
+        <div class="rc-foot" id="rcFooter">-</div>
+      </div>
+      <div class="btn-row" style="justify-content:center;">
+        <button type="button" class="btn btn-wa" onclick="shareWhatsAppText()">💬 വാട്സ്ആപ്പ് ടെക്സ്റ്റ്</button>
+        <button type="button" class="btn btn-primary" onclick="shareReceiptImage()">🖼️ ഇമേജ് ഷെയർ</button>
+        <button type="button" class="btn btn-outline" onclick="downloadReceiptImage()">⬇️ ഇമേജ് ഡൗൺലോഡ്</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="parentModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="card-title"><span id="pmTitle">പുതിയ രക്ഷിതാവ്</span><button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('parentModal')">✕</button></div>
+      <input type="hidden" id="pmIsNew" /><input type="hidden" id="pmParentId" />
+      <div class="grid-2">
+        <div class="field"><label>രക്ഷിതാവിന്റെ പേര് *</label><input id="pmName" type="text" /></div>
+        <div class="field"><label>മൊബൈൽ നമ്പർ (10 അക്കം) *</label><input id="pmMobile" type="tel" maxlength="10" /></div>
+        <div class="field"><label>മുൻവർഷ കുടിശ്ശിക (₹)</label><input id="pmOldBal" type="number" min="0" value="0" /></div>
+        <div class="field"><label>പ്രത്യേക ഫീസ് ഇളവ്</label><input id="pmCustomFee" type="number" min="0" placeholder="ഒഴിച്ചിട്ടാൽ സാധാരണ നിരക്ക്" /></div>
+      </div>
+      <div id="pmFirstStudentBox" style="background:#f9fafb; padding:11px; border-radius:10px; border:1px solid var(--border); margin-top:6px;">
+        <div style="font-weight:700; font-size:0.85rem; color:var(--primary); margin-bottom:7px;">ആദ്യ വിദ്യാർത്ഥിയുടെ വിവരം</div>
+        <div class="grid-2">
+          <div class="field"><label>കുട്ടിയുടെ പേര്</label><input id="pmStName" type="text" /></div>
+          <div class="field"><label>ഫീസ് തുടങ്ങേണ്ട മാസം</label><input id="pmEffMonth" type="month" /></div>
+          <div class="field"><label>ബ്രാഞ്ച്</label><select id="pmStBranch" onchange="populateClassesForSelect('pmStBranch','pmStClass')"></select></div>
+          <div class="field"><label>ക്ലാസ്</label><select id="pmStClass"></select></div>
+        </div>
+      </div>
+      <div class="btn-row" style="justify-content:flex-end; margin-top:12px;">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('parentModal')">റദ്ദാക്കുക</button>
+        <button type="button" class="btn btn-primary" onclick="submitParentForm()">💾 സേവ് ചെയ്യുക</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="studentModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="card-title"><span id="smTitle">വിദ്യാർത്ഥി</span><button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('studentModal')">✕</button></div>
+      <div id="smHelper" class="helper"></div>
+      <input type="hidden" id="smMode" /><input type="hidden" id="smParentId" /><input type="hidden" id="smStudentId" />
+      <div id="smNameWrap" class="field"><label>കുട്ടിയുടെ പേര് *</label><input id="smName" type="text" /></div>
+      <div id="smBranchClassWrap" class="grid-2">
+        <div class="field"><label>ബ്രാഞ്ച് *</label><select id="smBranch" onchange="populateClassesForSelect('smBranch','smClass')"></select></div>
+        <div class="field"><label>ക്ലാസ് *</label><select id="smClass"></select></div>
+      </div>
+      <div id="smMonthWrap" class="field"><label id="smMonthLabel">പ്രാബല്യ മാസം *</label><input id="smEffMonth" type="month" /></div>
+      <div class="btn-row" style="justify-content:flex-end; margin-top:12px;">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('studentModal')">റദ്ദാക്കുക</button>
+        <button type="button" class="btn btn-primary" onclick="submitStudentForm()">💾 സേവ് ചെയ്യുക</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="branchModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="card-title"><span id="bmTitle">ബ്രാഞ്ച്</span><button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('branchModal')">✕</button></div>
+      <div class="helper">സ്ഥലം, ഫോൺ, ലോഗോ എന്നിവ ഒഴിച്ചിട്ടാൽ കേന്ദ്ര മദ്‌റസയുടെ വിവരങ്ങൾ തനിയെ ഉപയോഗിക്കും.</div>
+      <input type="hidden" id="bmIsNew" /><input type="hidden" id="bmOldRegNo" />
+      <div class="grid-2">
+        <div class="field"><label>രജിസ്റ്റർ നമ്പർ *</label><input id="bmRegNo" type="text" /></div>
+        <div class="field"><label>ബ്രാഞ്ചിന്റെ പേര് *</label><input id="bmName" type="text" /></div>
+        <div class="field"><label>സ്ഥലം (ഐച്ഛികം)</label><input id="bmPlace" type="text" /></div>
+        <div class="field"><label>ഫോൺ നമ്പർ (ഐച്ഛികം)</label><input id="bmPhone" type="text" /></div>
+      </div>
+      <div class="field"><label>ക്ലാസുകൾ (കോമ ഇട്ട് നൽകുക) *</label><input id="bmClasses" type="text" placeholder="1,2,3,4,5,6,7,8,9,10" /></div>
+      <div class="field"><label>സ്റ്റാറ്റസ്</label><select id="bmStatus"><option value="Active">Active</option><option value="Inactive">Inactive</option></select></div>
+      <div class="field">
+        <label>ബ്രാഞ്ച് ലോഗോ (ഐച്ഛികം)</label>
+        <input id="bmLogoFile" type="file" accept="image/*" onchange="handleImageUpload(this, 'branch')" />
+        <img id="bmLogoPreview" style="width:48px; height:48px; object-fit:contain; margin-top:6px; border:1px solid var(--border); border-radius:8px; display:none;" />
+      </div>
+      <div class="btn-row" style="justify-content:flex-end; margin-top:12px;">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('branchModal')">റദ്ദാക്കുക</button>
+        <button type="button" class="btn btn-primary" onclick="submitBranchForm()">💾 സേവ് ചെയ്യുക</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyGUUlFb9oA6WG2_N47veuZi7Tmm-xHVFLXlfFtHvizYpcc2xSNL-r1purHTswd13ZZ/exec';
+  const ML_MONTHS = ['ജനുവരി','ഫെബ്രുവരി','മാർച്ച്','ഏപ്രിൽ','മേയ്','ജൂൺ','ജൂലൈ','ഓഗസ്റ്റ്','സെപ്റ്റംബർ','ഒക്ടോബർ','നവംബർ','ഡിസംബർ'];
+  let CLEAN_INITIAL_HTML = '';
+
+  let STATE = {
+    pin: '', pubInfo: null, adminData: null, lastPublicLedger: null,
+    selectedCollectLedger: null, selectedReportLedger: null, lastReceipt: null,
+    centralLogoData: '', signatureData: '', branchLogoData: '', branchKeepOldLogo: true,
+    slabValues: [150, 300], appAutoSyncOn: true, autoSyncTimer: null, lastSyncMs: 0,
+    sentReminders: new Set(), filteredCollectionRows: []
+  };
+
+  function safeGet(k) { try { return window.localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function safeSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
+  function showLoader(msg) { document.getElementById('loaderText').textContent = msg || 'ലോഡ് ചെയ്യുന്നു...'; document.getElementById('loader').classList.add('show'); }
+  function hideLoader() { document.getElementById('loader').classList.remove('show'); }
+  function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3600); }
+  function openModal(id) { window.scrollTo(0, 0); document.getElementById(id).classList.add('show'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+  function formatYMText(ym) {
+    if (!ym || !ym.includes('-')) return ym || '';
+    const [y, m] = ym.split('-');
+    return (ML_MONTHS[parseInt(m, 10) - 1] || m) + ' ' + y;
+  }
+
+  function esc(s) {
+    return String(s === null || s === undefined ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function apiCall(action, payload = {}, loaderMsg = 'ലോഡ് ചെയ്യുന്നു...', silent = false) {
+    if (!silent) showLoader(loaderMsg);
+    return new Promise((resolve, reject) => {
+      const done = (res) => {
+        if (!silent) hideLoader();
+        if (res && res.ok) resolve(res);
+        else { const err = (res && res.error) ? res.error : 'ബന്ധപ്പെടാൻ കഴിഞ്ഞില്ല.'; if (!silent) toast(err); reject(new Error(err)); }
+      };
+      const fail = (err) => {
+        if (!silent) hideLoader();
+        if (!silent) toast('കണക്ഷൻ പിശക്: ' + (err.message || err));
+        reject(err);
+      };
+      if (SCRIPT_URL) {
+        fetch(SCRIPT_URL, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action, ...payload })
+        }).then(r => r.json()).then(done).catch(fail);
+      } else if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run.withSuccessHandler(done).withFailureHandler(fail).clientCall(action, payload);
+      } else {
+        if (!silent) { hideLoader(); toast('SCRIPT_URL നൽകിയിട്ടില്ല!'); }
+        reject(new Error('Missing SCRIPT_URL'));
+      }
+    });
+  }
+
+  /* ==================== SIGNATURE PAD & INIT ==================== */
+  let signDrawing = false;
+  function initSignaturePad() {
+    const canvas = document.getElementById('signPadCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const getPos = (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const cx = e.touches ? e.touches[0].clientX : e.clientX;
+      const cy = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: (cx - rect.left) * (canvas.width / rect.width), y: (cy - rect.top) * (canvas.height / rect.height) };
+    };
+    const start = (e) => { e.preventDefault(); signDrawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
+    const move = (e) => { if (!signDrawing) return; e.preventDefault(); const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); };
+    const end = () => { signDrawing = false; };
+    canvas.addEventListener('mousedown', start); canvas.addEventListener('mousemove', move); window.addEventListener('mouseup', end);
+    canvas.addEventListener('touchstart', start, { passive: false }); canvas.addEventListener('touchmove', move, { passive: false }); canvas.addEventListener('touchend', end);
+  }
+
+  function clearSignaturePad() { const c = document.getElementById('signPadCanvas'); c.getContext('2d').clearRect(0, 0, c.width, c.height); }
+  function applySignaturePad() {
+    STATE.signatureData = document.getElementById('signPadCanvas').toDataURL('image/png');
+    const prev = document.getElementById('setSignPreview'); prev.src = STATE.signatureData; prev.style.display = 'block';
+    toast('ഒപ്പ് തിരഞ്ഞെടുത്തു! ഇനി "സേവ് ചെയ്യുക" അമർത്തുക.');
+  }
+  function clearSavedSignature() { STATE.signatureData = ''; document.getElementById('setSignPreview').style.display = 'none'; document.getElementById('setSignFile').value = ''; clearSignaturePad(); }
+
+  window.addEventListener('DOMContentLoaded', async () => {
+    try { CLEAN_INITIAL_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML; } catch (e) {}
+    initSignaturePad();
+    const savedCol = safeGet('madrasa_collector'); if (savedCol) document.getElementById('colCollector').value = savedCol;
+    const savedGhUrl = safeGet('madrasa_script_url') || SCRIPT_URL; if (savedGhUrl) document.getElementById('ghScriptUrlInput').value = savedGhUrl;
+    if (safeGet('madrasa_app_autosync') === '0') STATE.appAutoSyncOn = false;
+
+    try {
+      const res = await apiCall('getPublicInfo', {}, 'മദ്‌റസ വിവരങ്ങൾ ലോഡ് ചെയ്യുന്നു...');
+      STATE.pubInfo = res.data;
+      applyHeaderInfo(res.data.settings);
+    } catch (e) {}
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && STATE.pin && STATE.appAutoSyncOn && (Date.now() - STATE.lastSyncMs > 30000)) refreshAdminData(true);
+    });
+  });
+
+  function startAppAutoSyncLoop() {
+    if (STATE.autoSyncTimer) clearInterval(STATE.autoSyncTimer);
+    if (!STATE.appAutoSyncOn || !STATE.pin) return;
+    STATE.autoSyncTimer = setInterval(() => { if (STATE.pin && !document.hidden) refreshAdminData(true); }, 60000);
+  }
+
+  function toggleAppAutoSync() {
+    STATE.appAutoSyncOn = !STATE.appAutoSyncOn;
+    safeSet('madrasa_app_autosync', STATE.appAutoSyncOn ? '1' : '0');
+    updateSyncBadges();
+    if (STATE.appAutoSyncOn) { startAppAutoSyncLoop(); toast('ആപ്പ് ക്ലൗഡ് ഓട്ടോ സിങ്ക് ഓൺ ചെയ്തു.'); }
+    else { if (STATE.autoSyncTimer) clearInterval(STATE.autoSyncTimer); toast('ആപ്പ് ക്ലൗഡ് ഓട്ടോ സിങ്ക് ഓഫ് ചെയ്തു.'); }
+  }
+
+  function updateSyncBadges() {
+    const appB = document.getElementById('appAutoSyncBadge');
+    appB.textContent = STATE.appAutoSyncOn ? 'ON (60 സെ.)' : 'OFF';
+    appB.className = 'badge ' + (STATE.appAutoSyncOn ? 'badge-green' : 'badge-gray');
+    const shOn = STATE.adminData && STATE.adminData.settings && STATE.adminData.settings.autoSyncEnabled;
+    const shB = document.getElementById('sheetAutoSyncBadge');
+    shB.textContent = shOn ? 'ON (സജീവം)' : 'OFF';
+    shB.className = 'badge ' + (shOn ? 'badge-green' : 'badge-gray');
+    document.getElementById('toggleSheetAutoSyncBtn').textContent = shOn ? 'ഓഫ് ചെയ്യുക' : 'ഓൺ ചെയ്യുക';
+  }
+
+  async function toggleSheetAutoSync() {
+    const curOn = STATE.adminData && STATE.adminData.settings && STATE.adminData.settings.autoSyncEnabled;
+    try {
+      const res = await apiCall('toggleAutoSync', { pin: STATE.pin, enable: !curOn }, 'ഷീറ്റ് ഓട്ടോ സിങ്ക് മാറ്റുന്നു...');
+      STATE.adminData.settings.autoSyncEnabled = res.enabled; updateSyncBadges(); toast(res.message);
+    } catch (e) {}
+  }
+
+  async function runFullCloudSheetSync() {
+    try {
+      const res = await apiCall('syncSheetNow', { pin: STATE.pin }, 'ക്ലൗഡും ഷീറ്റും സിങ്ക് ചെയ്യുന്നു...');
+      STATE.adminData = res.data; STATE.lastSyncMs = Date.now(); hydrateAdminUI(); toast('ക്ലൗഡ് & ഷീറ്റ് സിങ്ക് പൂർത്തിയായി!');
+    } catch (e) {}
+  }
+
+  function downloadGithubIndex() {
+    const url = document.getElementById('ghScriptUrlInput').value.trim();
+    if (!url || !url.startsWith('https://script.google.com/')) return toast('കൃത്യമായ Google Apps Script Web App URL നൽകുക.');
+    safeSet('madrasa_script_url', url);
+    const safeUrl = url.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    const outHtml = CLEAN_INITIAL_HTML.replace(/const SCRIPT_URL = '[^']*';/, "const SCRIPT_URL = '" + safeUrl + "';");
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([outHtml], { type: 'text/html;charset=utf-8' }));
+    a.download = 'index.html'; a.click(); URL.revokeObjectURL(a.href);
+    toast('GitHub Pages-നുള്ള index.html ഡൗൺലോഡ് ചെയ്തു!');
+  }
+
+  function applyHeaderInfo(s) {
+    if (!s) return;
+    const titleTxt = s.headerTitle || s.madrasaName || 'മദ്‌റസ വരിസംഖ്യ സിസ്റ്റം';
+    document.getElementById('hdrName').textContent = titleTxt;
+    document.title = titleTxt;
+    const subParts = [s.place, s.regNo ? ('രജി. നം: ' + s.regNo) : '', s.phone ? ('ഫോൺ: ' + s.phone) : ''].filter(Boolean);
+    document.getElementById('hdrSub').textContent = s.headerSubtitle || subParts.join(' | ') || 'ഓൺലൈൻ വരിസംഖ്യ പരിശോധന';
+    document.getElementById('pageFooter').textContent = s.pageFooter || ('© ' + titleTxt);
+    const logoEl = document.getElementById('hdrLogo');
+    if (s.logo) { logoEl.src = s.logo; logoEl.style.display = 'block'; } else logoEl.style.display = 'none';
+    if (s.sheetUrl) { document.getElementById('openSheetLink').href = s.sheetUrl; document.getElementById('openSheetLink2').href = s.sheetUrl; }
+  }
+
+  /* ==================== PUBLIC CHECK ==================== */
+  async function runPublicCheck(selectedYear) {
+    const q = document.getElementById('pubQuery').value.trim();
+    if (!q) return toast('മൊബൈൽ നമ്പറോ Parent ID-യോ നൽകുക.');
+    try {
+      const res = await apiCall('publicCheck', { query: q, year: selectedYear || '' }, 'വിവരങ്ങൾ പരിശോധിക്കുന്നു...');
+      STATE.lastPublicLedger = res.data; renderPublicResult(res.data);
+    } catch (e) { document.getElementById('pubResult').classList.add('hidden'); }
+  }
+
+  function renderPublicResult(d) {
+    document.getElementById('pubResult').classList.remove('hidden');
+    document.getElementById('pubParentName').textContent = d.parent.parentName;
+    document.getElementById('pubParentId').textContent = 'Parent ID: ' + d.parent.parentId;
+    document.getElementById('pubMobile').textContent = d.parent.mobile;
+    document.getElementById('pubRate').textContent = '₹' + d.parent.currentMonthlyRate + '/മാസം';
+    document.getElementById('pubKidsCount').textContent = d.parent.activeKids;
+    document.getElementById('pubTotalPending').textContent = '₹' + d.totalPending;
+    document.getElementById('pubOldBal').textContent = '₹' + d.parent.oldBalanceRemaining;
+    document.getElementById('pubYearPaid').textContent = '₹' + d.yearPaidTotal;
+
+    let stHtml = '<table><thead><tr><th>പേര്</th><th>ID</th><th>ക്ലാസ്</th><th>ബ്രാഞ്ച് (രജി. നം)</th><th>സ്റ്റാറ്റസ്</th></tr></thead><tbody>';
+    if (d.students.length === 0) stHtml += '<tr><td colspan="5">വിദ്യാർത്ഥികളെ ചേർത്തിട്ടില്ല</td></tr>';
+    else d.students.forEach(s => {
+      stHtml += `<tr><td><b>${esc(s.studentName)}</b></td><td>${esc(s.studentId)}</td><td>ക്ലാസ് ${esc(s.studentClass)}</td><td>${esc(s.branchName)} (${esc(s.branchRegNo)})</td><td><span class="badge ${s.status === 'Active' ? 'badge-green' : 'badge-gray'}">${s.status === 'Active' ? 'പഠിക്കുന്നു' : esc(s.status)}</span></td></tr>`;
+    });
+    document.getElementById('pubStudentsList').innerHTML = stHtml + '</tbody></table>';
+
+    const alertEl = document.getElementById('pubUnpaidAlert');
+    if (d.pendingMonthsAll.length > 0 || d.parent.oldBalanceRemaining > 0) {
+      const mList = d.pendingMonthsAll.map(x => `${formatYMText(x.ym)} (₹${x.amount})`).join(', ');
+      alertEl.innerHTML = '<b>അടയ്ക്കാത്ത കുടിശ്ശിക:</b> ' + (d.parent.oldBalanceRemaining > 0 ? `മുൻവർഷ ബാലൻസ് ₹${d.parent.oldBalanceRemaining}` + (mList ? ' + ' : '') : '') + mList;
+      alertEl.classList.remove('hidden');
+    } else alertEl.classList.add('hidden');
+
+    const pubSettings = (STATE.pubInfo && STATE.pubInfo.settings) || {};
+    const upiCard = document.getElementById('pubUpiCard');
+    if (pubSettings.upiId && d.totalPending > 0 && typeof QRCode !== 'undefined') {
+      const upiUrl = `upi://pay?pa=${encodeURIComponent(pubSettings.upiId)}&pn=${encodeURIComponent(pubSettings.madrasaName || 'Madrasa')}&am=${d.totalPending}&cu=INR&tn=${encodeURIComponent('Fee ' + d.parent.parentId)}`;
+      const qrBox = document.getElementById('pubUpiQr'); qrBox.innerHTML = '';
+      new QRCode(qrBox, { text: upiUrl, width: 112, height: 112, correctLevel: QRCode.CorrectLevel.M });
+      document.getElementById('pubUpiDetails').innerHTML = `UPI ID: <b>${esc(pubSettings.upiId)}</b> | അടയ്ക്കേണ്ട തുക: <b>₹${d.totalPending}</b>`;
+      document.getElementById('pubUpiPayBtn').href = upiUrl;
+      upiCard.classList.remove('hidden');
+    } else upiCard.classList.add('hidden');
+
+    document.getElementById('pubYearSelect').innerHTML = d.availableYears.map(y => `<option value="${y}" ${y == d.viewYear ? 'selected' : ''}>${y}</option>`).join('');
+    document.getElementById('pubMonthsGrid').innerHTML = d.monthsGrid.map(m => {
+      const statusTxt = m.status === 'paid' ? `അടച്ചു ✓<br>രസീത്: ${esc(m.receiptNo)} (${esc(m.paidDate)})`
+        : m.status === 'pending' ? 'കുടിശ്ശിക ✕' : m.status === 'upcoming' ? 'വരാനിരിക്കുന്ന മാസം' : 'ഒഴിവ്';
+      return `<div class="m-card ${m.status}"><div class="m-name">${ML_MONTHS[m.monthNum - 1]} ${d.viewYear}</div><div class="m-amt">${m.fee > 0 ? '₹' + m.fee : '₹0'}</div><div class="m-meta">${statusTxt}</div></div>`;
+    }).join('');
+
+    let rHtml = '<table><thead><tr><th>രസീത് നം.</th><th>തീയതി</th><th>വിവരം</th><th>തുക</th></tr></thead><tbody>';
+    if (d.recentReceipts.length === 0) rHtml += '<tr><td colspan="4">രസീതുകൾ ഒന്നുമില്ല.</td></tr>';
+    else d.recentReceipts.forEach(r => { rHtml += `<tr><td><b>${esc(r.receiptNo)}</b></td><td>${esc(r.date)}</td><td>${esc(r.items.map(it => it.includes('-') ? formatYMText(it) : it).join(', '))}</td><td><b>₹${r.total}</b></td></tr>`; });
+    document.getElementById('pubReceiptsWrap').innerHTML = rHtml + '</tbody></table>';
+  }
+
+  /* ==================== ADMIN LOGIN & NAVIGATION ==================== */
+  function updateLockIcon(isLoggedIn, inAdminView) {
+    const btn = document.getElementById('adminToggleBtn');
+    if (!isLoggedIn) {
+      btn.textContent = '🔒';
+      btn.title = 'അഡ്മിൻ ലോഗിൻ';
+      btn.setAttribute('aria-label', 'അഡ്മിൻ ലോഗിൻ');
+    } else if (inAdminView) {
+      btn.textContent = '🌐';
+      btn.title = 'പബ്ലിക് പേജ്';
+      btn.setAttribute('aria-label', 'പബ്ലിക് പേജ്');
+    } else {
+      btn.textContent = '🔓';
+      btn.title = 'അഡ്മിൻ പാനൽ';
+      btn.setAttribute('aria-label', 'അഡ്മിൻ പാനൽ');
+    }
+  }
+
+  function openAdminGate() {
+    if (STATE.pin) {
+      const isHidden = document.getElementById('adminSection').classList.contains('hidden');
+      document.getElementById('publicSection').classList.toggle('hidden', isHidden);
+      document.getElementById('adminSection').classList.toggle('hidden', !isHidden);
+      updateLockIcon(true, isHidden);
+      return;
+    }
+    document.getElementById('pinInput').value = '';
+    openModal('pinModal');
+    setTimeout(() => { try { document.getElementById('pinInput').focus(); } catch (e) {} }, 120);
+  }
+
+  async function submitAdminLogin() {
+    const pin = document.getElementById('pinInput').value.trim();
+    if (!pin) return toast('PIN നൽകുക.');
+    try {
+      const res = await apiCall('adminLogin', { pin }, 'അഡ്മിൻ പാനൽ തുറക്കുന്നു...');
+      STATE.pin = pin; STATE.adminData = res.data; STATE.lastSyncMs = Date.now();
+      closeModal('pinModal');
+      document.getElementById('publicSection').classList.add('hidden');
+      document.getElementById('adminSection').classList.remove('hidden');
+      updateLockIcon(true, true);
+      hydrateAdminUI(); startAppAutoSyncLoop();
+    } catch (e) {}
+  }
+
+  function logoutAdmin() {
+    STATE.pin = ''; STATE.adminData = null;
+    if (STATE.autoSyncTimer) clearInterval(STATE.autoSyncTimer);
+    document.getElementById('adminSection').classList.add('hidden');
+    document.getElementById('publicSection').classList.remove('hidden');
+    updateLockIcon(false, false);
+  }
+
+  async function refreshAdminData(silent = false) {
+    if (!STATE.pin) return;
+    try {
+      const res = await apiCall('getAdminData', { pin: STATE.pin }, 'ക്ലൗഡിൽ നിന്ന് പുതുക്കുന്നു...', silent);
+      STATE.adminData = res.data; STATE.lastSyncMs = Date.now(); hydrateAdminUI();
+      if (!silent) toast('ഡാറ്റ പുതുക്കി.');
+    } catch (e) {}
+  }
+
+  function switchAdminTab(tabKey, btnEl) {
+    document.querySelectorAll('.admin-tab-pane').forEach(p => p.classList.add('hidden'));
+    document.getElementById('tab-' + tabKey).classList.remove('hidden');
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    if (btnEl) btnEl.classList.add('active');
+    if (tabKey === 'promote') renderPromotionPreview();
+    if (tabKey === 'remind') { resetGroupReminderTemplate(false); renderReminderList(); }
+    if (tabKey === 'reports') renderCollectionReport();
+  }
+
+  function hydrateAdminUI() {
+    const d = STATE.adminData; if (!d) return;
+    STATE.pubInfo = { settings: d.settings, branches: d.branches };
+    applyHeaderInfo(d.settings);
+    document.getElementById('syncStatusText').textContent = 'ക്ലൗഡ് സിങ്ക് ✓ (' + (d.syncedAt || '') + ')';
+    updateSyncBadges();
+
+    document.getElementById('stToday').textContent = '₹' + d.stats.todayCollection;
+    document.getElementById('stMonth').textContent = '₹' + d.stats.monthCollection;
+    document.getElementById('stPending').textContent = '₹' + d.stats.totalPendingAll;
+    document.getElementById('stCounts').textContent = d.stats.totalParents + ' / ' + d.stats.activeStudents;
+
+    const brOptsAll = '<option value="">എല്ലാ ബ്രാഞ്ചുകളും</option>' + d.branches.map(b => `<option value="${esc(b.regNo)}">${esc(b.branchName)} (${esc(b.regNo)})</option>`).join('');
+    ['pendingBranchFilter', 'promoBranchFilter', 'remBranchFilter', 'repBranch'].forEach(id => {
+      const el = document.getElementById(id), prev = el.value; el.innerHTML = brOptsAll; if (prev) el.value = prev;
+    });
+
+    document.getElementById('colReceiptNo').value = d.settings.nextReceiptNo;
+    document.getElementById('colDate').value = d.today;
+    document.getElementById('promoEffMonth').value = d.currentYM;
+    document.getElementById('rateEffMonth').value = d.currentYM;
+    if (!document.getElementById('repMonth').value) document.getElementById('repMonth').value = d.currentYM;
+    if (!document.getElementById('repYear').value) document.getElementById('repYear').value = d.currentYM.split('-')[0];
+    if (!document.getElementById('repFrom').value) document.getElementById('repFrom').value = d.currentYM + '-01';
+    if (!document.getElementById('repTo').value) document.getElementById('repTo').value = d.today;
+
+    document.getElementById('setHeaderTitle').value = d.settings.ownHeaderTitle || d.settings.headerTitle || '';
+    document.getElementById('setHeaderSub').value = d.settings.ownHeaderSubtitle || d.settings.headerSubtitle || '';
+    document.getElementById('setPageFooter').value = d.settings.ownPageFooter || d.settings.pageFooter || '';
+    document.getElementById('setName').value = d.settings.madrasaName || '';
+    document.getElementById('setPlace').value = d.settings.place || '';
+    document.getElementById('setRegNo').value = d.settings.regNo || '';
+    document.getElementById('setPhone').value = d.settings.phone || '';
+    document.getElementById('setFooter').value = d.settings.footer || '';
+    document.getElementById('setLastRec').value = d.settings.lastReceiptNo || '';
+    document.getElementById('setPubSiteUrl').value = d.settings.publicSiteUrl || '';
+    document.getElementById('setUpiId').value = d.settings.upiId || '';
+    document.getElementById('setQrMode').value = d.settings.receiptQrMode || 'verify';
+    document.getElementById('setSignLabel').value = d.settings.signLabel || 'അധികൃതരുടെ ഒപ്പ്';
+    document.getElementById('setNewPin').value = '';
+
+    STATE.centralLogoData = d.settings.logo || '';
+    const lp = document.getElementById('setLogoPreview');
+    if (STATE.centralLogoData) { lp.src = STATE.centralLogoData; lp.style.display = 'block'; } else lp.style.display = 'none';
+    STATE.signatureData = d.settings.signature || '';
+    const sp = document.getElementById('setSignPreview');
+    if (STATE.signatureData) { sp.src = STATE.signatureData; sp.style.display = 'block'; } else sp.style.display = 'none';
+
+    if (!document.getElementById('remCustomTemplate').value) onReminderAudienceChange();
+    renderPendingTable(); renderRecentReceiptsTable(); renderParentsList();
+    renderBranchesTable(); renderRatesHistory(); renderSlabInputs();
+  }
+
+  /* ==================== DASHBOARD & COLLECTION ==================== */
+  function getFilteredPendingParents() {
+    const br = document.getElementById('pendingBranchFilter').value, q = document.getElementById('pendingSearch').value.trim().toLowerCase();
+    return STATE.adminData.parents.filter(p => p.totalPending > 0 && (!br || p.branches.includes(br)) && (!q || p.parentName.toLowerCase().includes(q) || p.mobile.includes(q) || p.parentId.toLowerCase().includes(q))).sort((a, b) => b.totalPending - a.totalPending);
+  }
+
+  function renderPendingTable() {
+    const list = getFilteredPendingParents();
+    let html = '<table><thead><tr><th>ID</th><th>രക്ഷിതാവ് & മൊബൈൽ</th><th>കുടിശ്ശിക മാസങ്ങൾ</th><th>ആകെ ബാക്കി</th><th>ആക്ഷൻ</th></tr></thead><tbody>';
+    if (list.length === 0) html += '<tr><td colspan="5">കുടിശ്ശികയുള്ളവർ ആരുമില്ല!</td></tr>';
+    else list.forEach(p => {
+      const mTxt = p.pendingMonths.map(formatYMText).join(', ');
+      html += `<tr><td><b>${esc(p.parentId)}</b></td><td><b>${esc(p.parentName)}</b><br><span style="font-size:0.77rem;color:var(--muted)">${esc(p.mobile)}</span></td><td style="font-size:0.77rem;color:var(--danger)">${esc((p.oldBalanceRemaining > 0 ? `പഴയത് ₹${p.oldBalanceRemaining}` + (mTxt ? ' + ' : '') : '') + mTxt)}</td><td><b style="color:var(--danger)">₹${p.totalPending}</b></td><td class="btn-row"><button type="button" class="btn btn-primary btn-sm" onclick="quickCollect('${esc(p.parentId)}')">ഫീസ്</button><button type="button" class="btn btn-wa btn-sm" onclick="sendQuickDueWA('${esc(p.parentId)}')">💬 WA</button></td></tr>`;
+    });
+    document.getElementById('pendingTableWrap').innerHTML = html + '</tbody></table>';
+  }
+
+  function renderRecentReceiptsTable() {
+    const list = STATE.adminData.recentReceipts || [];
+    let html = '<table><thead><tr><th>രസീത്</th><th>തീയതി</th><th>രക്ഷിതാവ്</th><th>വിവരം</th><th>തുക</th><th>ആക്ഷൻ</th></tr></thead><tbody>';
+    if (list.length === 0) html += '<tr><td colspan="6">രസീതുകൾ ഒന്നുമില്ല.</td></tr>';
+    else list.forEach(r => {
+      const items = [...r.months.map(formatYMText), ...(r.oldBalancePaid > 0 ? ['മുൻകുടിശ്ശിക ₹' + r.oldBalancePaid] : [])].join(', ');
+      html += `<tr><td><b>${esc(r.receiptNo)}</b></td><td>${esc(r.date)}</td><td>${esc(r.parentName)} (${esc(r.parentId)})</td><td style="font-size:0.77rem">${esc(items)}</td><td><b>₹${r.total}</b></td><td><button type="button" class="btn btn-danger btn-sm" onclick="cancelReceipt('${esc(r.receiptNo)}')">റദ്ദാക്കുക</button></td></tr>`;
+    });
+    document.getElementById('recentReceiptsWrap').innerHTML = html + '</tbody></table>';
+  }
+
+  async function cancelReceipt(recNo) {
+    if (!confirm('രസീത് നമ്പർ ' + recNo + ' റദ്ദാക്കണമോ?')) return;
+    try { const res = await apiCall('deleteReceipt', { pin: STATE.pin, receiptNo: recNo }, 'റദ്ദാക്കുന്നു...'); toast(res.message); await refreshAdminData(); } catch (e) {}
+  }
+
+  function quickCollect(parentId) { switchAdminTab('collect', document.querySelectorAll('.tab-btn')[1]); loadParentForCollection(parentId); }
+
+  function filterCollectParents() {
+    const q = document.getElementById('colParentSearch').value.trim().toLowerCase(), box = document.getElementById('colSearchResults');
+    if (!q) { box.innerHTML = ''; return; }
+    const matches = STATE.adminData.parents.filter(p => p.parentName.toLowerCase().includes(q) || p.mobile.includes(q) || p.parentId.toLowerCase().includes(q)).slice(0, 8);
+    box.innerHTML = matches.length === 0 ? '<div style="font-size:0.81rem;color:var(--muted);padding:6px;">ആരെയും കണ്ടെത്തിയില്ല.</div>' : matches.map(p => `<div onclick="loadParentForCollection('${esc(p.parentId)}')" style="padding:8px 11px; border:1px solid var(--border); border-radius:9px; margin-bottom:5px; cursor:pointer; display:flex; justify-content:space-between; background:#f9fafb;"><div><b>${esc(p.parentName)}</b> (${esc(p.parentId)}) - ${esc(p.mobile)}</div><div style="font-weight:700; color:${p.totalPending > 0 ? 'var(--danger)' : 'var(--primary)'}">ബാക്കി: ₹${p.totalPending}</div></div>`).join('');
+  }
+
+  async function loadParentForCollection(parentId) {
+    document.getElementById('colSearchResults').innerHTML = '';
+    try {
+      const res = await apiCall('getParentLedger', { pin: STATE.pin, parentId }, 'കണക്കുകൾ എടുക്കുന്നു...');
+      const l = res.data; STATE.selectedCollectLedger = l;
+      document.getElementById('collectWorkArea').classList.remove('hidden');
+      document.getElementById('colPName').textContent = l.parent.parentName;
+      document.getElementById('colPId').textContent = l.parent.parentId;
+      const kidsTxt = l.students.filter(s => s.status === 'Active').map(s => `${s.studentName} (ക്ലാസ് ${s.studentClass}, രജി. ${s.branchRegNo})`).join(' | ');
+      document.getElementById('colPInfo').innerHTML = `മൊബൈൽ: <b>${esc(l.parent.mobile)}</b> | കുട്ടികൾ: ${esc(kidsTxt || 'ഇല്ല')} | നിരക്ക്: <b>₹${l.parent.currentMonthlyRate}</b>`;
+      document.getElementById('colPendingMonths').innerHTML = l.pendingMonthsAll.length === 0 ? '<div style="font-size:0.83rem;color:var(--primary);grid-column:1/-1;">കുടിശ്ശിക ഒന്നും ബാക്കിയില്ല ✓</div>' : l.pendingMonthsAll.map(m => `<label class="fee-check pending-chk"><input type="checkbox" class="month-chk" data-ym="${m.ym}" data-amt="${m.amount}" checked onchange="recalcCollectTotal()" /><div><b>${formatYMText(m.ym)}</b><div style="font-size:0.77rem;color:var(--danger)">₹${m.amount}</div></div></label>`).join('');
+      document.getElementById('colUpcomingMonths').innerHTML = l.upcomingMonths.map(m => `<label class="fee-check advance-chk"><input type="checkbox" class="month-chk" data-ym="${m.ym}" data-amt="${m.amount}" onchange="recalcCollectTotal()" /><div><b>${formatYMText(m.ym)}</b><div style="font-size:0.77rem;color:var(--accent)">₹${m.amount}</div></div></label>`).join('');
+      const obBox = document.getElementById('colOldBalBox');
+      if (l.parent.oldBalanceRemaining > 0) { obBox.classList.remove('hidden'); document.getElementById('colOldBalRem').textContent = l.parent.oldBalanceRemaining; document.getElementById('colOldBalPay').max = l.parent.oldBalanceRemaining; document.getElementById('colOldBalPay').value = 0; }
+      else { obBox.classList.add('hidden'); document.getElementById('colOldBalPay').value = 0; }
+      document.getElementById('colReceiptNo').value = STATE.adminData.settings.nextReceiptNo;
+      recalcCollectTotal();
+    } catch (e) {}
+  }
+
+  function recalcCollectTotal() {
+    let total = 0;
+    document.querySelectorAll('.month-chk:checked').forEach(c => total += Number(c.dataset.amt || 0));
+    total += Number(document.getElementById('colOldBalPay').value || 0);
+    document.getElementById('colGrandTotal').textContent = '₹' + total;
+  }
+
+  async function submitCollection() {
+    const l = STATE.selectedCollectLedger; if (!l) return;
+    const months = []; document.querySelectorAll('.month-chk:checked').forEach(c => months.push({ ym: c.dataset.ym, amount: Number(c.dataset.amt) }));
+    const oldBalancePay = Number(document.getElementById('colOldBalPay').value || 0);
+    const receiptNo = document.getElementById('colReceiptNo').value.trim(), date = document.getElementById('colDate').value;
+    const mode = document.getElementById('colMode').value, collectedBy = document.getElementById('colCollector').value.trim() || 'Admin';
+    if (months.length === 0 && oldBalancePay <= 0) return toast('കുറഞ്ഞത് ഒരു മാസമോ മുൻകുടിശ്ശിക തുകയോ തിരഞ്ഞെടുക്കുക.');
+    if (!receiptNo) return toast('രസീത് നമ്പർ നൽകുക.');
+    safeSet('madrasa_collector', collectedBy);
+    try {
+      const res = await apiCall('collectFee', { pin: STATE.pin, parentId: l.parent.parentId, receiptNo, date, months, oldBalancePay, mode, collectedBy }, 'രസീത് സേവ് ചെയ്യുന്നു...');
+      STATE.lastReceipt = res.receipt; STATE.adminData.settings.nextReceiptNo = res.nextReceiptNo;
+      openReceiptModal(res.receipt); document.getElementById('collectWorkArea').classList.add('hidden'); refreshAdminData(true);
+    } catch (e) {}
+  }
+
+  /* ==================== RECEIPT (QR + SIGNATURE) ==================== */
+  function openReceiptModal(r) {
+    const s = STATE.adminData.settings;
+    const logo = document.getElementById('rcLogo');
+    if (s.logo) { logo.src = s.logo; logo.style.display = 'inline-block'; } else logo.style.display = 'none';
+    document.getElementById('rcMadrasaName').textContent = s.madrasaName;
+    document.getElementById('rcMadrasaSub').textContent = [s.place, s.phone ? ('ഫോൺ: ' + s.phone) : ''].filter(Boolean).join(' | ');
+    document.getElementById('rcNo').textContent = r.receiptNo; document.getElementById('rcDate').textContent = r.date;
+    document.getElementById('rcParent').textContent = `${r.parentName} (${r.parentId})`;
+    document.getElementById('rcKids').textContent = r.students.map(st => `${st.studentName} (ക്ലാസ് ${st.studentClass}, രജി. ${st.branchRegNo})`).join(', ') || '-';
+    document.getElementById('rcMonths').textContent = [...r.months.map(formatYMText), ...(r.oldBalancePay > 0 ? ['മുൻകുടിശ്ശിക (₹' + r.oldBalancePay + ')'] : [])].join(', ');
+    document.getElementById('rcModeCol').textContent = `${r.mode} | ${r.collectedBy}`;
+    document.getElementById('rcTotal').textContent = '₹' + r.totalAmount;
+    document.getElementById('rcRem').textContent = r.remainingPending > 0 ? '₹' + r.remainingPending : '₹0 (കുടിശ്ശിക ഇല്ല ✓)';
+    document.getElementById('rcFooter').textContent = s.footer || '';
+
+    const qrWrap = document.getElementById('rcQrWrap'), qrBox = document.getElementById('rcQrBox'), qrCap = document.getElementById('rcQrCaption');
+    qrBox.innerHTML = '';
+    const qrMode = s.receiptQrMode || 'verify';
+    if (qrMode === 'none' || typeof QRCode === 'undefined') qrWrap.style.display = 'none';
+    else if (qrMode === 'upi' && s.upiId) {
+      qrWrap.style.display = 'block';
+      new QRCode(qrBox, { text: `upi://pay?pa=${encodeURIComponent(s.upiId)}&pn=${encodeURIComponent(s.madrasaName || 'Madrasa')}&cu=INR`, width: 74, height: 74, correctLevel: QRCode.CorrectLevel.M });
+      qrCap.textContent = 'UPI: ' + s.upiId;
+    } else {
+      qrWrap.style.display = 'block';
+      new QRCode(qrBox, { text: `REC:${r.receiptNo}|ID:${r.parentId}|DATE:${r.date}|PAID:Rs.${r.totalAmount}|BAL:Rs.${r.remainingPending}`, width: 74, height: 74, correctLevel: QRCode.CorrectLevel.M });
+      qrCap.textContent = 'വെരിഫൈഡ് രസീത് QR';
+    }
+    const signImg = document.getElementById('rcSignImg');
+    if (s.signature) { signImg.src = s.signature; signImg.style.display = 'block'; } else signImg.style.display = 'none';
+    document.getElementById('rcSignLabel').textContent = s.signLabel || r.collectedBy || 'അധികൃതരുടെ ഒപ്പ്';
+    openModal('receiptModal');
+  }
+
+  function shareWhatsAppText() {
+    const r = STATE.lastReceipt, s = STATE.adminData.settings; if (!r) return;
+    const kidsStr = r.students.map(st => `${st.studentName} (ക്ലാസ് ${st.studentClass}, രജി. ${st.branchRegNo})`).join(', ') || '-';
+    const items = [...r.months.map(formatYMText), ...(r.oldBalancePay > 0 ? ['മുൻകുടിശ്ശിക ₹' + r.oldBalancePay] : [])].join(', ');
+    const remTxt = r.remainingPending > 0 ? `₹${r.remainingPending}` + (r.remainingMonths.length ? ` (${r.remainingMonths.map(formatYMText).join(', ')})` : '') : '₹0 (കുടിശ്ശിക ഇല്ല ✓)';
+    const lines = [`*${s.madrasaName}*`, s.place || '', '--------------------', '*വരിസംഖ്യ രസീത്*', `രസീത് നമ്പർ: *${r.receiptNo}*`, `തീയതി: ${r.date}`, `രക്ഷിതാവ്: ${r.parentName} (${r.parentId})`, `കുട്ടികൾ: ${kidsStr}`, `അടച്ച വിവരം: ${items}`, `*ആകെ അടച്ച തുക: ₹${r.totalAmount}* (${r.mode})`, `ബാക്കി കുടിശ്ശിക: ${remTxt}`, `കൈപ്പറ്റിയത്: ${r.collectedBy}`, '--------------------', s.footer || ''].filter(Boolean).join('\n');
+    window.open(`https://wa.me/91${String(r.mobile || '').replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(lines)}`, '_blank');
+  }
+
+  async function generateReceiptBlob() {
+    const canvas = await html2canvas(document.getElementById('receiptCanvasArea'), { scale: 2, backgroundColor: '#ffffff', useCORS: true });
+    return new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+  }
+  async function downloadReceiptImage() {
+    try { showLoader('ഇമേജ് തയ്യാറാക്കുന്നു...'); const blob = await generateReceiptBlob(); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `Receipt_${STATE.lastReceipt.receiptNo}.png`; a.click(); URL.revokeObjectURL(a.href); hideLoader(); }
+    catch (e) { hideLoader(); toast('ഇമേജ് നിർമ്മിക്കാൻ കഴിഞ്ഞില്ല.'); }
+  }
+  async function shareReceiptImage() {
+    try {
+      showLoader('ഇമേജ് തയ്യാറാക്കുന്നു...'); const blob = await generateReceiptBlob();
+      const file = new File([blob], `Receipt_${STATE.lastReceipt.receiptNo}.png`, { type: 'image/png' }); hideLoader();
+      if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: 'രസീത് - ' + STATE.lastReceipt.receiptNo });
+      else { await downloadReceiptImage(); toast('ഇമേജ് ഡൗൺലോഡ് ചെയ്തിട്ടുണ്ട്.'); }
+    } catch (e) { hideLoader(); }
+  }
+
+  /* ==================== REMINDERS & REPORTS ==================== */
+  function getPublicLinkText() { const u = (STATE.adminData && STATE.adminData.settings && STATE.adminData.settings.publicSiteUrl) || window.location.href.split('?')[0]; return u.startsWith('http') ? u : ''; }
+  function resetGroupReminderTemplate(force = true) {
+    const box = document.getElementById('groupReminderMsg'); if (!force && box.value.trim()) return;
+    const s = STATE.adminData.settings, link = getPublicLinkText();
+    box.value = `അസ്സലാമു അലൈക്കും,\n\n*${s.madrasaName}* - *${formatYMText(STATE.adminData.currentYM)}* മാസത്തെ വരിസംഖ്യ കൃത്യസമയത്ത് അടച്ച് സഹകരിക്കണമെന്ന് അഭ്യർത്ഥിക്കുന്നു.\n\n` + (link ? `ഓൺലൈൻ പരിശോധന: ${link}\n\n` : '') + `_(വരിസംഖ്യ ഇതിനകം അടച്ചിട്ടുണ്ടെങ്കിൽ ഈ മെസ്സേജ് അവഗണിക്കുക.)_`;
+  }
+  function copyGroupReminder() { navigator.clipboard.writeText(document.getElementById('groupReminderMsg').value).then(() => toast('കോപ്പി ചെയ്തു!')).catch(() => toast('കോപ്പി ചെയ്യാൻ കഴിഞ്ഞില്ല.')); }
+  function shareGroupReminderWA() { window.open('https://wa.me/?text=' + encodeURIComponent(document.getElementById('groupReminderMsg').value), '_blank'); }
+  function onReminderAudienceChange() {
+    const mode = document.getElementById('remAudience').value;
+    document.getElementById('remCustomTemplate').value = (mode === 'pending')
+      ? `അസ്സലാമു അലൈക്കും {parent} ({parentId}),\n\n*{madrasa}* വരിസംഖ്യയിൽ താങ്കളുടെ *{pending}* കുടിശ്ശിക ബാക്കിയുണ്ട്.\nഅടയ്ക്കാത്ത വിവരം: {months}\n\nകൃത്യസമയത്ത് അടച്ച് സഹകരിക്കണമെന്ന് അഭ്യർത്ഥിക്കുന്നു.\n{link}\n\n_(വരിസംഖ്യ ഇതിനകം അടച്ചിട്ടുണ്ടെങ്കിൽ ഈ മെസ്സേജ് അവഗണിക്കുക.)_`
+      : `അസ്സലാമു അലൈക്കും {parent} ({parentId}),\n\n*{madrasa}* - *{monthName}* മാസത്തെ വരിസംഖ്യ ({rate}) അടച്ച് സഹകരിക്കണമെന്ന് ഓർമ്മപ്പെടുത്തുന്നു.\nനിലവിലെ കുടിശ്ശിക: {pending}\n{link}\n\n_(വരിസംഖ്യ ഇതിനകം അടച്ചിട്ടുണ്ടെങ്കിൽ ഈ മെസ്സേജ് അവഗണിക്കുക.)_`;
+    renderReminderList();
+  }
+  function buildIndividualReminderMsg(p, tpl) {
+    const s = STATE.adminData.settings, link = getPublicLinkText(), mList = p.pendingMonths.map(formatYMText).join(', ');
+    const dueDesc = (p.oldBalanceRemaining > 0 ? `മുൻവർഷ ബാലൻസ് ₹${p.oldBalanceRemaining}` + (mList ? ' + ' : '') : '') + (mList || 'കുടിശ്ശിക ഇല്ല');
+    return tpl.replace(/\{parent\}/g, p.parentName).replace(/\{parentId\}/g, p.parentId).replace(/\{rate\}/g, '₹' + p.currentMonthlyRate).replace(/\{pending\}/g, '₹' + p.totalPending).replace(/\{months\}/g, dueDesc).replace(/\{monthName\}/g, formatYMText(STATE.adminData.currentYM)).replace(/\{madrasa\}/g, s.madrasaName).replace(/\{link\}/g, link ? ('ഓൺലൈൻ പരിശോധന: ' + link) : '');
+  }
+  function renderReminderList() {
+    const mode = document.getElementById('remAudience').value, br = document.getElementById('remBranchFilter').value, q = document.getElementById('remSearch').value.trim().toLowerCase();
+    const list = STATE.adminData.parents.filter(p => !(mode === 'pending' && p.totalPending <= 0) && !(mode === 'all' && p.activeKids <= 0 && p.totalPending <= 0) && (!br || p.branches.includes(br)) && (!q || p.parentName.toLowerCase().includes(q) || p.mobile.includes(q) || p.parentId.toLowerCase().includes(q)));
+    let html = `<div style="font-size:0.82rem;color:var(--muted);margin-bottom:8px;">ആകെ: <b>${list.length}</b> രക്ഷിതാക്കൾ</div><table><thead><tr><th>രക്ഷിതാവ്</th><th>മാസഫീസ്</th><th>കുടിശ്ശിക</th><th>വാട്സ്ആപ്പ്</th></tr></thead><tbody>`;
+    if (list.length === 0) html += '<tr><td colspan="4">പട്ടിക ശൂന്യമാണ്.</td></tr>';
+    else list.forEach(p => { const sent = STATE.sentReminders.has(p.parentId); html += `<tr><td><b>${esc(p.parentName)}</b> <span class="badge badge-gray">${esc(p.parentId)}</span><br><span style="font-size:0.76rem;color:var(--muted)">${esc(p.mobile)}</span></td><td>₹${p.currentMonthlyRate}</td><td><b style="color:${p.totalPending > 0 ? 'var(--danger)' : 'var(--primary)'}">₹${p.totalPending}</b></td><td><button type="button" class="btn ${sent ? 'btn-secondary' : 'btn-wa'} btn-sm" onclick="sendIndividualReminder('${esc(p.parentId)}')">${sent ? 'അയച്ചു ✓' : '💬 അയക്കുക'}</button></td></tr>`; });
+    document.getElementById('remListWrap').innerHTML = html + '</tbody></table>';
+  }
+  function sendIndividualReminder(parentId) {
+    const p = STATE.adminData.parents.find(x => x.parentId === parentId); if (!p) return;
+    STATE.sentReminders.add(parentId); renderReminderList();
+    window.open(`https://wa.me/91${String(p.mobile || '').replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(buildIndividualReminderMsg(p, document.getElementById('remCustomTemplate').value))}`, '_blank');
+  }
+  function sendQuickDueWA(parentId) {
+    const p = STATE.adminData.parents.find(x => x.parentId === parentId); if (!p) return;
+    const tpl = `അസ്സലാമു അലൈക്കും {parent} ({parentId}),\n\n*{madrasa}* വരിസംഖ്യയിൽ താങ്കളുടെ *{pending}* കുടിശ്ശിക ബാക്കിയുണ്ട്.\nഅടയ്ക്കാത്ത വിവരം: {months}\n\nകൃത്യസമയത്ത് അടച്ച് സഹകരിക്കണമെന്ന് അഭ്യർത്ഥിക്കുന്നു.\n{link}\n\n_(വരിസംഖ്യ ഇതിനകം അടച്ചിട്ടുണ്ടെങ്കിൽ ഈ മെസ്സേജ് അവഗണിക്കുക.)_`;
+    window.open(`https://wa.me/91${String(p.mobile || '').replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(buildIndividualReminderMsg(p, tpl))}`, '_blank');
+  }
+
+  function onRepPeriodTypeChange() {
+    const t = document.getElementById('repPeriodType').value;
+    document.getElementById('repMonthBox').classList.toggle('hidden', t !== 'month');
+    document.getElementById('repYearBox').classList.toggle('hidden', t !== 'year');
+    document.getElementById('repFromBox').classList.toggle('hidden', t !== 'custom');
+    document.getElementById('repToBox').classList.toggle('hidden', t !== 'custom');
+    renderCollectionReport();
+  }
+  function renderCollectionReport() {
+    const d = STATE.adminData; if (!d) return;
+    const pType = document.getElementById('repPeriodType').value, mVal = document.getElementById('repMonth').value, yVal = document.getElementById('repYear').value;
+    const fVal = document.getElementById('repFrom').value, tVal = document.getElementById('repTo').value, br = document.getElementById('repBranch').value, mode = document.getElementById('repMode').value;
+    const rows = (d.allReceipts || []).filter(r => !(pType === 'month' && mVal && !(r.date || '').startsWith(mVal)) && !(pType === 'year' && yVal && !(r.date || '').startsWith(String(yVal))) && !(pType === 'custom' && ((fVal && r.date < fVal) || (tVal && r.date > tVal))) && !(br && !(r.branches || []).includes(br)) && !(mode && r.mode !== mode));
+    STATE.filteredCollectionRows = rows;
+    let total = 0, cash = 0, upi = 0, bank = 0;
+    rows.forEach(r => { total += r.total; if (r.mode === 'Cash') cash += r.total; else if (r.mode === 'GPay / UPI') upi += r.total; else bank += r.total; });
+    document.getElementById('repSumTotal').textContent = '₹' + total;
+    document.getElementById('repSumModes').textContent = `Cash: ₹${cash} | UPI: ₹${upi} | Bank: ₹${bank}`;
+    document.getElementById('repRecCount').textContent = rows.length;
+    let html = '<table><thead><tr><th>തീയതി</th><th>രസീത്</th><th>രക്ഷിതാവ്</th><th>വിവരം</th><th>രീതി</th><th>തുക</th></tr></thead><tbody>';
+    if (rows.length === 0) html += '<tr><td colspan="6">രേഖകൾ ഒന്നുമില്ല.</td></tr>';
+    else rows.forEach(r => { html += `<tr><td>${esc(r.date)}</td><td><b>${esc(r.receiptNo)}</b></td><td>${esc(r.parentName)} (${esc(r.parentId)})</td><td style="font-size:0.77rem">${esc([...r.months.map(formatYMText), ...(r.oldBalancePaid > 0 ? ['മുൻകുടിശ്ശിക ₹' + r.oldBalancePaid] : [])].join(', '))}</td><td>${esc(r.mode)}</td><td><b>₹${r.total}</b></td></tr>`; });
+    document.getElementById('collectionReportTableWrap').innerHTML = html + '</tbody></table>';
+  }
+  function downloadCSV(filename, headers, rows) {
+    const csv = [headers, ...rows].map(row => row.map(c => '"' + String(c === null || c === undefined ? '' : c).replace(/"/g, '""') + '"').join(',')).join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' })); a.download = filename; a.click(); URL.revokeObjectURL(a.href);
+  }
+  function exportCollectionCSV() {
+    const rows = STATE.filteredCollectionRows || []; if (rows.length === 0) return toast('ഡാറ്റയില്ല.');
+    downloadCSV(`Collection_${STATE.adminData.today}.csv`, ['Date','Receipt No','Parent ID','Parent Name','Mobile','Details','Mode','Collected By','Amount'], rows.map(r => [r.date, r.receiptNo, r.parentId, r.parentName, r.mobile, [...r.months.map(formatYMText), ...(r.oldBalancePaid > 0 ? ['മുൻകുടിശ്ശിക ' + r.oldBalancePaid] : [])].join(' | '), r.mode, r.collectedBy, r.total]));
+  }
+  function exportPendingCSV() {
+    const list = getFilteredPendingParents(); if (list.length === 0) return toast('കുടിശ്ശിക പട്ടിക ശൂന്യമാണ്.');
+    downloadCSV(`Pending_${STATE.adminData.today}.csv`, ['Parent ID','Parent Name','Mobile','Active Kids','Monthly Rate','Old Balance','Pending Months','Total Pending'], list.map(p => [p.parentId, p.parentName, p.mobile, p.activeKids, p.currentMonthlyRate, p.oldBalanceRemaining, p.pendingMonths.map(formatYMText).join(' | '), p.totalPending]));
+  }
+  function buildPrintHeader(title, subTitle) {
+    const s = (STATE.adminData && STATE.adminData.settings) || (STATE.pubInfo && STATE.pubInfo.settings) || {};
+    return `<div style="text-align:center;border-bottom:2px solid #065f46;padding-bottom:8px;margin-bottom:12px;">${s.logo ? `<img src="${s.logo}" style="height:48px;margin-bottom:4px;" /><br>` : ''}<h2 style="margin:0;color:#065f46;">${esc(s.madrasaName || 'മദ്‌റസ')}</h2><div style="font-size:12px;color:#444;">${esc([s.place, s.phone ? 'ഫോൺ: ' + s.phone : ''].filter(Boolean).join(' | '))}</div><h3 style="margin:8px 0 2px;">${esc(title)}</h3><div style="font-size:11px;color:#555;">${esc(subTitle)}</div></div>`;
+  }
+  function triggerPrintHTML(html) { document.getElementById('printReportArea').innerHTML = html; window.print(); }
+  function printCollectionReport() {
+    const rows = STATE.filteredCollectionRows || [], total = rows.reduce((a, r) => a + r.total, 0);
+    let body = buildPrintHeader('വരിസംഖ്യ കളക്ഷൻ റിപ്പോർട്ട്', `രസീതുകൾ: ${rows.length} | ആകെ: ₹${total}`) + '<table><thead><tr><th>തീയതി</th><th>രസീത്</th><th>രക്ഷിതാവ്</th><th>വിവരം</th><th>രീതി</th><th>തുക</th></tr></thead><tbody>';
+    rows.forEach(r => { body += `<tr><td>${esc(r.date)}</td><td>${esc(r.receiptNo)}</td><td>${esc(r.parentName)} (${esc(r.parentId)})</td><td>${esc([...r.months.map(formatYMText), ...(r.oldBalancePaid > 0 ? ['മുൻകുടിശ്ശിക ₹' + r.oldBalancePaid] : [])].join(', '))}</td><td>${esc(r.mode)}</td><td><b>₹${r.total}</b></td></tr>`; });
+    triggerPrintHTML(body + `<tr><td colspan="5" style="text-align:right"><b>ആകെ പിരിവ്</b></td><td><b>₹${total}</b></td></tr></tbody></table>`);
+  }
+  function printPendingReport() {
+    const list = getFilteredPendingParents(), total = list.reduce((a, p) => a + p.totalPending, 0);
+    let body = buildPrintHeader('കുടിശ്ശികയുള്ളവരുടെ പട്ടിക', `ആകെ രക്ഷിതാക്കൾ: ${list.length} | ആകെ കുടിശ്ശിക: ₹${total}`) + '<table><thead><tr><th>ID</th><th>രക്ഷിതാവ്</th><th>മൊബൈൽ</th><th>കുടിശ്ശിക മാസങ്ങൾ</th><th>ആകെ ബാക്കി</th></tr></thead><tbody>';
+    list.forEach(p => { const mTxt = p.pendingMonths.map(formatYMText).join(', '); body += `<tr><td>${esc(p.parentId)}</td><td>${esc(p.parentName)}</td><td>${esc(p.mobile)}</td><td>${esc((p.oldBalanceRemaining > 0 ? `പഴയത് ₹${p.oldBalanceRemaining}` + (mTxt ? ' + ' : '') : '') + mTxt)}</td><td><b>₹${p.totalPending}</b></td></tr>`; });
+    triggerPrintHTML(body + `<tr><td colspan="4" style="text-align:right"><b>ആകെ കുടിശ്ശിക</b></td><td><b>₹${total}</b></td></tr></tbody></table>`);
+  }
+  function filterReportParents() {
+    const q = document.getElementById('repParentSearch').value.trim().toLowerCase(), box = document.getElementById('repParentResults');
+    if (!q) { box.innerHTML = ''; return; }
+    box.innerHTML = STATE.adminData.parents.filter(p => p.parentName.toLowerCase().includes(q) || p.mobile.includes(q) || p.parentId.toLowerCase().includes(q)).slice(0, 8).map(p => `<div onclick="loadParentReport('${esc(p.parentId)}')" style="padding:8px 11px;border:1px solid var(--border);border-radius:9px;margin-bottom:5px;cursor:pointer;display:flex;justify-content:space-between;background:#f9fafb;"><div><b>${esc(p.parentName)}</b> (${esc(p.parentId)})</div><div>അടച്ചത്: ₹${p.allTimePaidTotal} | ബാക്കി: ₹${p.totalPending}</div></div>`).join('');
+  }
+  async function loadParentReport(parentId) {
+    document.getElementById('repParentResults').innerHTML = '';
+    try {
+      const res = await apiCall('getParentLedger', { pin: STATE.pin, parentId }, 'സ്റ്റേറ്റ്‌മെന്റ് എടുക്കുന്നു...');
+      const l = res.data; STATE.selectedReportLedger = l;
+      document.getElementById('repParentStatementBox').classList.remove('hidden');
+      document.getElementById('rpName').textContent = `${l.parent.parentName} (${l.parent.parentId})`;
+      document.getElementById('rpSummary').innerHTML = `മൊബൈൽ: <b>${esc(l.parent.mobile)}</b> | ആകെ അടച്ചത്: <b style="color:var(--primary)">₹${l.allTimePaidTotal}</b> | കുടിശ്ശിക: <b style="color:var(--danger)">₹${l.totalPending}</b>`;
+      let html = '<table><thead><tr><th>തീയതി</th><th>രസീത്</th><th>വിവരം</th><th>രീതി</th><th>തുക</th></tr></thead><tbody>';
+      if (l.recentReceipts.length === 0) html += '<tr><td colspan="5">പെയ്മെന്റുകൾ ഒന്നുമില്ല.</td></tr>';
+      else l.recentReceipts.forEach(r => { html += `<tr><td>${esc(r.date)}</td><td><b>${esc(r.receiptNo)}</b></td><td>${esc(r.items.map(it => it.includes('-') ? formatYMText(it) : it).join(', '))}</td><td>${esc(r.mode)}</td><td><b>₹${r.total}</b></td></tr>`; });
+      document.getElementById('rpTableWrap').innerHTML = html + '</tbody></table>';
+    } catch (e) {}
+  }
+  function printParentStatement(l) {
+    if (!l) return;
+    const kids = l.students.map(s => `${s.studentName} (ക്ലാസ് ${s.studentClass}, രജി. ${s.branchRegNo})`).join(', ') || '-';
+    let body = buildPrintHeader('രക്ഷിതാവിന്റെ വരിസംഖ്യ സ്റ്റേറ്റ്‌മെന്റ്', `${l.parent.parentName} (${l.parent.parentId}) | ${l.parent.mobile}`) + `<div style="font-size:12px;margin-bottom:10px;"><b>കുട്ടികൾ:</b> ${esc(kids)}<br><b>ആകെ അടച്ചത്:</b> ₹${l.allTimePaidTotal} | <b>കുടിശ്ശിക:</b> ₹${l.totalPending}</div><table><thead><tr><th>തീയതി</th><th>രസീത്</th><th>വിവരം</th><th>രീതി</th><th>തുക</th></tr></thead><tbody>`;
+    l.recentReceipts.forEach(r => { body += `<tr><td>${esc(r.date)}</td><td>${esc(r.receiptNo)}</td><td>${esc(r.items.map(it => it.includes('-') ? formatYMText(it) : it).join(', '))}</td><td>${esc(r.mode)}</td><td><b>₹${r.total}</b></td></tr>`; });
+    triggerPrintHTML(body + `<tr><td colspan="4" style="text-align:right"><b>ആകെ അടച്ച തുക</b></td><td><b>₹${l.allTimePaidTotal}</b></td></tr></tbody></table>`);
+  }
+  function exportParentStatementCSV(l) {
+    if (!l) return;
+    downloadCSV(`Statement_${l.parent.parentId}.csv`, ['Date','Receipt No','Parent ID','Parent Name','Details','Mode','Collected By','Amount'], l.recentReceipts.map(r => [r.date, r.receiptNo, l.parent.parentId, l.parent.parentName, r.items.map(it => it.includes('-') ? formatYMText(it) : it).join(' | '), r.mode, r.collectedBy, r.total]));
+  }
+
+  /* ==================== PARENTS, STUDENTS, PROMOTION & SETTINGS ==================== */
+  function renderParentsList() {
+    const q = document.getElementById('psSearch').value.trim().toLowerCase();
+    const list = STATE.adminData.parents.filter(p => !q || p.parentName.toLowerCase().includes(q) || p.mobile.includes(q) || p.parentId.toLowerCase().includes(q) || p.students.some(s => s.studentName.toLowerCase().includes(q)));
+    const box = document.getElementById('parentsListContainer');
+    if (list.length === 0) { box.innerHTML = '<div style="color:var(--muted);font-size:0.85rem;">രക്ഷിതാക്കളെ കണ്ടെത്തിയില്ല.</div>'; return; }
+    box.innerHTML = list.map(p => {
+      const stRows = p.students.map(s => {
+        const isAct = s.status === 'Active';
+        const acts = isAct ? `<button type="button" class="btn btn-secondary btn-sm" onclick="openStudentModal('edit','${esc(p.parentId)}','${esc(s.studentId)}')">എഡിറ്റ്</button><button type="button" class="btn btn-danger btn-sm" onclick="openStudentModal('leave','${esc(p.parentId)}','${esc(s.studentId)}')">പിരിഞ്ഞുപോയി</button>` : `<button type="button" class="btn btn-outline btn-sm" onclick="openStudentModal('rejoin','${esc(p.parentId)}','${esc(s.studentId)}')">തിരിച്ചുചേർക്കുക</button>`;
+        return `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;padding:6px 0;border-top:1px dashed var(--border);"><div><b>${esc(s.studentName)}</b> (${esc(s.studentId)}) — ക്ലാസ് ${esc(s.studentClass)} | ${esc(s.branchName)} (${esc(s.branchRegNo)}) <span class="badge ${isAct ? 'badge-green' : 'badge-gray'}">${isAct ? 'പഠിക്കുന്നു' : esc(s.status)}</span></div><div class="btn-row">${acts}</div></div>`;
+      }).join('');
+      return `<div style="border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;background:#fff;"><div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;"><div><b>${esc(p.parentName)}</b> <span class="badge badge-green">${esc(p.parentId)}</span><div style="font-size:0.79rem;color:var(--muted);">മൊബൈൽ: ${esc(p.mobile)} | മാസഫീസ്: <b>₹${p.currentMonthlyRate}</b> | കുടിശ്ശിക: <b style="color:${p.totalPending>0?'var(--danger)':'var(--primary)'}">₹${p.totalPending}</b></div></div><div class="btn-row"><button type="button" class="btn btn-outline btn-sm" onclick="openStudentModal('add','${esc(p.parentId)}')">+ കുട്ടി</button><button type="button" class="btn btn-secondary btn-sm" onclick="openParentStatementTab('${esc(p.parentId)}')">📑 റിപ്പോർട്ട്</button><button type="button" class="btn btn-secondary btn-sm" onclick="openEditParentModal('${esc(p.parentId)}')">എഡിറ്റ്</button></div></div><div style="margin-top:8px;">${stRows || '<div style="font-size:0.79rem;color:var(--muted)">കുട്ടികളെ ചേർത്തിട്ടില്ല</div>'}</div></div>`;
+    }).join('');
+  }
+  function openParentStatementTab(parentId) { switchAdminTab('reports', document.querySelectorAll('.tab-btn')[3]); loadParentReport(parentId); }
+  function populateBranchesSelect(selectId, selectedReg) { document.getElementById(selectId).innerHTML = STATE.adminData.branches.filter(b => b.status === 'Active' || b.regNo === selectedReg).map(b => `<option value="${esc(b.regNo)}" ${b.regNo === selectedReg ? 'selected' : ''}>${esc(b.branchName)} (${esc(b.regNo)})</option>`).join(''); }
+  function populateClassesForSelect(branchSelId, classSelId, selectedClass) { const br = STATE.adminData.branches.find(b => b.regNo === document.getElementById(branchSelId).value); document.getElementById(classSelId).innerHTML = (br ? br.classes : []).map(c => `<option value="${esc(c)}" ${c === selectedClass ? 'selected' : ''}>ക്ലാസ് ${esc(c)}</option>`).join(''); }
+  function openNewParentModal() {
+    document.getElementById('pmTitle').textContent = 'പുതിയ രക്ഷിതാവ് & അഡ്മിഷൻ'; document.getElementById('pmIsNew').value = '1'; document.getElementById('pmParentId').value = '';
+    document.getElementById('pmName').value = ''; document.getElementById('pmMobile').value = ''; document.getElementById('pmOldBal').value = '0'; document.getElementById('pmCustomFee').value = '';
+    document.getElementById('pmStName').value = ''; document.getElementById('pmEffMonth').value = STATE.adminData.currentYM; document.getElementById('pmFirstStudentBox').classList.remove('hidden');
+    populateBranchesSelect('pmStBranch'); populateClassesForSelect('pmStBranch', 'pmStClass'); openModal('parentModal');
+  }
+  function openEditParentModal(parentId) {
+    const p = STATE.adminData.parents.find(x => x.parentId === parentId); if (!p) return;
+    document.getElementById('pmTitle').textContent = 'രക്ഷിതാവ് എഡിറ്റ് (' + p.parentId + ')'; document.getElementById('pmIsNew').value = '0'; document.getElementById('pmParentId').value = p.parentId;
+    document.getElementById('pmName').value = p.parentName; document.getElementById('pmMobile').value = p.mobile; document.getElementById('pmOldBal').value = p.oldBalance; document.getElementById('pmCustomFee').value = p.customFee;
+    document.getElementById('pmFirstStudentBox').classList.add('hidden'); openModal('parentModal');
+  }
+  async function submitParentForm() {
+    const isNew = document.getElementById('pmIsNew').value === '1';
+    const payload = { pin: STATE.pin, isNew, parentId: document.getElementById('pmParentId').value, parentName: document.getElementById('pmName').value.trim(), mobile: document.getElementById('pmMobile').value.trim(), oldBalance: document.getElementById('pmOldBal').value, customFee: document.getElementById('pmCustomFee').value.trim(), effectiveMonth: document.getElementById('pmEffMonth').value, students: [] };
+    if (isNew && document.getElementById('pmStName').value.trim()) payload.students.push({ studentName: document.getElementById('pmStName').value.trim(), branchRegNo: document.getElementById('pmStBranch').value, studentClass: document.getElementById('pmStClass').value });
+    try { const res = await apiCall('saveParent', payload, 'സേവ് ചെയ്യുന്നു...'); toast(res.message); closeModal('parentModal'); await refreshAdminData(); } catch (e) {}
+  }
+  function openStudentModal(mode, parentId, studentId) {
+    document.getElementById('smMode').value = mode; document.getElementById('smParentId').value = parentId; document.getElementById('smStudentId').value = studentId || ''; document.getElementById('smEffMonth').value = STATE.adminData.currentYM;
+    const st = studentId ? STATE.adminData.students.find(s => s.studentId === studentId) : null;
+    document.getElementById('smNameWrap').classList.remove('hidden'); document.getElementById('smBranchClassWrap').classList.remove('hidden'); document.getElementById('smMonthWrap').classList.remove('hidden');
+    if (mode === 'add') { document.getElementById('smTitle').textContent = 'പുതിയ കുട്ടിയെ ചേർക്കുക'; document.getElementById('smHelper').textContent = 'ഫീസ് തുടങ്ങേണ്ട മാസം തിരഞ്ഞെടുക്കുക.'; document.getElementById('smMonthLabel').textContent = 'ഫീസ് തുടങ്ങേണ്ട മാസം *'; document.getElementById('smName').value = ''; populateBranchesSelect('smBranch'); populateClassesForSelect('smBranch', 'smClass'); }
+    else if (mode === 'edit') { document.getElementById('smTitle').textContent = 'കുട്ടിയെ എഡിറ്റ് ചെയ്യുക'; document.getElementById('smHelper').textContent = 'പേര്, ബ്രാഞ്ച് അല്ലെങ്കിൽ ക്ലാസ് തിരുത്തുക.'; document.getElementById('smName').value = st.studentName; populateBranchesSelect('smBranch', st.branchRegNo); populateClassesForSelect('smBranch', 'smClass', st.studentClass); document.getElementById('smMonthWrap').classList.add('hidden'); }
+    else if (mode === 'leave') { document.getElementById('smTitle').textContent = st.studentName + ' - പിരിഞ്ഞുപോകൽ'; document.getElementById('smHelper').textContent = 'ഏത് മാസം മുതലാണ് ഫീസ് നിർത്തേണ്ടത് എന്ന് തിരഞ്ഞെടുക്കുക.'; document.getElementById('smMonthLabel').textContent = 'ഫീസ് നിർത്തേണ്ട മാസം *'; document.getElementById('smNameWrap').classList.add('hidden'); document.getElementById('smBranchClassWrap').classList.add('hidden'); }
+    else if (mode === 'rejoin') { document.getElementById('smTitle').textContent = st.studentName + ' - തിരിച്ചുവരവ്'; document.getElementById('smHelper').textContent = 'തിരിച്ചുവരുന്ന മാസവും ക്ലാസും തിരഞ്ഞെടുക്കുക.'; document.getElementById('smMonthLabel').textContent = 'തിരിച്ചുവരുന്ന മാസം *'; document.getElementById('smNameWrap').classList.add('hidden'); populateBranchesSelect('smBranch', st.branchRegNo); populateClassesForSelect('smBranch', 'smClass', st.studentClass); }
+    openModal('studentModal');
+  }
+  async function submitStudentForm() {
+    const mode = document.getElementById('smMode').value;
+    try {
+      const res = (mode === 'add')
+        ? await apiCall('addStudent', { pin: STATE.pin, parentId: document.getElementById('smParentId').value, studentName: document.getElementById('smName').value.trim(), branchRegNo: document.getElementById('smBranch').value, studentClass: document.getElementById('smClass').value, effectiveMonth: document.getElementById('smEffMonth').value }, 'ചേർക്കുന്നു...')
+        : await apiCall('updateStudent', { pin: STATE.pin, studentId: document.getElementById('smStudentId').value, actionType: mode, studentName: document.getElementById('smName').value.trim(), branchRegNo: document.getElementById('smBranch').value, studentClass: document.getElementById('smClass').value, effectiveMonth: document.getElementById('smEffMonth').value }, 'അപ്‌ഡേറ്റ് ചെയ്യുന്നു...');
+      toast(res.message); closeModal('studentModal'); await refreshAdminData();
+    } catch (e) {}
+  }
+  function renderPromotionPreview() {
+    const d = STATE.adminData, brFilter = document.getElementById('promoBranchFilter').value;
+    const activeStudents = d.students.filter(s => s.status === 'Active' && (!brFilter || s.branchRegNo === brFilter));
+    const branchMap = {}; d.branches.forEach(b => branchMap[b.regNo] = b);
+    const allBrOptions = d.branches.filter(b => b.status === 'Active');
+    let html = '<table><thead><tr><th><input type="checkbox" checked onchange="toggleAllPromo(this.checked)" style="width:auto;" /></th><th>വിദ്യാർത്ഥി</th><th>നിലവിലെ ക്ലാസ്</th><th>അടുത്ത നടപടി</th></tr></thead><tbody>';
+    if (activeStudents.length === 0) html += '<tr><td colspan="4">സജീവ വിദ്യാർത്ഥികൾ ആരുമില്ല.</td></tr>';
+    else activeStudents.forEach(s => {
+      const br = branchMap[s.branchRegNo], classes = br ? br.classes : [], idx = classes.indexOf(s.studentClass);
+      let actionCtrl = '';
+      if (idx !== -1 && idx < classes.length - 1) { const nextCls = classes[idx + 1]; actionCtrl = `<span class="badge badge-green">ക്ലാസ് ${esc(nextCls)} ലേക്ക് കയറ്റം</span><input type="hidden" class="promo-action" data-sid="${esc(s.studentId)}" value="promote|${esc(s.branchRegNo)}|${esc(nextCls)}" />`; }
+      else { let opts = `<option value="passout||">പഠനം പൂർത്തിയാക്കി (Passed Out)</option>`; const nextNum = String(Number(s.studentClass) + 1); allBrOptions.forEach(ob => { if (ob.regNo !== s.branchRegNo && ob.classes.includes(nextNum)) opts += `<option value="promote|${esc(ob.regNo)}|${esc(nextNum)}">${esc(ob.branchName)} - ക്ലാസ് ${esc(nextNum)}</option>`; }); actionCtrl = `<select class="promo-action" data-sid="${esc(s.studentId)}" style="padding:5px 8px;font-size:0.79rem;">${opts}</select>`; }
+      html += `<tr><td><input type="checkbox" class="promo-chk" data-sid="${esc(s.studentId)}" checked style="width:auto;" /></td><td><b>${esc(s.studentName)}</b></td><td>${esc(s.branchName)} — ക്ലാസ് ${esc(s.studentClass)}</td><td>${actionCtrl}</td></tr>`;
+    });
+    document.getElementById('promoTableWrap').innerHTML = html + '</tbody></table>';
+  }
+  function toggleAllPromo(checked) { document.querySelectorAll('.promo-chk').forEach(c => c.checked = checked); }
+  async function executeBulkPromotion() {
+    const effMonth = document.getElementById('promoEffMonth').value; if (!effMonth) return toast('മാസം തിരഞ്ഞെടുക്കുക.');
+    const promotions = [];
+    document.querySelectorAll('.promo-chk:checked').forEach(c => { const ctrl = document.querySelector(`.promo-action[data-sid="${c.dataset.sid}"]`); if (ctrl) { const [action, nextBranchRegNo, nextClass] = ctrl.value.split('|'); promotions.push({ studentId: c.dataset.sid, action, nextBranchRegNo, nextClass }); } });
+    if (promotions.length === 0) return toast('കുട്ടികളെ തിരഞ്ഞെടുക്കുക.');
+    if (!confirm(promotions.length + ' കുട്ടികളുടെ ക്ലാസ് പ്രൊമോഷൻ നടപ്പിലാക്കണമോ?')) return;
+    try { const res = await apiCall('bulkPromote', { pin: STATE.pin, effectiveMonth: effMonth, promotions }, 'പ്രൊമോഷൻ നടപ്പിലാക്കുന്നു...'); toast(res.message); await refreshAdminData(); renderPromotionPreview(); } catch (e) {}
+  }
+
+  function handleImageUpload(input, target) {
+    const file = input.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const maxSide = target === 'signature' ? 240 : 160; let w = img.width, h = img.height;
+        if (w > h && w > maxSide) { h = Math.round(h * maxSide / w); w = maxSide; } else if (h >= w && h > maxSide) { w = Math.round(w * maxSide / h); h = maxSide; }
+        const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h; canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL('image/png');
+        if (target === 'central') { STATE.centralLogoData = dataUrl; const p = document.getElementById('setLogoPreview'); p.src = dataUrl; p.style.display = 'block'; }
+        else if (target === 'signature') { STATE.signatureData = dataUrl; const p = document.getElementById('setSignPreview'); p.src = dataUrl; p.style.display = 'block'; }
+        else { STATE.branchLogoData = dataUrl; STATE.branchKeepOldLogo = false; const p = document.getElementById('bmLogoPreview'); p.src = dataUrl; p.style.display = 'block'; }
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+  function clearCentralLogo() { STATE.centralLogoData = ''; document.getElementById('setLogoPreview').style.display = 'none'; document.getElementById('setLogoFile').value = ''; }
+
+  async function saveCentralSettings() {
+    const newPin = document.getElementById('setNewPin').value.trim();
+    try {
+      const res = await apiCall('saveSettings', {
+        pin: STATE.pin,
+        headerTitle: document.getElementById('setHeaderTitle').value.trim(),
+        headerSubtitle: document.getElementById('setHeaderSub').value.trim(),
+        pageFooter: document.getElementById('setPageFooter').value.trim(),
+        madrasaName: document.getElementById('setName').value.trim(),
+        place: document.getElementById('setPlace').value.trim(),
+        regNo: document.getElementById('setRegNo').value.trim(),
+        phone: document.getElementById('setPhone').value.trim(),
+        footer: document.getElementById('setFooter').value.trim(),
+        lastReceiptNo: document.getElementById('setLastRec').value.trim(),
+        publicSiteUrl: document.getElementById('setPubSiteUrl').value.trim(),
+        upiId: document.getElementById('setUpiId').value.trim(),
+        receiptQrMode: document.getElementById('setQrMode').value,
+        signLabel: document.getElementById('setSignLabel').value.trim(),
+        logo: STATE.centralLogoData, signature: STATE.signatureData, newPin: newPin
+      }, 'സേവ് ചെയ്യുന്നു...');
+      if (newPin && newPin.length >= 4) STATE.pin = newPin;
+      toast(res.message); await refreshAdminData();
+    } catch (e) {}
+  }
+
+  function renderBranchesTable() {
+    let html = '<table><thead><tr><th>രജി. നം.</th><th>ബ്രാഞ്ച്</th><th>ക്ലാസുകൾ</th><th>സ്റ്റാറ്റസ്</th><th>ആക്ഷൻ</th></tr></thead><tbody>';
+    (STATE.adminData.branches || []).forEach(b => { html += `<tr><td><b>${esc(b.regNo)}</b></td><td><b>${esc(b.branchName)}</b></td><td style="font-size:0.79rem">${esc(b.classes.join(', '))}</td><td><span class="badge ${b.status === 'Active' ? 'badge-green' : 'badge-gray'}">${esc(b.status)}</span></td><td class="btn-row"><button type="button" class="btn btn-secondary btn-sm" onclick="openBranchModal('${esc(b.regNo)}')">എഡിറ്റ്</button><button type="button" class="btn btn-danger btn-sm" onclick="removeBranch('${esc(b.regNo)}')">ഒഴിവാക്കുക</button></td></tr>`; });
+    document.getElementById('branchesListWrap').innerHTML = html + '</tbody></table>';
+  }
+  function openBranchModal(regNo) {
+    document.getElementById('bmLogoFile').value = '';
+    if (!regNo) { document.getElementById('bmTitle').textContent = 'പുതിയ ബ്രാഞ്ച്'; document.getElementById('bmIsNew').value = '1'; document.getElementById('bmOldRegNo').value = ''; document.getElementById('bmRegNo').value = ''; document.getElementById('bmName').value = ''; document.getElementById('bmPlace').value = ''; document.getElementById('bmPhone').value = ''; document.getElementById('bmClasses').value = '1,2,3,4,5,6,7,8,9,10'; document.getElementById('bmStatus').value = 'Active'; STATE.branchLogoData = ''; STATE.branchKeepOldLogo = false; document.getElementById('bmLogoPreview').style.display = 'none'; }
+    else { const b = STATE.adminData.branches.find(x => x.regNo === regNo); document.getElementById('bmTitle').textContent = 'ബ്രാഞ്ച് എഡിറ്റ് (' + b.regNo + ')'; document.getElementById('bmIsNew').value = '0'; document.getElementById('bmOldRegNo').value = b.regNo; document.getElementById('bmRegNo').value = b.regNo; document.getElementById('bmName').value = b.branchName; document.getElementById('bmPlace').value = b.ownPlace; document.getElementById('bmPhone').value = b.ownPhone; document.getElementById('bmClasses').value = b.classes.join(','); document.getElementById('bmStatus').value = b.status; STATE.branchLogoData = ''; STATE.branchKeepOldLogo = true; const p = document.getElementById('bmLogoPreview'); if (b.ownLogo) { p.src = b.ownLogo; p.style.display = 'block'; } else p.style.display = 'none'; }
+    openModal('branchModal');
+  }
+  async function submitBranchForm() {
+    try { const res = await apiCall('saveBranch', { pin: STATE.pin, isNew: document.getElementById('bmIsNew').value === '1', oldRegNo: document.getElementById('bmOldRegNo').value, regNo: document.getElementById('bmRegNo').value.trim(), branchName: document.getElementById('bmName').value.trim(), place: document.getElementById('bmPlace').value.trim(), phone: document.getElementById('bmPhone').value.trim(), classes: document.getElementById('bmClasses').value.trim(), status: document.getElementById('bmStatus').value, logo: STATE.branchLogoData, keepOldLogo: STATE.branchKeepOldLogo }, 'സേവ് ചെയ്യുന്നു...'); toast(res.message); closeModal('branchModal'); await refreshAdminData(); } catch (e) {}
+  }
+  async function removeBranch(regNo) {
+    if (!confirm('ബ്രാഞ്ച് ഒഴിവാക്കണമോ?')) return;
+    try { const res = await apiCall('deleteBranch', { pin: STATE.pin, regNo }, 'ഒഴിവാക്കുന്നു...'); toast(res.message); await refreshAdminData(); } catch (e) {}
+  }
+  function renderRatesHistory() {
+    let html = '<table><thead><tr><th>പ്രാബല്യ മാസം</th><th>നിരക്കുകൾ</th><th>അധിക കുട്ടിക്ക്</th><th>കുറിപ്പ്</th></tr></thead><tbody>';
+    (STATE.adminData.rates || []).forEach(r => { html += `<tr><td><b>${formatYMText(r.effectiveMonth)}</b></td><td>${r.slabs.split(',').map((v, i) => `${i + 1} കുട്ടി: ₹${v}`).join(' | ')}</td><td>${r.extraKidFee > 0 ? '+₹' + r.extraKidFee : 'പരമാവധി പരിധി'}</td><td>${esc(r.note)}</td></tr>`; });
+    document.getElementById('ratesHistoryWrap').innerHTML = html + '</tbody></table>';
+  }
+  function renderSlabInputs() { document.getElementById('slabInputsWrap').innerHTML = STATE.slabValues.map((v, idx) => `<div class="field"><label>${idx + 1} ${idx === 0 ? 'കുട്ടിക്ക്' : 'കുട്ടികൾക്ക്'} (₹)</label><input type="number" min="0" value="${v}" onchange="STATE.slabValues[${idx}]=Number(this.value||0)" /></div>`).join(''); }
+  function addSlabInput() { STATE.slabValues.push((STATE.slabValues[STATE.slabValues.length - 1] || 300) + 100); renderSlabInputs(); }
+  function removeSlabInput() { if (STATE.slabValues.length > 1) { STATE.slabValues.pop(); renderSlabInputs(); } }
+  async function saveNewRate() {
+    const effMonth = document.getElementById('rateEffMonth').value; if (!effMonth) return toast('മാസം തിരഞ്ഞെടുക്കുക.');
+    try { const res = await apiCall('saveRate', { pin: STATE.pin, effectiveMonth: effMonth, slabs: STATE.slabValues, extraKidFee: Number(document.getElementById('rateExtraKid').value || 0), note: document.getElementById('rateNote').value.trim() }, 'സേവ് ചെയ്യുന്നു...'); toast(res.message); await refreshAdminData(); } catch (e) {}
+  }
+</script>
+</body>
+</html>
