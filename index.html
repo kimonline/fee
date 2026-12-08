@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>മദ്‌റസ വരിസംഖ്യ സിസ്റ്റം</title>
+  <title>KIM Fee Management System</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com">
@@ -145,7 +145,7 @@
       <div class="brand">
         <img id="hdrLogo" class="brand-logo" alt="Logo" />
         <div>
-          <h1 id="hdrName">മദ്‌റസ വരിസംഖ്യ സിസ്റ്റം</h1>
+          <h1 id="hdrName">KIM Fee Management System</h1>
           <p id="hdrSub">ഓൺലൈൻ വരിസംഖ്യ പരിശോധനയും മാനേജ്മെന്റും</p>
         </div>
       </div>
@@ -159,7 +159,7 @@
     <section id="publicSection">
       <div class="card">
         <div class="card-title">വരിസംഖ്യ സ്റ്റാറ്റസ് പരിശോധിക്കുക</div>
-        <div class="helper">മദ്‌റസയിൽ രജിസ്റ്റർ ചെയ്ത <b>10 അക്ക മൊബൈൽ നമ്പറോ</b>, നിങ്ങളുടെ <b>Parent ID-യോ</b> (ഉദാ: P001) നൽകി പരിശോധിക്കുക.</div>
+        <div class="helper">മദ്‌റസയിൽ രജിസ്റ്റർ ചെയ്ത <b>10 അക്ക മൊബൈൽ നമ്പറോ</b>, നിങ്ങളുടെ <b>Parent ID-യോ</b> നൽകി പരിശോധിക്കുക.</div>
         <div style="display:flex; gap:8px;">
           <input id="pubQuery" type="text" placeholder="മൊബൈൽ നമ്പർ അല്ലെങ്കിൽ Parent ID..." onkeydown="if(event.key==='Enter') runPublicCheck()" />
           <button type="button" class="btn btn-primary" onclick="runPublicCheck()">പരിശോധിക്കുക</button>
@@ -1072,7 +1072,7 @@
     if (!s) return;
     const titleTxt = s.headerTitle || s.madrasaName || 'മദ്‌റസ വരിസംഖ്യ സിസ്റ്റം';
     document.getElementById('hdrName').textContent = titleTxt;
-    document.title = titleTxt;
+    document.title = 'KIM Fee Management System';
     const subParts = [s.place, s.regNo ? ('രജി. നം: ' + s.regNo) : '', s.phone ? ('ഫോൺ: ' + s.phone) : ''].filter(Boolean);
     document.getElementById('hdrSub').textContent = s.headerSubtitle || subParts.join(' | ') || 'ഓൺലൈൻ വരിസംഖ്യ പരിശോധന';
     document.getElementById('pageFooter').textContent = s.pageFooter || ('© ' + titleTxt);
