@@ -274,8 +274,8 @@
             </div>
           </div>
           <div class="grid-2" style="margin-bottom:10px;">
-            <select id="pendingBranchFilter" onchange="renderPendingTable()"><option value="">എല്ലാ ബ്രാഞ്ചുകളും</option></select>
-            <input id="pendingSearch" type="text" placeholder="പേര്, മൊബൈൽ, Parent ID തിരയുക..." oninput="renderPendingTable()" />
+            <select id="pendingBranchFilter" onchange="STATE.limits.pending=50;renderPendingTable()"><option value="">എല്ലാ ബ്രാഞ്ചുകളും</option></select>
+            <input id="pendingSearch" type="text" placeholder="പേര്, മൊബൈൽ, Parent ID തിരയുക..." oninput="debouncedRenderPending()" />
           </div>
           <div id="pendingTableWrap" class="table-wrap"></div>
         </div>
@@ -283,7 +283,7 @@
           <div class="card-title">രസീതുകൾ (വീണ്ടും കാണാനും ഷെയർ ചെയ്യാനും)</div>
           <div class="helper">പഴയ ഏത് രസീതും എപ്പോൾ വേണമെങ്കിലും തുറന്ന് വാട്സ്ആപ്പിൽ വീണ്ടും അയക്കാനോ ഇമേജ് ഡൗൺലോഡ് ചെയ്യാനോ <b>🧾 രസീത്</b> അമർത്തുക.</div>
           <div class="field" style="margin-bottom:10px;">
-            <input id="recentRecSearch" type="text" placeholder="രസീത് നമ്പർ, രക്ഷിതാവിന്റെ പേര്, Parent ID തിരയുക..." oninput="renderRecentReceiptsTable()" />
+            <input id="recentRecSearch" type="text" placeholder="രസീത് നമ്പർ, രക്ഷിതാവിന്റെ പേര്, Parent ID തിരയുക..." oninput="debouncedRenderRecentRec()" />
           </div>
           <div id="recentReceiptsWrap" class="table-wrap"></div>
         </div>
@@ -296,7 +296,7 @@
           <div class="helper">രക്ഷിതാവിനെ തിരഞ്ഞെടുത്ത് പണം നൽകുന്ന മാസങ്ങൾ ടിക്ക് ചെയ്യുക. ഹാർഡ് കോപ്പി രസീത് ബുക്കിലെ നമ്പർ എഡിറ്റ് ചെയ്ത് നൽകാം.</div>
           <div class="field">
             <label>രക്ഷിതാവിനെ തിരയുക</label>
-            <input id="colParentSearch" type="text" placeholder="പേര്, മൊബൈൽ നമ്പർ, അല്ലെങ്കിൽ P001..." oninput="filterCollectParents()" />
+            <input id="colParentSearch" type="text" placeholder="പേര്, മൊബൈൽ നമ്പർ, അല്ലെങ്കിൽ P001..." oninput="debouncedFilterCollect()" />
             <div id="colSearchResults" style="margin-top:6px;"></div>
           </div>
         </div>
@@ -357,8 +357,8 @@
 
           <div class="grid-3" style="margin-bottom:10px;">
             <div class="field"><label>പട്ടിക കാണേണ്ടത്:</label><select id="remAudience" onchange="onReminderAudienceChange()"><option value="pending">കുടിശ്ശികയുള്ള സജീവ രക്ഷിതാക്കൾ</option><option value="all">എല്ലാ സജീവ രക്ഷിതാക്കളും (മാസാരംഭം)</option></select></div>
-            <div class="field"><label>ബ്രാഞ്ച്</label><select id="remBranchFilter" onchange="renderReminderList()"><option value="">എല്ലാ ബ്രാഞ്ചുകളും</option></select></div>
-            <div class="field"><label>തിരയുക</label><input id="remSearch" type="text" placeholder="പേര് / മൊബൈൽ..." oninput="renderReminderList()" /></div>
+            <div class="field"><label>ബ്രാഞ്ച്</label><select id="remBranchFilter" onchange="STATE.limits.reminders=50;renderReminderList()"><option value="">എല്ലാ ബ്രാഞ്ചുകളും</option></select></div>
+            <div class="field"><label>തിരയുക</label><input id="remSearch" type="text" placeholder="പേര് / മൊബൈൽ..." oninput="debouncedRenderReminders()" /></div>
           </div>
           <details style="margin-bottom:12px;">
             <summary style="cursor:pointer; font-size:0.83rem; font-weight:600; color:var(--primary);">✏️ മെസ്സേജ് ടെംപ്ലേറ്റ് എഡിറ്റ് ചെയ്യുക</summary>
@@ -397,7 +397,7 @@
         </div>
         <div class="card">
           <div class="card-title">👨‍👩‍👧‍👦 രക്ഷിതാവിന്റെ പെയ്മെന്റ് റിപ്പോർട്ട് (Parent Statement)</div>
-          <div class="field"><input id="repParentSearch" type="text" placeholder="രക്ഷിതാവിന്റെ പേര്, മൊബൈൽ, Parent ID..." oninput="filterReportParents()" /><div id="repParentResults" style="margin-top:6px;"></div></div>
+          <div class="field"><input id="repParentSearch" type="text" placeholder="രക്ഷിതാവിന്റെ പേര്, മൊബൈൽ, Parent ID..." oninput="debouncedFilterReportParents()" /><div id="repParentResults" style="margin-top:6px;"></div></div>
           <div id="repParentStatementBox" class="hidden" style="border:1px solid var(--border); border-radius:12px; padding:14px; margin-top:10px; background:#fafafa;">
             <div class="card-title">
               <span id="rpName">-</span>
@@ -416,7 +416,7 @@
       <div id="tab-parents" class="admin-tab-pane hidden">
         <div class="card">
           <div class="card-title"><span>രക്ഷിതാക്കളും വിദ്യാർത്ഥികളും</span><button type="button" class="btn btn-primary btn-sm" onclick="openNewParentModal()">+ പുതിയ രക്ഷിതാവ് & അഡ്മിഷൻ</button></div>
-          <input id="psSearch" type="text" placeholder="രക്ഷിതാവിന്റെയോ കുട്ടിയുടെയോ പേര്, മൊബൈൽ, Parent ID..." oninput="renderParentsList()" style="margin-bottom:12px;" />
+          <input id="psSearch" type="text" placeholder="രക്ഷിതാവിന്റെയോ കുട്ടിയുടെയോ പേര്, മൊബൈൽ, Parent ID..." oninput="debouncedRenderParents()" style="margin-bottom:12px;" />
           <div id="parentsListContainer"></div>
         </div>
       </div>
@@ -754,8 +754,51 @@
     settingsDirty: false, ratesDirty: false,
     activeTab: 'dash', receiptModalOpen: false, lastBackPressMs: 0,
     customTemplates: { pending: '', all: '' },
-    bulkQueue: { active: false, mode: 'pending', ids: [], index: 0, sentCount: 0, skippedCount: 0, awaitingReturn: false }
+    bulkQueue: { active: false, mode: 'pending', ids: [], index: 0, sentCount: 0, skippedCount: 0, awaitingReturn: false },
+    parentMap: new Map(), receiptMap: new Map(), branchMap: new Map(),
+    renderedTabs: new Set(),
+    limits: { pending: 50, recentRec: 30, parents: 40, reminders: 50, report: 50 }
   };
+
+  function debounce(fn, wait = 180) {
+    let t = null;
+    return function(...args) {
+      clearTimeout(t);
+      t = setTimeout(() => fn.apply(this, args), wait);
+    };
+  }
+  const debouncedRenderPending = debounce(() => { STATE.limits.pending = 50; renderPendingTable(); }, 180);
+  const debouncedRenderRecentRec = debounce(() => { STATE.limits.recentRec = 50; renderRecentReceiptsTable(); }, 180);
+  const debouncedRenderParents = debounce(() => { STATE.limits.parents = 40; renderParentsList(); }, 180);
+  const debouncedRenderReminders = debounce(() => { STATE.limits.reminders = 50; renderReminderList(); }, 180);
+  const debouncedFilterCollect = debounce(() => filterCollectParents(), 150);
+  const debouncedFilterReportParents = debounce(() => filterReportParents(), 150);
+
+  function buildAdminIndexes(d) {
+    STATE.parentMap = new Map();
+    STATE.receiptMap = new Map();
+    STATE.branchMap = new Map();
+    if (!d) return;
+    (d.branches || []).forEach(b => STATE.branchMap.set(b.regNo, b));
+    (d.parents || []).forEach(p => {
+      const stNames = (p.students || []).map(s => s.studentName || '').join(' ');
+      p._q = ((p.parentName || '') + ' ' + (p.mobile || '') + ' ' + (p.parentId || '') + ' ' + stNames).toLowerCase();
+      STATE.parentMap.set(p.parentId, p);
+    });
+    (d.allReceipts || []).forEach(r => {
+      r._q = ((r.receiptNo || '') + ' ' + (r.parentName || '') + ' ' + (r.parentId || '') + ' ' + (r.mobile || '')).toLowerCase();
+      STATE.receiptMap.set(r.receiptNo, r);
+    });
+  }
+
+  function loadMoreList(key, step) {
+    STATE.limits[key] = (STATE.limits[key] || 50) + step;
+    if (key === 'pending') renderPendingTable();
+    else if (key === 'recentRec') renderRecentReceiptsTable();
+    else if (key === 'parents') renderParentsList();
+    else if (key === 'reminders') renderReminderList();
+    else if (key === 'report') renderCollectionReport(true);
+  }
 
   function safeGet(k) { try { return window.localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function safeSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
@@ -1331,9 +1374,21 @@
 
   function cacheAdminPayload(d) {
     try {
-      safeSet('madrasa_admin_cache', JSON.stringify(d));
       safeSet('madrasa_pub_cache', JSON.stringify({ settings: d.settings, branches: d.branches }));
-    } catch (e) {}
+      const raw = JSON.stringify(d);
+      if (raw.length < 3500000) {
+        safeSet('madrasa_admin_cache', raw);
+      } else {
+        // Fallback: keep all parents/students & latest 300 receipts in local cache if dataset grows huge
+        const slim = { ...d, allReceipts: (d.allReceipts || []).slice(0, 300) };
+        safeSet('madrasa_admin_cache', JSON.stringify(slim));
+      }
+    } catch (e) {
+      try {
+        const slim = { ...d, allReceipts: (d.allReceipts || []).slice(0, 150) };
+        safeSet('madrasa_admin_cache', JSON.stringify(slim));
+      } catch (e2) {}
+    }
   }
 
   async function submitAdminLogin() {
@@ -1411,12 +1466,33 @@
   async function refreshAdminData(silent = false) {
     if (!STATE.pin) return;
     try {
+      const prevSync = STATE.adminData ? STATE.adminData.syncedAt : '';
       const res = await apiCall('getAdminData', { pin: STATE.pin }, 'ക്ലൗഡിൽ നിന്ന് പുതുക്കുന്നു...', silent);
-      STATE.adminData = res.data; STATE.lastSyncMs = Date.now();
+      STATE.lastSyncMs = Date.now();
+      if (silent && prevSync && res.data && res.data.syncedAt === prevSync) {
+        document.getElementById('syncStatusText').textContent = 'ക്ലൗഡ് സിങ്ക് ✓ (' + prevSync + ')';
+        return;
+      }
+      STATE.adminData = res.data;
       cacheAdminPayload(res.data);
       hydrateAdminUI(silent);
       if (!silent) toast('ഡാറ്റ പുതുക്കി.');
     } catch (e) {}
+  }
+
+  function renderTabIfNeeded(tabKey, force = false) {
+    if (!STATE.adminData) return;
+    if (!force && STATE.renderedTabs.has(tabKey)) return;
+    STATE.renderedTabs.add(tabKey);
+    if (tabKey === 'dash') { renderPendingTable(); renderRecentReceiptsTable(); }
+    else if (tabKey === 'remind') { resetGroupReminderTemplate(false); renderReminderList(); }
+    else if (tabKey === 'reports') { renderCollectionReport(); }
+    else if (tabKey === 'parents') { renderParentsList(); }
+    else if (tabKey === 'promote') { renderPromotionPreview(); }
+    else if (tabKey === 'settings') {
+      renderBranchesTable(); renderRatesHistory();
+      if (!STATE.ratesDirty) renderSlabInputs();
+    }
   }
 
   function switchAdminTab(tabKey, btnEl, skipSave = false) {
@@ -1425,14 +1501,14 @@
     document.getElementById('tab-' + tabKey).classList.remove('hidden');
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     if (btnEl) btnEl.classList.add('active');
-    if (tabKey === 'promote') renderPromotionPreview();
-    if (tabKey === 'remind') { resetGroupReminderTemplate(false); renderReminderList(); }
-    if (tabKey === 'reports') renderCollectionReport();
+    renderTabIfNeeded(tabKey, false);
     if (!skipSave) saveSessionState();
   }
 
   function hydrateAdminUI(isBackground = false) {
     const d = STATE.adminData; if (!d) return;
+    buildAdminIndexes(d);
+    STATE.renderedTabs = new Set();
     STATE.pubInfo = { settings: d.settings, branches: d.branches };
     applyHeaderInfo(d.settings);
     document.getElementById('syncStatusText').textContent = 'ക്ലൗഡ് സിങ്ക് ✓ (' + (d.syncedAt || '') + ')';
@@ -1484,52 +1560,59 @@
       if (STATE.signatureData) { sp.src = STATE.signatureData; sp.style.display = 'block'; } else sp.style.display = 'none';
     }
 
-    if (!document.getElementById('remCustomTemplate').value) onReminderAudienceChange();
-    else updateBulkQueueButtons();
-    renderPendingTable(); renderRecentReceiptsTable(); renderParentsList();
-    renderBranchesTable(); renderRatesHistory();
-
+    if (!document.getElementById('remCustomTemplate').value) {
+      const m = document.getElementById('remAudience').value;
+      document.getElementById('remCustomTemplate').value = getDefaultReminderTemplate(m);
+    }
     const skipRatesForm = STATE.ratesDirty || (isBackground && isFocusInside('#ratesSettingsCard'));
     if (!skipRatesForm) {
       document.getElementById('rateEffMonth').value = d.currentYM;
-      renderSlabInputs();
     }
+    // Lazy render ONLY the currently open tab (instant even with 400+ records!)
+    renderTabIfNeeded(STATE.activeTab || 'dash', true);
   }
 
   /* ==================== DASHBOARD & COLLECTION ==================== */
   function getFilteredPendingParents() {
     const br = document.getElementById('pendingBranchFilter').value, q = document.getElementById('pendingSearch').value.trim().toLowerCase();
-    return STATE.adminData.parents.filter(p => p.totalPending > 0 && (!br || p.branches.includes(br)) && (!q || p.parentName.toLowerCase().includes(q) || p.mobile.includes(q) || p.parentId.toLowerCase().includes(q))).sort((a, b) => b.totalPending - a.totalPending);
+    return STATE.adminData.parents.filter(p => p.totalPending > 0 && (!br || (p.branches || []).includes(br)) && (!q || (p._q || '').includes(q))).sort((a, b) => b.totalPending - a.totalPending);
   }
 
   function renderPendingTable() {
     const list = getFilteredPendingParents();
-    let html = '<table><thead><tr><th>ID</th><th>രക്ഷിതാവ് & മൊബൈൽ</th><th>കുടിശ്ശിക മാസങ്ങൾ</th><th>ആകെ ബാക്കി</th><th>ആക്ഷൻ</th></tr></thead><tbody>';
+    const lim = STATE.limits.pending || 50;
+    const shown = list.slice(0, lim);
+    let html = `<div style="font-size:0.79rem;color:var(--muted);margin-bottom:6px;">കാണിക്കുന്നത്: <b>${shown.length}</b> / <b>${list.length}</b> പേർ</div><table><thead><tr><th>ID</th><th>രക്ഷിതാവ് & മൊബൈൽ</th><th>കുടിശ്ശിക മാസങ്ങൾ</th><th>ആകെ ബാക്കി</th><th>ആക്ഷൻ</th></tr></thead><tbody>`;
     if (list.length === 0) html += '<tr><td colspan="5">കുടിശ്ശികയുള്ളവർ ആരുമില്ല!</td></tr>';
-    else list.forEach(p => {
+    else shown.forEach(p => {
       const mTxt = p.pendingMonths.map(formatYMText).join(', ');
       html += `<tr><td><b>${esc(p.parentId)}</b></td><td><b>${esc(p.parentName)}</b><br><span style="font-size:0.77rem;color:var(--muted)">${esc(p.mobile)}</span></td><td style="font-size:0.77rem;color:var(--danger)">${esc((p.oldBalanceRemaining > 0 ? `പഴയത് ₹${p.oldBalanceRemaining}` + (mTxt ? ' + ' : '') : '') + mTxt)}</td><td><b style="color:var(--danger)">₹${p.totalPending}</b></td><td class="btn-row"><button type="button" class="btn btn-primary btn-sm" onclick="quickCollect('${esc(p.parentId)}')">ഫീസ്</button><button type="button" class="btn btn-wa btn-sm" onclick="sendQuickDueWA('${esc(p.parentId)}')">💬 WA</button></td></tr>`;
     });
-    document.getElementById('pendingTableWrap').innerHTML = html + '</tbody></table>';
+    html += '</tbody></table>';
+    if (list.length > lim) {
+      html += `<div style="text-align:center;margin-top:10px;"><button type="button" class="btn btn-outline btn-sm" onclick="loadMoreList('pending', 50)">+ കൂടുതൽ കാണുക (${list.length - lim} പേർ ബാക്കി)</button></div>`;
+    }
+    document.getElementById('pendingTableWrap').innerHTML = html;
   }
 
   function renderRecentReceiptsTable() {
     const qEl = document.getElementById('recentRecSearch');
     const q = qEl ? qEl.value.trim().toLowerCase() : '';
-    const source = q ? (STATE.adminData.allReceipts || []) : (STATE.adminData.recentReceipts || []);
-    const list = q ? source.filter(r =>
-      String(r.receiptNo || '').toLowerCase().includes(q) ||
-      String(r.parentName || '').toLowerCase().includes(q) ||
-      String(r.parentId || '').toLowerCase().includes(q) ||
-      String(r.mobile || '').includes(q)
-    ).slice(0, 50) : source;
+    const all = STATE.adminData.allReceipts || [];
+    const list = q ? all.filter(r => (r._q || '').includes(q)) : all;
+    const lim = STATE.limits.recentRec || 30;
+    const shown = list.slice(0, lim);
     let html = '<table><thead><tr><th>രസീത്</th><th>തീയതി</th><th>രക്ഷിതാവ്</th><th>വിവരം</th><th>തുക</th><th>ആക്ഷൻ</th></tr></thead><tbody>';
     if (list.length === 0) html += '<tr><td colspan="6">രസീതുകൾ ഒന്നുമില്ല.</td></tr>';
-    else list.forEach(r => {
+    else shown.forEach(r => {
       const items = [...r.months.map(formatYMText), ...(r.oldBalancePaid > 0 ? ['മുൻകുടിശ്ശിക ₹' + r.oldBalancePaid] : [])].join(', ');
       html += `<tr><td><b>${esc(r.receiptNo)}</b></td><td>${esc(r.date)}</td><td>${esc(r.parentName)} (${esc(r.parentId)})</td><td style="font-size:0.77rem">${esc(items)}</td><td><b>₹${r.total}</b></td><td class="btn-row"><button type="button" class="btn btn-primary btn-sm" onclick="openSavedReceiptByNo('${esc(r.receiptNo)}')">🧾 രസീത്</button><button type="button" class="btn btn-danger btn-sm" onclick="cancelReceipt('${esc(r.receiptNo)}')">റദ്ദാക്കുക</button></td></tr>`;
     });
-    document.getElementById('recentReceiptsWrap').innerHTML = html + '</tbody></table>';
+    html += '</tbody></table>';
+    if (list.length > lim) {
+      html += `<div style="text-align:center;margin-top:10px;"><button type="button" class="btn btn-outline btn-sm" onclick="loadMoreList('recentRec', 50)">+ കൂടുതൽ രസീതുകൾ കാണുക (${list.length - lim} ബാക്കി)</button></div>`;
+    }
+    document.getElementById('recentReceiptsWrap').innerHTML = html;
   }
 
   async function cancelReceipt(recNo) {
@@ -1542,7 +1625,7 @@
   function filterCollectParents() {
     const q = document.getElementById('colParentSearch').value.trim().toLowerCase(), box = document.getElementById('colSearchResults');
     if (!q) { box.innerHTML = ''; return; }
-    const matches = STATE.adminData.parents.filter(p => p.parentName.toLowerCase().includes(q) || p.mobile.includes(q) || p.parentId.toLowerCase().includes(q)).slice(0, 8);
+    const matches = STATE.adminData.parents.filter(p => (p._q || '').includes(q)).slice(0, 10);
     box.innerHTML = matches.length === 0 ? '<div style="font-size:0.81rem;color:var(--muted);padding:6px;">ആരെയും കണ്ടെത്തിയില്ല.</div>' : matches.map(p => `<div onclick="loadParentForCollection('${esc(p.parentId)}')" style="padding:8px 11px; border:1px solid var(--border); border-radius:9px; margin-bottom:5px; cursor:pointer; display:flex; justify-content:space-between; background:#f9fafb;"><div><b>${esc(p.parentName)}</b> (${esc(p.parentId)}) - ${esc(p.mobile)}</div><div style="font-weight:700; color:${p.totalPending > 0 ? 'var(--danger)' : 'var(--primary)'}">ബാക്കി: ₹${p.totalPending}</div></div>`).join('');
   }
 
@@ -1592,9 +1675,9 @@
   /* ==================== RECEIPT (QR + SIGNATURE + UNLIMITED REPRINT/RESEND) ==================== */
   function openSavedReceiptByNo(receiptNo) {
     if (!STATE.adminData) return;
-    const r = (STATE.adminData.allReceipts || []).find(x => x.receiptNo === receiptNo);
+    const r = STATE.receiptMap.get(receiptNo) || (STATE.adminData.allReceipts || []).find(x => x.receiptNo === receiptNo);
     if (!r) return toast('ഈ രസീത് കണ്ടെത്താനായില്ല.');
-    const p = (STATE.adminData.parents || []).find(x => x.parentId === r.parentId);
+    const p = STATE.parentMap.get(r.parentId) || (STATE.adminData.parents || []).find(x => x.parentId === r.parentId);
     const activeKids = p ? (p.students || []).filter(s => s.status === 'Active') : [];
     const studentsList = activeKids.length > 0 ? activeKids : (p ? (p.students || []) : []);
     const recObj = {
@@ -1746,7 +1829,7 @@
       if (mode === 'pending' && p.totalPending <= 0) return false;
       if (mode === 'all' && p.activeKids <= 0) return false;
       if (branchReg && !(p.branches || []).includes(branchReg)) return false;
-      if (q && !(p.parentName.toLowerCase().includes(q) || p.mobile.includes(q) || p.parentId.toLowerCase().includes(q))) return false;
+      if (q && !(p._q || '').includes(q)) return false;
       return true;
     });
   }
@@ -1786,19 +1869,25 @@
     const list = getEligibleParentsForMode(mode, br, q);
     const sentSet = getSentSet(mode);
     const sentInList = list.filter(p => sentSet.has(p.parentId)).length;
+    const lim = STATE.limits.reminders || 50;
+    const shown = list.slice(0, lim);
     let html = `<div style="font-size:0.82rem;color:var(--muted);margin-bottom:8px;">ആകെ: <b>${list.length}</b> സജീവ രക്ഷിതാക്കൾ | അയച്ചത്: <b style="color:var(--primary)">${sentInList}</b> | ബാക്കി: <b style="color:var(--danger)">${list.length - sentInList}</b></div><table><thead><tr><th>രക്ഷിതാവ്</th><th>മാസ ഫീസ്</th><th>കുടിശ്ശിക</th><th>വാട്സ്ആപ്പ്</th></tr></thead><tbody>`;
     if (list.length === 0) html += '<tr><td colspan="4">പട്ടിക ശൂന്യമാണ്.</td></tr>';
-    else list.forEach(p => { const sent = sentSet.has(p.parentId); html += `<tr><td><b>${esc(p.parentName)}</b> <span class="badge badge-gray">${esc(p.parentId)}</span><br><span style="font-size:0.76rem;color:var(--muted)">${esc(p.mobile)}</span></td><td>₹${p.currentMonthlyRate}</td><td><b style="color:${p.totalPending > 0 ? 'var(--danger)' : 'var(--primary)'}">₹${p.totalPending}</b></td><td><button type="button" class="btn ${sent ? 'btn-secondary' : 'btn-wa'} btn-sm" onclick="sendIndividualReminder('${esc(p.parentId)}')">${sent ? 'അയച്ചു ✓' : '💬 അയക്കുക'}</button></td></tr>`; });
-    document.getElementById('remListWrap').innerHTML = html + '</tbody></table>';
+    else shown.forEach(p => { const sent = sentSet.has(p.parentId); html += `<tr><td><b>${esc(p.parentName)}</b> <span class="badge badge-gray">${esc(p.parentId)}</span><br><span style="font-size:0.76rem;color:var(--muted)">${esc(p.mobile)}</span></td><td>₹${p.currentMonthlyRate}</td><td><b style="color:${p.totalPending > 0 ? 'var(--danger)' : 'var(--primary)'}">₹${p.totalPending}</b></td><td><button type="button" class="btn ${sent ? 'btn-secondary' : 'btn-wa'} btn-sm" onclick="sendIndividualReminder('${esc(p.parentId)}')">${sent ? 'അയച്ചു ✓' : '💬 അയക്കുക'}</button></td></tr>`; });
+    html += '</tbody></table>';
+    if (list.length > lim) {
+      html += `<div style="text-align:center;margin-top:10px;"><button type="button" class="btn btn-outline btn-sm" onclick="loadMoreList('reminders', 50)">+ കൂടുതൽ കാണുക (${list.length - lim} പേർ ബാക്കി)</button></div>`;
+    }
+    document.getElementById('remListWrap').innerHTML = html;
   }
   function sendIndividualReminder(parentId) {
-    const p = STATE.adminData.parents.find(x => x.parentId === parentId); if (!p) return;
+    const p = STATE.parentMap.get(parentId) || STATE.adminData.parents.find(x => x.parentId === parentId); if (!p) return;
     const mode = document.getElementById('remAudience').value;
     getSentSet(mode).add(parentId); renderReminderList(); saveSessionState();
     openWhatsAppUrl(`https://wa.me/91${String(p.mobile || '').replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(buildIndividualReminderMsg(p, getTemplateForMode(mode)))}`);
   }
   function sendQuickDueWA(parentId) {
-    const p = STATE.adminData.parents.find(x => x.parentId === parentId); if (!p) return;
+    const p = STATE.parentMap.get(parentId) || STATE.adminData.parents.find(x => x.parentId === parentId); if (!p) return;
     STATE.sentPending.add(parentId); saveSessionState();
     const tpl = getTemplateForMode('pending');
     openWhatsAppUrl(`https://wa.me/91${String(p.mobile || '').replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(buildIndividualReminderMsg(p, tpl))}`);
@@ -1863,7 +1952,7 @@
     document.getElementById('bqActiveCard').classList.remove('hidden');
     document.getElementById('bqDoneCard').classList.add('hidden');
     const pid = q.ids[q.index];
-    const p = STATE.adminData.parents.find(x => x.parentId === pid);
+    const p = STATE.parentMap.get(pid) || STATE.adminData.parents.find(x => x.parentId === pid);
     if (!p) { q.index++; renderBulkQueueStep(); return; }
 
     const amtLabel = q.mode === 'pending' ? `കുടിശ്ശിക: ₹${p.totalPending}` : `മാസ ഫീസ്: ₹${p.currentMonthlyRate}`;
@@ -1880,7 +1969,7 @@
     const q = STATE.bulkQueue;
     if (!q || !q.active || q.index >= q.ids.length) return;
     const pid = q.ids[q.index];
-    const p = STATE.adminData.parents.find(x => x.parentId === pid);
+    const p = STATE.parentMap.get(pid) || STATE.adminData.parents.find(x => x.parentId === pid);
     if (!p) { q.index++; renderBulkQueueStep(); return; }
 
     const msg = buildIndividualReminderMsg(p, getTemplateForMode(q.mode));
@@ -1937,8 +2026,9 @@
     document.getElementById('repToBox').classList.toggle('hidden', t !== 'custom');
     renderCollectionReport();
   }
-  function renderCollectionReport() {
+  function renderCollectionReport(keepLimit = false) {
     const d = STATE.adminData; if (!d) return;
+    if (!keepLimit) STATE.limits.report = 50;
     const pType = document.getElementById('repPeriodType').value, mVal = document.getElementById('repMonth').value, yVal = document.getElementById('repYear').value;
     const fVal = document.getElementById('repFrom').value, tVal = document.getElementById('repTo').value, br = document.getElementById('repBranch').value, mode = document.getElementById('repMode').value;
     const rows = (d.allReceipts || []).filter(r => !(pType === 'month' && mVal && !(r.date || '').startsWith(mVal)) && !(pType === 'year' && yVal && !(r.date || '').startsWith(String(yVal))) && !(pType === 'custom' && ((fVal && r.date < fVal) || (tVal && r.date > tVal))) && !(br && !(r.branches || []).includes(br)) && !(mode && r.mode !== mode));
@@ -1948,10 +2038,16 @@
     document.getElementById('repSumTotal').textContent = '₹' + total;
     document.getElementById('repSumModes').textContent = `Cash: ₹${cash} | UPI: ₹${upi} | Bank: ₹${bank}`;
     document.getElementById('repRecCount').textContent = rows.length;
+    const lim = STATE.limits.report || 50;
+    const shown = rows.slice(0, lim);
     let html = '<table><thead><tr><th>തീയതി</th><th>രസീത്</th><th>രക്ഷിതാവ്</th><th>വിവരം</th><th>രീതി</th><th>തുക</th><th>ആക്ഷൻ</th></tr></thead><tbody>';
     if (rows.length === 0) html += '<tr><td colspan="7">രേഖകൾ ഒന്നുമില്ല.</td></tr>';
-    else rows.forEach(r => { html += `<tr><td>${esc(r.date)}</td><td><b>${esc(r.receiptNo)}</b></td><td>${esc(r.parentName)} (${esc(r.parentId)})</td><td style="font-size:0.77rem">${esc([...r.months.map(formatYMText), ...(r.oldBalancePaid > 0 ? ['മുൻകുടിശ്ശിക ₹' + r.oldBalancePaid] : [])].join(', '))}</td><td>${esc(r.mode)}</td><td><b>₹${r.total}</b></td><td><button type="button" class="btn btn-outline btn-sm" onclick="openSavedReceiptByNo('${esc(r.receiptNo)}')">🧾 രസീത്</button></td></tr>`; });
-    document.getElementById('collectionReportTableWrap').innerHTML = html + '</tbody></table>';
+    else shown.forEach(r => { html += `<tr><td>${esc(r.date)}</td><td><b>${esc(r.receiptNo)}</b></td><td>${esc(r.parentName)} (${esc(r.parentId)})</td><td style="font-size:0.77rem">${esc([...r.months.map(formatYMText), ...(r.oldBalancePaid > 0 ? ['മുൻകുടിശ്ശിക ₹' + r.oldBalancePaid] : [])].join(', '))}</td><td>${esc(r.mode)}</td><td><b>₹${r.total}</b></td><td><button type="button" class="btn btn-outline btn-sm" onclick="openSavedReceiptByNo('${esc(r.receiptNo)}')">🧾 രസീത്</button></td></tr>`; });
+    html += '</tbody></table>';
+    if (rows.length > lim) {
+      html += `<div style="text-align:center;margin-top:10px;"><button type="button" class="btn btn-outline btn-sm" onclick="loadMoreList('report', 50)">+ കൂടുതൽ കാണുക (${rows.length - lim} രസീതുകൾ ബാക്കി)</button></div>`;
+    }
+    document.getElementById('collectionReportTableWrap').innerHTML = html;
   }
   function downloadCSV(filename, headers, rows) {
     const csv = [headers, ...rows].map(row => row.map(c => '"' + String(c === null || c === undefined ? '' : c).replace(/"/g, '""') + '"').join(',')).join('\n');
@@ -1985,7 +2081,7 @@
   function filterReportParents() {
     const q = document.getElementById('repParentSearch').value.trim().toLowerCase(), box = document.getElementById('repParentResults');
     if (!q) { box.innerHTML = ''; return; }
-    box.innerHTML = STATE.adminData.parents.filter(p => p.parentName.toLowerCase().includes(q) || p.mobile.includes(q) || p.parentId.toLowerCase().includes(q)).slice(0, 8).map(p => `<div onclick="loadParentReport('${esc(p.parentId)}')" style="padding:8px 11px;border:1px solid var(--border);border-radius:9px;margin-bottom:5px;cursor:pointer;display:flex;justify-content:space-between;background:#f9fafb;"><div><b>${esc(p.parentName)}</b> (${esc(p.parentId)})</div><div>അടച്ചത്: ₹${p.allTimePaidTotal} | ബാക്കി: ₹${p.totalPending}</div></div>`).join('');
+    box.innerHTML = STATE.adminData.parents.filter(p => (p._q || '').includes(q)).slice(0, 10).map(p => `<div onclick="loadParentReport('${esc(p.parentId)}')" style="padding:8px 11px;border:1px solid var(--border);border-radius:9px;margin-bottom:5px;cursor:pointer;display:flex;justify-content:space-between;background:#f9fafb;"><div><b>${esc(p.parentName)}</b> (${esc(p.parentId)})</div><div>അടച്ചത്: ₹${p.allTimePaidTotal} | ബാക്കി: ₹${p.totalPending}</div></div>`).join('');
   }
   async function loadParentReport(parentId) {
     document.getElementById('repParentResults').innerHTML = '';
@@ -2016,10 +2112,13 @@
   /* ==================== PARENTS, STUDENTS, PROMOTION & SETTINGS ==================== */
   function renderParentsList() {
     const q = document.getElementById('psSearch').value.trim().toLowerCase();
-    const list = STATE.adminData.parents.filter(p => !q || p.parentName.toLowerCase().includes(q) || p.mobile.includes(q) || p.parentId.toLowerCase().includes(q) || p.students.some(s => s.studentName.toLowerCase().includes(q)));
+    const list = STATE.adminData.parents.filter(p => !q || (p._q || '').includes(q));
     const box = document.getElementById('parentsListContainer');
     if (list.length === 0) { box.innerHTML = '<div style="color:var(--muted);font-size:0.85rem;">രക്ഷിതാക്കളെ കണ്ടെത്തിയില്ല.</div>'; return; }
-    box.innerHTML = list.map(p => {
+    const lim = STATE.limits.parents || 40;
+    const shown = list.slice(0, lim);
+    let html = `<div style="font-size:0.79rem;color:var(--muted);margin-bottom:8px;">കാണിക്കുന്നത്: <b>${shown.length}</b> / <b>${list.length}</b> രക്ഷിതാക്കൾ</div>`;
+    html += shown.map(p => {
       const stRows = p.students.map(s => {
         const isAct = s.status === 'Active';
         const acts = isAct ? `<button type="button" class="btn btn-secondary btn-sm" onclick="openStudentModal('edit','${esc(p.parentId)}','${esc(s.studentId)}')">എഡിറ്റ്</button><button type="button" class="btn btn-danger btn-sm" onclick="openStudentModal('leave','${esc(p.parentId)}','${esc(s.studentId)}')">പിരിഞ്ഞുപോയി</button>` : `<button type="button" class="btn btn-outline btn-sm" onclick="openStudentModal('rejoin','${esc(p.parentId)}','${esc(s.studentId)}')">തിരിച്ചുചേർക്കുക</button>`;
@@ -2027,6 +2126,10 @@
       }).join('');
       return `<div style="border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;background:#fff;"><div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;"><div><b>${esc(p.parentName)}</b> <span class="badge badge-green">${esc(p.parentId)}</span><div style="font-size:0.79rem;color:var(--muted);">മൊബൈൽ: ${esc(p.mobile)} | മാസ ഫീസ്: <b>₹${p.currentMonthlyRate}</b> | കുടിശ്ശിക: <b style="color:${p.totalPending>0?'var(--danger)':'var(--primary)'}">₹${p.totalPending}</b></div></div><div class="btn-row"><button type="button" class="btn btn-outline btn-sm" onclick="openStudentModal('add','${esc(p.parentId)}')">+ കുട്ടി</button><button type="button" class="btn btn-secondary btn-sm" onclick="openParentStatementTab('${esc(p.parentId)}')">📑 റിപ്പോർട്ട്</button><button type="button" class="btn btn-secondary btn-sm" onclick="openEditParentModal('${esc(p.parentId)}')">എഡിറ്റ്</button></div></div><div style="margin-top:8px;">${stRows || '<div style="font-size:0.79rem;color:var(--muted)">കുട്ടികളെ ചേർത്തിട്ടില്ല</div>'}</div></div>`;
     }).join('');
+    if (list.length > lim) {
+      html += `<div style="text-align:center;margin-top:10px;"><button type="button" class="btn btn-outline btn-sm" onclick="loadMoreList('parents', 40)">+ കൂടുതൽ കാണുക (${list.length - lim} രക്ഷിതാക്കൾ ബാക്കി)</button></div>`;
+    }
+    box.innerHTML = html;
   }
   function openParentStatementTab(parentId) { switchAdminTab('reports', document.querySelectorAll('.tab-btn')[3]); loadParentReport(parentId); }
   function populateBranchesSelect(selectId, selectedReg) { document.getElementById(selectId).innerHTML = STATE.adminData.branches.filter(b => b.status === 'Active' || b.regNo === selectedReg).map(b => `<option value="${esc(b.regNo)}" ${b.regNo === selectedReg ? 'selected' : ''}>${esc(b.branchName)} (${esc(b.regNo)})</option>`).join(''); }
@@ -2038,7 +2141,7 @@
     populateBranchesSelect('pmStBranch'); populateClassesForSelect('pmStBranch', 'pmStClass'); openModal('parentModal');
   }
   function openEditParentModal(parentId) {
-    const p = STATE.adminData.parents.find(x => x.parentId === parentId); if (!p) return;
+    const p = STATE.parentMap.get(parentId) || STATE.adminData.parents.find(x => x.parentId === parentId); if (!p) return;
     document.getElementById('pmTitle').textContent = 'രക്ഷിതാവ് എഡിറ്റ് (' + p.parentId + ')'; document.getElementById('pmIsNew').value = '0'; document.getElementById('pmParentId').value = p.parentId;
     document.getElementById('pmName').value = p.parentName; document.getElementById('pmMobile').value = p.mobile; document.getElementById('pmOldBal').value = p.oldBalance; document.getElementById('pmCustomFee').value = p.customFee;
     document.getElementById('pmFirstStudentBox').classList.add('hidden'); openModal('parentModal');
