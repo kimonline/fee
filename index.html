@@ -2,10 +2,19 @@
 <html lang="ml">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>KIM Fee Management System</title>
+  <meta name="theme-color" content="#065f46" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="KIM Fee" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <meta property="og:title" content="KIM Fee Management System" />
   <meta property="og:description" content="ഓൺലൈൻ മാസ ഫീസ് പരിശോധനയും മാനേജ്മെന്റും" />
+  <meta property="og:image" content="https://kimonline.github.io/fee/icon-512.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com">
@@ -25,7 +34,12 @@
       display: flex; flex-direction: column;
     }
     main.container { max-width: 980px; width: 100%; margin: 0 auto; padding: 14px; flex: 1; }
-    .topbar { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: #fff; padding: 15px 16px; box-shadow: 0 4px 12px rgba(6,95,70,0.18); }
+    .topbar { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: #fff; padding: calc(15px + env(safe-area-inset-top, 0px)) 16px 15px; box-shadow: 0 4px 12px rgba(6,95,70,0.18); }
+    .pwa-banner { background: #ecfdf5; border: 1.5px solid #6ee7b7; border-radius: 13px; padding: 11px 13px; margin-bottom: 13px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .pwa-banner-info { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 180px; }
+    .pwa-banner-info img { width: 38px; height: 38px; border-radius: 9px; flex-shrink: 0; }
+    .pwa-banner-info h4 { font-size: 0.86rem; color: var(--primary); margin: 0; line-height: 1.25; }
+    .pwa-banner-info p { font-size: 0.74rem; color: #374151; margin: 2px 0 0; }
     .topbar-inner { max-width: 980px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .brand { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
     .brand > div { flex: 1; text-align: center; }
@@ -40,7 +54,7 @@
     }
     .lock-btn:hover { background: rgba(255,255,255,0.3); }
     .site-footer {
-      max-width: 980px; width: 100%; margin: 10px auto 0; padding: 14px;
+      max-width: 980px; width: 100%; margin: 10px auto 0; padding: 14px 14px calc(14px + env(safe-area-inset-bottom, 0px));
       text-align: center; font-size: 0.78rem; color: var(--muted); border-top: 1px solid var(--border);
     }
     .card { background: var(--card); border-radius: var(--radius); padding: 17px; margin-bottom: 15px; border: 1px solid var(--border); box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
@@ -166,6 +180,21 @@
   </header>
 
   <main class="container">
+
+    <!-- PWA Install Banner (Auto-shows on Android/iOS when not yet installed) -->
+    <div id="pwaInstallBanner" class="pwa-banner hidden">
+      <div class="pwa-banner-info">
+        <img src="./icon-192.png" alt="App Icon" onerror="this.style.display='none'" />
+        <div>
+          <h4>KIM Fee മൊബൈൽ ആപ്പ് ഇൻസ്റ്റാൾ ചെയ്യുക</h4>
+          <p id="pwaBannerSub">ഫോണിന്റെ ഹോം സ്ക്രീനിൽ ഫുൾ സ്ക്രീൻ ആപ്പായി വേഗത്തിൽ ഉപയോഗിക്കാം.</p>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button type="button" id="pwaInstallBtn" class="btn btn-primary btn-sm" onclick="triggerPwaInstall()">📲 ഇൻസ്റ്റാൾ</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="dismissPwaBanner()" aria-label="അടയ്ക്കുക">✕</button>
+      </div>
+    </div>
 
     <!-- ==================== PUBLIC CHECK VIEW ==================== -->
     <section id="publicSection">
@@ -416,7 +445,15 @@
       <div id="tab-parents" class="admin-tab-pane hidden">
         <div class="card">
           <div class="card-title"><span>രക്ഷിതാക്കളും വിദ്യാർത്ഥികളും</span><button type="button" class="btn btn-primary btn-sm" onclick="openNewParentModal()">+ പുതിയ രക്ഷിതാവ് & അഡ്മിഷൻ</button></div>
-          <input id="psSearch" type="text" placeholder="രക്ഷിതാവിന്റെയോ കുട്ടിയുടെയോ പേര്, മൊബൈൽ, Parent ID..." oninput="debouncedRenderParents()" style="margin-bottom:12px;" />
+          <div class="helper">പെയ്മെന്റുകൾ ഇല്ലാത്ത Demo / അബദ്ധ എൻട്രികൾ <b>🗑️ Delete</b> ചെയ്യാം. പഴയ രസീതുകൾ ഉള്ളവരുടെ കണക്ക് നഷ്ടപ്പെടാതെ ലിസ്റ്റിൽ നിന്ന് മാറ്റാൻ <b>📦 Archive</b> ഉപയോഗിക്കുക.</div>
+          <div class="grid-2" style="margin-bottom:12px;">
+            <select id="psStatusFilter" onchange="STATE.limits.parents=40;renderParentsList()">
+              <option value="active">സജീവ രക്ഷിതാക്കൾ (Active)</option>
+              <option value="archived">📦 Archive ചെയ്തവർ</option>
+              <option value="all">എല്ലാവരും</option>
+            </select>
+            <input id="psSearch" type="text" placeholder="രക്ഷിതാവിന്റെയോ കുട്ടിയുടെയോ പേര്, മൊബൈൽ, Parent ID..." oninput="debouncedRenderParents()" />
+          </div>
           <div id="parentsListContainer"></div>
         </div>
       </div>
@@ -628,6 +665,24 @@
         <div style="font-weight:700; font-size:1rem; color:var(--primary); margin-bottom:6px;">പട്ടികയിലെ എല്ലാവർക്കും അയച്ചുകഴിഞ്ഞു!</div>
         <div id="bqDoneSummary" style="font-size:0.83rem; color:var(--muted); margin-bottom:14px;"></div>
         <button type="button" class="btn btn-primary" onclick="stopBulkQueue()">പൂർത്തിയാക്കുക</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="iosInstallModal" class="modal-backdrop">
+    <div class="modal" style="max-width:390px;">
+      <div class="card-title">
+        <span>📱 iPhone-ൽ ആപ്പ് ഇൻസ്റ്റാൾ ചെയ്യാൻ</span>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('iosInstallModal')">✕</button>
+      </div>
+      <div class="helper">Safari ബ്രൗസറിൽ താഴെ പറയുന്ന 3 ഘട്ടങ്ങൾ ചെയ്താൽ ഹോം സ്ക്രീനിൽ ആപ്പ് ഐക്കൺ വരും:</div>
+      <ol style="padding-left:20px; font-size:0.86rem; line-height:1.75; margin-bottom:14px; color:#1f2937;">
+        <li>Safari-യുടെ താഴെ നടുവിലുള്ള <b>Share (⬆️)</b> ഐക്കൺ അമർത്തുക.</li>
+        <li>താഴേക്ക് സ്ക്രോൾ ചെയ്ത് <b>Add to Home Screen</b> തിരഞ്ഞെടുക്കുക.</li>
+        <li>മുകളിൽ വലതുവശത്തുള്ള <b>Add</b> അമർത്തുക.</li>
+      </ol>
+      <div class="btn-row" style="justify-content:flex-end;">
+        <button type="button" class="btn btn-primary" onclick="closeModal('iosInstallModal')">മനസ്സിലായി</button>
       </div>
     </div>
   </div>
@@ -1625,7 +1680,7 @@
   function filterCollectParents() {
     const q = document.getElementById('colParentSearch').value.trim().toLowerCase(), box = document.getElementById('colSearchResults');
     if (!q) { box.innerHTML = ''; return; }
-    const matches = STATE.adminData.parents.filter(p => (p._q || '').includes(q)).slice(0, 10);
+    const matches = STATE.adminData.parents.filter(p => (p.status || 'Active') !== 'Archived' && (p._q || '').includes(q)).slice(0, 10);
     box.innerHTML = matches.length === 0 ? '<div style="font-size:0.81rem;color:var(--muted);padding:6px;">ആരെയും കണ്ടെത്തിയില്ല.</div>' : matches.map(p => `<div onclick="loadParentForCollection('${esc(p.parentId)}')" style="padding:8px 11px; border:1px solid var(--border); border-radius:9px; margin-bottom:5px; cursor:pointer; display:flex; justify-content:space-between; background:#f9fafb;"><div><b>${esc(p.parentName)}</b> (${esc(p.parentId)}) - ${esc(p.mobile)}</div><div style="font-weight:700; color:${p.totalPending > 0 ? 'var(--danger)' : 'var(--primary)'}">ബാക്കി: ₹${p.totalPending}</div></div>`).join('');
   }
 
@@ -1824,7 +1879,7 @@
   function getEligibleParentsForMode(mode, branchReg = '', searchQ = '') {
     const q = String(searchQ || '').trim().toLowerCase();
     return (STATE.adminData && STATE.adminData.parents ? STATE.adminData.parents : []).filter(p => {
-      const isActiveParent = (p.status || 'Active') !== 'Inactive';
+      const isActiveParent = (p.status || 'Active') === 'Active';
       if (!isActiveParent) return false;
       if (mode === 'pending' && p.totalPending <= 0) return false;
       if (mode === 'all' && p.activeKids <= 0) return false;
@@ -2112,24 +2167,94 @@
   /* ==================== PARENTS, STUDENTS, PROMOTION & SETTINGS ==================== */
   function renderParentsList() {
     const q = document.getElementById('psSearch').value.trim().toLowerCase();
-    const list = STATE.adminData.parents.filter(p => !q || (p._q || '').includes(q));
+    const filterEl = document.getElementById('psStatusFilter');
+    const stFilter = filterEl ? filterEl.value : 'active';
+    const allParents = STATE.adminData.parents || [];
+
+    // Update dropdown counts cleanly
+    if (filterEl && filterEl.options.length >= 3) {
+      let actCnt = 0, archCnt = 0;
+      allParents.forEach(p => { if (p.status === 'Archived') archCnt++; else actCnt++; });
+      filterEl.options[0].text = `സജീവ രക്ഷിതാക്കൾ (${actCnt})`;
+      filterEl.options[1].text = `📦 Archive ചെയ്തവർ (${archCnt})`;
+      filterEl.options[2].text = `എല്ലാവരും (${allParents.length})`;
+    }
+
+    const list = allParents.filter(p => {
+      const isArch = p.status === 'Archived';
+      if (stFilter === 'active' && isArch) return false;
+      if (stFilter === 'archived' && !isArch) return false;
+      return !q || (p._q || '').includes(q);
+    });
+
     const box = document.getElementById('parentsListContainer');
-    if (list.length === 0) { box.innerHTML = '<div style="color:var(--muted);font-size:0.85rem;">രക്ഷിതാക്കളെ കണ്ടെത്തിയില്ല.</div>'; return; }
+    if (list.length === 0) {
+      box.innerHTML = `<div style="color:var(--muted);font-size:0.85rem;">${stFilter === 'archived' ? 'Archive ചെയ്ത രക്ഷിതാക്കൾ ആരുമില്ല.' : 'രക്ഷിതാക്കളെ കണ്ടെത്തിയില്ല.'}</div>`;
+      return;
+    }
     const lim = STATE.limits.parents || 40;
     const shown = list.slice(0, lim);
     let html = `<div style="font-size:0.79rem;color:var(--muted);margin-bottom:8px;">കാണിക്കുന്നത്: <b>${shown.length}</b> / <b>${list.length}</b> രക്ഷിതാക്കൾ</div>`;
     html += shown.map(p => {
+      const isArch = p.status === 'Archived';
+      const hasPayments = (p.paymentCount !== undefined ? p.paymentCount > 0 : p.allTimePaidTotal > 0);
       const stRows = p.students.map(s => {
         const isAct = s.status === 'Active';
-        const acts = isAct ? `<button type="button" class="btn btn-secondary btn-sm" onclick="openStudentModal('edit','${esc(p.parentId)}','${esc(s.studentId)}')">എഡിറ്റ്</button><button type="button" class="btn btn-danger btn-sm" onclick="openStudentModal('leave','${esc(p.parentId)}','${esc(s.studentId)}')">പിരിഞ്ഞുപോയി</button>` : `<button type="button" class="btn btn-outline btn-sm" onclick="openStudentModal('rejoin','${esc(p.parentId)}','${esc(s.studentId)}')">തിരിച്ചുചേർക്കുക</button>`;
+        const acts = isArch ? '' : (isAct
+          ? `<button type="button" class="btn btn-secondary btn-sm" onclick="openStudentModal('edit','${esc(p.parentId)}','${esc(s.studentId)}')">എഡിറ്റ്</button><button type="button" class="btn btn-danger btn-sm" onclick="openStudentModal('leave','${esc(p.parentId)}','${esc(s.studentId)}')">പിരിഞ്ഞുപോയി</button>`
+          : `<button type="button" class="btn btn-outline btn-sm" onclick="openStudentModal('rejoin','${esc(p.parentId)}','${esc(s.studentId)}')">തിരിച്ചുചേർക്കുക</button>`);
         return `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;padding:6px 0;border-top:1px dashed var(--border);"><div><b>${esc(s.studentName)}</b> (${esc(s.studentId)}) — ക്ലാസ് ${esc(s.studentClass)} | ${esc(s.branchName)} (${esc(s.branchRegNo)}) <span class="badge ${isAct ? 'badge-green' : 'badge-gray'}">${isAct ? 'പഠിക്കുന്നു' : esc(s.status)}</span></div><div class="btn-row">${acts}</div></div>`;
       }).join('');
-      return `<div style="border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;background:#fff;"><div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;"><div><b>${esc(p.parentName)}</b> <span class="badge badge-green">${esc(p.parentId)}</span><div style="font-size:0.79rem;color:var(--muted);">മൊബൈൽ: ${esc(p.mobile)} | മാസ ഫീസ്: <b>₹${p.currentMonthlyRate}</b> | കുടിശ്ശിക: <b style="color:${p.totalPending>0?'var(--danger)':'var(--primary)'}">₹${p.totalPending}</b></div></div><div class="btn-row"><button type="button" class="btn btn-outline btn-sm" onclick="openStudentModal('add','${esc(p.parentId)}')">+ കുട്ടി</button><button type="button" class="btn btn-secondary btn-sm" onclick="openParentStatementTab('${esc(p.parentId)}')">📑 റിപ്പോർട്ട്</button><button type="button" class="btn btn-secondary btn-sm" onclick="openEditParentModal('${esc(p.parentId)}')">എഡിറ്റ്</button></div></div><div style="margin-top:8px;">${stRows || '<div style="font-size:0.79rem;color:var(--muted)">കുട്ടികളെ ചേർത്തിട്ടില്ല</div>'}</div></div>`;
+
+      let parentBtns = '';
+      if (isArch) {
+        parentBtns = `<button type="button" class="btn btn-secondary btn-sm" onclick="openParentStatementTab('${esc(p.parentId)}')">📑 റിപ്പോർട്ട്</button><button type="button" class="btn btn-primary btn-sm" onclick="toggleArchiveParent('${esc(p.parentId)}', false)">♻️ തിരിച്ചുചേർക്കുക</button>` +
+          (!hasPayments ? `<button type="button" class="btn btn-danger btn-sm" onclick="deleteParentRecord('${esc(p.parentId)}')">🗑️ Delete</button>` : '');
+      } else {
+        const remBtn = hasPayments
+          ? `<button type="button" class="btn btn-secondary btn-sm" onclick="toggleArchiveParent('${esc(p.parentId)}', true)">📦 Archive</button>`
+          : `<button type="button" class="btn btn-danger btn-sm" onclick="deleteParentRecord('${esc(p.parentId)}')">🗑️ Delete</button>`;
+        parentBtns = `<button type="button" class="btn btn-outline btn-sm" onclick="openStudentModal('add','${esc(p.parentId)}')">+ കുട്ടി</button><button type="button" class="btn btn-secondary btn-sm" onclick="openParentStatementTab('${esc(p.parentId)}')">📑 റിപ്പോർട്ട്</button><button type="button" class="btn btn-secondary btn-sm" onclick="openEditParentModal('${esc(p.parentId)}')">എഡിറ്റ്</button>${remBtn}`;
+      }
+
+      return `<div style="border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;background:${isArch ? '#f9fafb' : '#fff'};"><div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;"><div><b>${esc(p.parentName)}</b> <span class="badge ${isArch ? 'badge-gray' : 'badge-green'}">${esc(p.parentId)}</span> ${isArch ? '<span class="badge badge-gray">Archived</span>' : ''}<div style="font-size:0.79rem;color:var(--muted);">മൊബൈൽ: ${esc(p.mobile)} | മാസ ഫീസ്: <b>₹${p.currentMonthlyRate}</b> | കുടിശ്ശിക: <b style="color:${p.totalPending>0?'var(--danger)':'var(--primary)'}">₹${p.totalPending}</b></div></div><div class="btn-row">${parentBtns}</div></div><div style="margin-top:8px;">${stRows || '<div style="font-size:0.79rem;color:var(--muted)">കുട്ടികളെ ചേർത്തിട്ടില്ല</div>'}</div></div>`;
     }).join('');
     if (list.length > lim) {
       html += `<div style="text-align:center;margin-top:10px;"><button type="button" class="btn btn-outline btn-sm" onclick="loadMoreList('parents', 40)">+ കൂടുതൽ കാണുക (${list.length - lim} രക്ഷിതാക്കൾ ബാക്കി)</button></div>`;
     }
     box.innerHTML = html;
+  }
+
+  async function deleteParentRecord(parentId) {
+    const p = STATE.parentMap.get(parentId) || (STATE.adminData.parents || []).find(x => x.parentId === parentId);
+    if (!p) return;
+    const kidsCnt = (p.students || []).length;
+    const msg = `രക്ഷിതാവ് "${p.parentName}" (${p.parentId})` +
+      (kidsCnt > 0 ? ` യെയും അവരുടെ ${kidsCnt} കുട്ടികളെയും` : ' യെ') +
+      ' സ്ഥിരമായി Delete ചെയ്യണമോ?\n\n(ഇത് തിരിച്ചെടുക്കാൻ കഴിയില്ല.)';
+    if (!confirm(msg)) return;
+    try {
+      const res = await apiCall('deleteParent', { pin: STATE.pin, parentId }, 'ഡിലീറ്റ് ചെയ്യുന്നു...');
+      toast(res.message);
+      await refreshAdminData();
+    } catch (e) {}
+  }
+
+  async function toggleArchiveParent(parentId, shouldArchive) {
+    const p = STATE.parentMap.get(parentId) || (STATE.adminData.parents || []).find(x => x.parentId === parentId);
+    if (!p) return;
+    if (shouldArchive) {
+      if (p.totalPending > 0) return toast('₹' + p.totalPending + ' കുടിശ്ശിക ബാക്കിയുള്ളതിനാൽ Archive ചെയ്യാനാകില്ല. ആദ്യം കുടിശ്ശിക ₹0 ആക്കുക.');
+      if (p.activeKids > 0) return toast('പഠിക്കുന്ന ' + p.activeKids + ' കുട്ടി(കൾ) ഉള്ളതിനാൽ Archive ചെയ്യാനാകില്ല. ആദ്യം കുട്ടികളെ പിരിഞ്ഞുപോയതായി രേഖപ്പെടുത്തുക.');
+      if (!confirm(`"${p.parentName}" (${p.parentId}) യെ Archive ചെയ്യണമോ?\n\n(പഴയ രസീതുകളും കണക്കുകളും സുരക്ഷിതമായിരിക്കും; ആവശ്യമുള്ളപ്പോൾ Archive ലിസ്റ്റിൽ നിന്ന് തിരിച്ചെടുക്കാം.)`)) return;
+    } else {
+      if (!confirm(`"${p.parentName}" (${p.parentId}) യെ തിരികെ സജീവ പട്ടികയിലേക്ക് മാറ്റണമോ?`)) return;
+    }
+    try {
+      const res = await apiCall('archiveParent', { pin: STATE.pin, parentId, archive: shouldArchive }, shouldArchive ? 'Archive ചെയ്യുന്നു...' : 'തിരികെ സജീവമാക്കുന്നു...');
+      toast(res.message);
+      await refreshAdminData();
+    } catch (e) {}
   }
   function openParentStatementTab(parentId) { switchAdminTab('reports', document.querySelectorAll('.tab-btn')[3]); loadParentReport(parentId); }
   function populateBranchesSelect(selectId, selectedReg) { document.getElementById(selectId).innerHTML = STATE.adminData.branches.filter(b => b.status === 'Active' || b.regNo === selectedReg).map(b => `<option value="${esc(b.regNo)}" ${b.regNo === selectedReg ? 'selected' : ''}>${esc(b.branchName)} (${esc(b.regNo)})</option>`).join(''); }
@@ -2274,6 +2399,85 @@
     const effMonth = document.getElementById('rateEffMonth').value; if (!effMonth) return toast('മാസം തിരഞ്ഞെടുക്കുക.');
     try { const res = await apiCall('saveRate', { pin: STATE.pin, effectiveMonth: effMonth, slabs: STATE.slabValues, extraKidFee: Number(document.getElementById('rateExtraKid').value || 0), note: document.getElementById('rateNote').value.trim() }, 'സേവ് ചെയ്യുന്നു...'); STATE.ratesDirty = false; toast(res.message); await refreshAdminData(); } catch (e) {}
   }
+
+  /* ==================== PWA INSTALL & SERVICE WORKER ==================== */
+  let deferredInstallPrompt = null;
+
+  function isPwaInstalled() {
+    return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  }
+
+  function isIosDevice() {
+    return /iphone|ipad|ipod/i.test(window.navigator.userAgent || '');
+  }
+
+  function isPwaBannerDismissed() {
+    const ts = Number(safeGet('madrasa_pwa_dismiss') || 0);
+    return ts > 0 && (Date.now() - ts < 7 * 24 * 60 * 60 * 1000);
+  }
+
+  function dismissPwaBanner() {
+    safeSet('madrasa_pwa_dismiss', String(Date.now()));
+    const b = document.getElementById('pwaInstallBanner');
+    if (b) b.classList.add('hidden');
+  }
+
+  function showPwaBanner(iosMode) {
+    if (isPwaInstalled() || isPwaBannerDismissed()) return;
+    const b = document.getElementById('pwaInstallBanner');
+    const btn = document.getElementById('pwaInstallBtn');
+    const sub = document.getElementById('pwaBannerSub');
+    if (!b) return;
+    if (iosMode) {
+      if (btn) btn.textContent = '📲 ഹോം സ്ക്രീനിൽ ചേർക്കുക';
+      if (sub) sub.textContent = 'iPhone-ൽ Share → Add to Home Screen വഴി ആപ്പായി ഉപയോഗിക്കാം.';
+    } else {
+      if (btn) btn.textContent = '📲 ഇൻസ്റ്റാൾ ചെയ്യുക';
+      if (sub) sub.textContent = 'ഫോണിന്റെ ഹോം സ്ക്രീനിൽ ഫുൾ സ്ക്രീൻ ആപ്പായി വേഗത്തിൽ ഉപയോഗിക്കാം.';
+    }
+    b.classList.remove('hidden');
+  }
+
+  async function triggerPwaInstall() {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      try {
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          const b = document.getElementById('pwaInstallBanner');
+          if (b) b.classList.add('hidden');
+          toast('KIM Fee ആപ്പ് ഇൻസ്റ്റാൾ ചെയ്യുന്നു...');
+        }
+      } catch (e) {}
+      deferredInstallPrompt = null;
+    } else if (isIosDevice()) {
+      openModal('iosInstallModal');
+    } else {
+      toast('ബ്രൗസർ മെനുവിൽ (⋮) നിന്ന് "Install app" അല്ലെങ്കിൽ "Add to Home screen" തിരഞ്ഞെടുക്കുക.');
+    }
+  }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    showPwaBanner(false);
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    const b = document.getElementById('pwaInstallBanner');
+    if (b) b.classList.add('hidden');
+    toast('KIM Fee ആപ്പ് ഫോണിൽ ഇൻസ്റ്റാൾ ആയി!');
+  });
+
+  window.addEventListener('load', () => {
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+    if (isIosDevice() && !isPwaInstalled()) {
+      setTimeout(() => showPwaBanner(true), 1200);
+    }
+  });
 </script>
 </body>
 </html>
