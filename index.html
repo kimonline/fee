@@ -64,6 +64,12 @@
     .stat-box.red .val { color: var(--danger); } .stat-box.amber .val { color: var(--warn); }
     .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; }
     .badge-green { background: #d1fae5; color: #065f46; } .badge-red { background: #fee2e2; color: #991b1b; } .badge-gray { background: #e5e7eb; color: #374151; }
+    .switch { position: relative; display: inline-block; width: 48px; height: 26px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; cursor: pointer; inset: 0; background: #cbd5e1; border-radius: 999px; transition: 0.25s; }
+    .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: 0.25s; box-shadow: 0 1px 3px rgba(0,0,0,0.25); }
+    .switch input:checked + .slider { background: var(--primary-light); }
+    .switch input:checked + .slider:before { transform: translateX(22px); }
     .sync-bar { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
     .sync-status { font-size: 0.78rem; color: var(--primary); font-weight: 600; display: flex; align-items: center; gap: 6px; }
     .pulse-dot { width: 9px; height: 9px; border-radius: 50%; background: #10b981; display: inline-block; }
@@ -261,7 +267,11 @@
           <div id="pendingTableWrap" class="table-wrap"></div>
         </div>
         <div class="card">
-          <div class="card-title">അവസാന രസീതുകൾ</div>
+          <div class="card-title">രസീതുകൾ (വീണ്ടും കാണാനും ഷെയർ ചെയ്യാനും)</div>
+          <div class="helper">പഴയ ഏത് രസീതും എപ്പോൾ വേണമെങ്കിലും തുറന്ന് വാട്സ്ആപ്പിൽ വീണ്ടും അയക്കാനോ ഇമേജ് ഡൗൺലോഡ് ചെയ്യാനോ <b>🧾 രസീത്</b> അമർത്തുക.</div>
+          <div class="field" style="margin-bottom:10px;">
+            <input id="recentRecSearch" type="text" placeholder="രസീത് നമ്പർ, രക്ഷിതാവിന്റെ പേര്, Parent ID തിരയുക..." oninput="renderRecentReceiptsTable()" />
+          </div>
           <div id="recentReceiptsWrap" class="table-wrap"></div>
         </div>
       </div>
@@ -420,6 +430,20 @@
               </div>
             </div>
           </div>
+          <div style="border:1px solid var(--border); border-radius:11px; padding:12px; background:#f9fafb; margin-bottom:14px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+            <div style="flex:1; min-width:210px;">
+              <div style="font-weight:700; font-size:0.88rem; margin-bottom:3px;">🧾 പബ്ലിക് ചെക്കിൽ രസീത് ഡൗൺലോഡ്</div>
+              <div style="font-size:0.77rem; color:var(--muted);">OFF ആക്കിയാൽ പബ്ലിക് ചെക്കിൽ രക്ഷിതാക്കൾക്ക് രസീത് ഡൗൺലോഡ് ബട്ടൺ കാണില്ല; അഡ്മിൻ പാനലിൽ നിന്ന് മാത്രമേ രസീത് നൽകാനാകൂ.</div>
+            </div>
+            <div class="btn-row">
+              <span id="pubReceiptBadge" class="badge badge-green">ON (അനുവദിച്ചു)</span>
+              <label class="switch" title="പബ്ലിക് രസീത് ഡൗൺലോഡ് ON / OFF">
+                <input id="pubReceiptToggle" type="checkbox" checked onchange="togglePublicReceiptDownload(this)" />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+
           <div style="border:1px solid #a7f3d0; background:#ecfdf5; border-radius:12px; padding:13px;">
             <div style="font-weight:700; font-size:0.9rem; color:var(--primary); margin-bottom:6px;">🚀 GitHub Pages-നുള്ള index.html ഡൗൺലോഡ് ചെയ്യുക</div>
             <div class="field"><input id="ghScriptUrlInput" type="url" placeholder="https://script.google.com/macros/s/..../exec" /></div>
@@ -577,7 +601,7 @@
         <div class="rc-foot" id="rcFooter">-</div>
       </div>
       <div class="btn-row" style="justify-content:center;">
-        <button type="button" class="btn btn-wa" onclick="shareWhatsAppText()">💬 വാട്സ്ആപ്പ് ടെക്സ്റ്റ്</button>
+        <button type="button" id="rcWaTextBtn" class="btn btn-wa" onclick="shareWhatsAppText()">💬 വാട്സ്ആപ്പ് ടെക്സ്റ്റ്</button>
         <button type="button" class="btn btn-primary" onclick="shareReceiptImage()">🖼️ ഇമേജ് ഷെയർ</button>
         <button type="button" class="btn btn-outline" onclick="downloadReceiptImage()">⬇️ ഇമേജ് ഡൗൺലോഡ്</button>
       </div>
@@ -868,6 +892,9 @@
       STATE.pubInfo = res.data;
       applyHeaderInfo(res.data.settings);
       try { safeSet('madrasa_pub_cache', JSON.stringify(res.data)); } catch (e) {}
+      if (STATE.lastPublicLedger && !document.getElementById('pubResult').classList.contains('hidden')) {
+        renderPublicResult(STATE.lastPublicLedger);
+      }
     }).catch(() => {});
 
     // 3. Restore active Admin or Public session immediately (prevents restart after WhatsApp/PDF/Download)
@@ -959,6 +986,47 @@
     else { if (STATE.autoSyncTimer) clearInterval(STATE.autoSyncTimer); toast('ആപ്പ് ക്ലൗഡ് ഓട്ടോ സിങ്ക് ഓഫ് ചെയ്തു.'); }
   }
 
+  function isPublicReceiptAllowed() {
+    const s = (STATE.adminData && STATE.adminData.settings) || (STATE.pubInfo && STATE.pubInfo.settings) || {};
+    return s.publicReceiptDownload !== false && s.publicReceiptDownload !== 'OFF';
+  }
+
+  function updatePublicReceiptBadge() {
+    const allowed = isPublicReceiptAllowed();
+    const badge = document.getElementById('pubReceiptBadge');
+    const toggle = document.getElementById('pubReceiptToggle');
+    if (badge) {
+      badge.textContent = allowed ? 'ON (അനുവദിച്ചു)' : 'OFF (ഓഫ് ചെയ്തു)';
+      badge.className = 'badge ' + (allowed ? 'badge-green' : 'badge-red');
+    }
+    if (toggle) toggle.checked = allowed;
+  }
+
+  async function togglePublicReceiptDownload(checkboxEl) {
+    const enabled = !!(checkboxEl && checkboxEl.checked);
+    try {
+      await apiCall('saveSettings', { pin: STATE.pin, publicReceiptDownload: enabled }, enabled ? 'പബ്ലിക് രസീത് ഓൺ ആക്കുന്നു...' : 'പബ്ലിക് രസീത് ഓഫ് ആക്കുന്നു...');
+      if (STATE.adminData && STATE.adminData.settings) STATE.adminData.settings.publicReceiptDownload = enabled;
+      if (STATE.pubInfo && STATE.pubInfo.settings) STATE.pubInfo.settings.publicReceiptDownload = enabled;
+      updatePublicReceiptBadge();
+      if (STATE.adminData) cacheAdminPayload(STATE.adminData);
+      toast(enabled ? 'പബ്ലിക് ചെക്കിൽ രസീത് ഡൗൺലോഡ് ON ആക്കി.' : 'പബ്ലിക് ചെക്കിൽ രസീത് ഡൗൺലോഡ് OFF ആക്കി.');
+      // Verify backend persisted the flag
+      apiCall('getAdminData', { pin: STATE.pin }, '', true).then(res => {
+        STATE.adminData = res.data;
+        if (res.data && res.data.settings && res.data.settings.publicReceiptDownload === undefined) {
+          toast('ശ്രദ്ധിക്കുക: ഈ സ്വിച്ച് സ്ഥിരമായി പ്രവർത്തിക്കാൻ Code.gs അപ്‌ഡേറ്റ് ചെയ്ത് New version Deploy ചെയ്യുക.');
+        } else {
+          cacheAdminPayload(res.data);
+          updatePublicReceiptBadge();
+        }
+      }).catch(() => {});
+    } catch (e) {
+      if (checkboxEl) checkboxEl.checked = !enabled;
+      updatePublicReceiptBadge();
+    }
+  }
+
   function updateSyncBadges() {
     const appB = document.getElementById('appAutoSyncBadge');
     appB.textContent = STATE.appAutoSyncOn ? 'ON (60 സെ.)' : 'OFF';
@@ -968,6 +1036,7 @@
     shB.textContent = shOn ? 'ON (സജീവം)' : 'OFF';
     shB.className = 'badge ' + (shOn ? 'badge-green' : 'badge-gray');
     document.getElementById('toggleSheetAutoSyncBtn').textContent = shOn ? 'ഓഫ് ചെയ്യുക' : 'ഓൺ ചെയ്യുക';
+    updatePublicReceiptBadge();
   }
 
   async function toggleSheetAutoSync() {
@@ -1068,10 +1137,15 @@
       return `<div class="m-card ${m.status}"><div class="m-name">${ML_MONTHS[m.monthNum - 1]} ${d.viewYear}</div><div class="m-amt">${m.fee > 0 ? '₹' + m.fee : '₹0'}</div><div class="m-meta">${statusTxt}</div></div>`;
     }).join('');
 
-    let rHtml = '<table><thead><tr><th>രസീത് നം.</th><th>തീയതി</th><th>വിവരം</th><th>തുക</th></tr></thead><tbody>';
-    if (d.recentReceipts.length === 0) rHtml += '<tr><td colspan="4">രസീതുകൾ ഒന്നുമില്ല.</td></tr>';
-    else d.recentReceipts.forEach(r => { rHtml += `<tr><td><b>${esc(r.receiptNo)}</b></td><td>${esc(r.date)}</td><td>${esc(r.items.map(it => it.includes('-') ? formatYMText(it) : it).join(', '))}</td><td><b>₹${r.total}</b></td></tr>`; });
-    document.getElementById('pubReceiptsWrap').innerHTML = rHtml + '</tbody></table>';
+    const allowPubReceipt = isPublicReceiptAllowed();
+    let rHtml = '<table><thead><tr><th>രസീത് നം.</th><th>തീയതി</th><th>വിവരം</th><th>തുക</th>' + (allowPubReceipt ? '<th>രസീത്</th>' : '') + '</tr></thead><tbody>';
+    if (d.recentReceipts.length === 0) rHtml += `<tr><td colspan="${allowPubReceipt ? 5 : 4}">രസീതുകൾ ഒന്നുമില്ല.</td></tr>`;
+    else d.recentReceipts.forEach(r => {
+      rHtml += `<tr><td><b>${esc(r.receiptNo)}</b></td><td>${esc(r.date)}</td><td>${esc(r.items.map(it => it.includes('-') ? formatYMText(it) : it).join(', '))}</td><td><b>₹${r.total}</b></td>` +
+        (allowPubReceipt ? `<td><button type="button" class="btn btn-outline btn-sm" onclick="openPublicReceiptByNo('${esc(r.receiptNo)}')">🧾 രസീത്</button></td>` : '') + '</tr>';
+    });
+    document.getElementById('pubReceiptsWrap').innerHTML = rHtml + '</tbody></table>' +
+      (!allowPubReceipt && d.recentReceipts.length > 0 ? '<div style="font-size:0.75rem;color:var(--muted);margin-top:8px;">ഡിജിറ്റൽ രസീത് പകർപ്പിനായി മദ്‌റസ ഓഫീസുമായി ബന്ധപ്പെടുക.</div>' : '');
   }
 
   /* ==================== ADMIN LOGIN & NAVIGATION ==================== */
@@ -1359,12 +1433,20 @@
   }
 
   function renderRecentReceiptsTable() {
-    const list = STATE.adminData.recentReceipts || [];
+    const qEl = document.getElementById('recentRecSearch');
+    const q = qEl ? qEl.value.trim().toLowerCase() : '';
+    const source = q ? (STATE.adminData.allReceipts || []) : (STATE.adminData.recentReceipts || []);
+    const list = q ? source.filter(r =>
+      String(r.receiptNo || '').toLowerCase().includes(q) ||
+      String(r.parentName || '').toLowerCase().includes(q) ||
+      String(r.parentId || '').toLowerCase().includes(q) ||
+      String(r.mobile || '').includes(q)
+    ).slice(0, 50) : source;
     let html = '<table><thead><tr><th>രസീത്</th><th>തീയതി</th><th>രക്ഷിതാവ്</th><th>വിവരം</th><th>തുക</th><th>ആക്ഷൻ</th></tr></thead><tbody>';
     if (list.length === 0) html += '<tr><td colspan="6">രസീതുകൾ ഒന്നുമില്ല.</td></tr>';
     else list.forEach(r => {
       const items = [...r.months.map(formatYMText), ...(r.oldBalancePaid > 0 ? ['മുൻകുടിശ്ശിക ₹' + r.oldBalancePaid] : [])].join(', ');
-      html += `<tr><td><b>${esc(r.receiptNo)}</b></td><td>${esc(r.date)}</td><td>${esc(r.parentName)} (${esc(r.parentId)})</td><td style="font-size:0.77rem">${esc(items)}</td><td><b>₹${r.total}</b></td><td><button type="button" class="btn btn-danger btn-sm" onclick="cancelReceipt('${esc(r.receiptNo)}')">റദ്ദാക്കുക</button></td></tr>`;
+      html += `<tr><td><b>${esc(r.receiptNo)}</b></td><td>${esc(r.date)}</td><td>${esc(r.parentName)} (${esc(r.parentId)})</td><td style="font-size:0.77rem">${esc(items)}</td><td><b>₹${r.total}</b></td><td class="btn-row"><button type="button" class="btn btn-primary btn-sm" onclick="openSavedReceiptByNo('${esc(r.receiptNo)}')">🧾 രസീത്</button><button type="button" class="btn btn-danger btn-sm" onclick="cancelReceipt('${esc(r.receiptNo)}')">റദ്ദാക്കുക</button></td></tr>`;
     });
     document.getElementById('recentReceiptsWrap').innerHTML = html + '</tbody></table>';
   }
@@ -1426,21 +1508,81 @@
     } catch (e) {}
   }
 
-  /* ==================== RECEIPT (QR + SIGNATURE) ==================== */
+  /* ==================== RECEIPT (QR + SIGNATURE + UNLIMITED REPRINT/RESEND) ==================== */
+  function openSavedReceiptByNo(receiptNo) {
+    if (!STATE.adminData) return;
+    const r = (STATE.adminData.allReceipts || []).find(x => x.receiptNo === receiptNo);
+    if (!r) return toast('ഈ രസീത് കണ്ടെത്താനായില്ല.');
+    const p = (STATE.adminData.parents || []).find(x => x.parentId === r.parentId);
+    const activeKids = p ? (p.students || []).filter(s => s.status === 'Active') : [];
+    const studentsList = activeKids.length > 0 ? activeKids : (p ? (p.students || []) : []);
+    const recObj = {
+      receiptNo: r.receiptNo,
+      date: r.date,
+      parentId: r.parentId,
+      parentName: r.parentName,
+      mobile: r.mobile || (p ? p.mobile : ''),
+      students: studentsList,
+      months: r.months || [],
+      oldBalancePay: Number(r.oldBalancePaid || 0),
+      totalAmount: Number(r.total || 0),
+      mode: r.mode || 'Cash',
+      collectedBy: r.collectedBy || 'Admin',
+      remainingPending: p ? Number(p.totalPending || 0) : 0,
+      remainingMonths: p ? (p.pendingMonths || []) : [],
+      isPublicView: false
+    };
+    STATE.lastReceipt = recObj;
+    openReceiptModal(recObj);
+  }
+
+  function openPublicReceiptByNo(receiptNo) {
+    if (!isPublicReceiptAllowed()) return toast('പബ്ലിക് ചെക്കിൽ രസീത് ഡൗൺലോഡ് അഡ്മിൻ ഓഫ് ചെയ്തിരിക്കുകയാണ്.');
+    const d = STATE.lastPublicLedger;
+    if (!d) return;
+    const r = (d.recentReceipts || []).find(x => x.receiptNo === receiptNo);
+    if (!r) return toast('ഈ രസീത് കണ്ടെത്താനായില്ല.');
+    const activeKids = (d.students || []).filter(s => s.status === 'Active');
+    const displayItems = (r.items || []).map(it => it.includes('-') ? formatYMText(it) : it).join(', ');
+    const recObj = {
+      receiptNo: r.receiptNo,
+      date: r.date,
+      parentId: d.parent.parentId,
+      parentName: d.parent.parentName,
+      mobile: d.parent.mobile,
+      students: activeKids.length > 0 ? activeKids : (d.students || []),
+      months: (r.items || []).filter(it => it.includes('-')),
+      oldBalancePay: 0,
+      displayItems: displayItems,
+      totalAmount: Number(r.total || 0),
+      mode: r.mode || 'Cash',
+      collectedBy: r.collectedBy || 'Admin',
+      remainingPending: Number(d.totalPending || 0),
+      remainingMonths: (d.pendingMonthsAll || []).map(x => x.ym),
+      isPublicView: true
+    };
+    STATE.lastReceipt = recObj;
+    openReceiptModal(recObj);
+  }
+
   function openReceiptModal(r, skipHistory = false) {
-    const s = STATE.adminData.settings;
+    const s = (STATE.adminData && STATE.adminData.settings) || (STATE.pubInfo && STATE.pubInfo.settings) || {};
     const logo = document.getElementById('rcLogo');
     if (s.logo) { logo.src = s.logo; logo.style.display = 'inline-block'; } else logo.style.display = 'none';
-    document.getElementById('rcMadrasaName').textContent = s.madrasaName;
+    document.getElementById('rcMadrasaName').textContent = s.madrasaName || 'മദ്‌റസ';
     document.getElementById('rcMadrasaSub').textContent = [s.place, s.phone ? ('ഫോൺ: ' + s.phone) : ''].filter(Boolean).join(' | ');
     document.getElementById('rcNo').textContent = r.receiptNo; document.getElementById('rcDate').textContent = r.date;
     document.getElementById('rcParent').textContent = `${r.parentName} (${r.parentId})`;
-    document.getElementById('rcKids').textContent = r.students.map(st => `${st.studentName} (ക്ലാസ് ${st.studentClass}, രജി. ${st.branchRegNo})`).join(', ') || '-';
-    document.getElementById('rcMonths').textContent = [...r.months.map(formatYMText), ...(r.oldBalancePay > 0 ? ['മുൻകുടിശ്ശിക (₹' + r.oldBalancePay + ')'] : [])].join(', ');
-    document.getElementById('rcModeCol').textContent = `${r.mode} | ${r.collectedBy}`;
+    document.getElementById('rcKids').textContent = (r.students || []).map(st => `${st.studentName} (ക്ലാസ് ${st.studentClass}, രജി. ${st.branchRegNo})`).join(', ') || '-';
+    const itemsText = r.displayItems || [...(r.months || []).map(formatYMText), ...(r.oldBalancePay > 0 ? ['മുൻകുടിശ്ശിക (₹' + r.oldBalancePay + ')'] : [])].join(', ');
+    document.getElementById('rcMonths').textContent = itemsText || '-';
+    document.getElementById('rcModeCol').textContent = `${r.mode || 'Cash'} | ${r.collectedBy || 'Admin'}`;
     document.getElementById('rcTotal').textContent = '₹' + r.totalAmount;
     document.getElementById('rcRem').textContent = r.remainingPending > 0 ? '₹' + r.remainingPending : '₹0 (കുടിശ്ശിക ഇല്ല ✓)';
     document.getElementById('rcFooter').textContent = s.footer || '';
+
+    const waBtn = document.getElementById('rcWaTextBtn');
+    if (waBtn) waBtn.classList.toggle('hidden', !!r.isPublicView);
 
     const qrWrap = document.getElementById('rcQrWrap'), qrBox = document.getElementById('rcQrBox'), qrCap = document.getElementById('rcQrCaption');
     qrBox.innerHTML = '';
@@ -1462,11 +1604,13 @@
   }
 
   function shareWhatsAppText() {
-    const r = STATE.lastReceipt, s = STATE.adminData.settings; if (!r) return;
-    const kidsStr = r.students.map(st => `${st.studentName} (ക്ലാസ് ${st.studentClass}, രജി. ${st.branchRegNo})`).join(', ') || '-';
-    const items = [...r.months.map(formatYMText), ...(r.oldBalancePay > 0 ? ['മുൻകുടിശ്ശിക ₹' + r.oldBalancePay] : [])].join(', ');
-    const remTxt = r.remainingPending > 0 ? `₹${r.remainingPending}` + (r.remainingMonths.length ? ` (${r.remainingMonths.map(formatYMText).join(', ')})` : '') : '₹0 (കുടിശ്ശിക ഇല്ല ✓)';
-    const lines = [`*${s.madrasaName}*`, s.place || '', '--------------------', '*വരിസംഖ്യ രസീത്*', `രസീത് നമ്പർ: *${r.receiptNo}*`, `തീയതി: ${r.date}`, `രക്ഷിതാവ്: ${r.parentName} (${r.parentId})`, `കുട്ടികൾ: ${kidsStr}`, `അടച്ച വിവരം: ${items}`, `*ആകെ അടച്ച തുക: ₹${r.totalAmount}* (${r.mode})`, `ബാക്കി കുടിശ്ശിക: ${remTxt}`, `കൈപ്പറ്റിയത്: ${r.collectedBy}`, '--------------------', s.footer || ''].filter(Boolean).join('\n');
+    const r = STATE.lastReceipt;
+    const s = (STATE.adminData && STATE.adminData.settings) || (STATE.pubInfo && STATE.pubInfo.settings) || {};
+    if (!r) return;
+    const kidsStr = (r.students || []).map(st => `${st.studentName} (ക്ലാസ് ${st.studentClass}, രജി. ${st.branchRegNo})`).join(', ') || '-';
+    const items = r.displayItems || [...(r.months || []).map(formatYMText), ...(r.oldBalancePay > 0 ? ['മുൻകുടിശ്ശിക ₹' + r.oldBalancePay] : [])].join(', ');
+    const remTxt = r.remainingPending > 0 ? `₹${r.remainingPending}` + ((r.remainingMonths || []).length ? ` (${r.remainingMonths.map(formatYMText).join(', ')})` : '') : '₹0 (കുടിശ്ശിക ഇല്ല ✓)';
+    const lines = [`*${s.madrasaName || 'മദ്‌റസ'}*`, s.place || '', '--------------------', '*വരിസംഖ്യ രസീത്*', `രസീത് നമ്പർ: *${r.receiptNo}*`, `തീയതി: ${r.date}`, `രക്ഷിതാവ്: ${r.parentName} (${r.parentId})`, `കുട്ടികൾ: ${kidsStr}`, `അടച്ച വിവരം: ${items}`, `*ആകെ അടച്ച തുക: ₹${r.totalAmount}* (${r.mode})`, `ബാക്കി കുടിശ്ശിക: ${remTxt}`, `കൈപ്പറ്റിയത്: ${r.collectedBy}`, '--------------------', s.footer || ''].filter(Boolean).join('\n');
     openWhatsAppUrl(`https://wa.me/91${String(r.mobile || '').replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(lines)}`);
   }
 
@@ -1548,9 +1692,9 @@
     document.getElementById('repSumTotal').textContent = '₹' + total;
     document.getElementById('repSumModes').textContent = `Cash: ₹${cash} | UPI: ₹${upi} | Bank: ₹${bank}`;
     document.getElementById('repRecCount').textContent = rows.length;
-    let html = '<table><thead><tr><th>തീയതി</th><th>രസീത്</th><th>രക്ഷിതാവ്</th><th>വിവരം</th><th>രീതി</th><th>തുക</th></tr></thead><tbody>';
-    if (rows.length === 0) html += '<tr><td colspan="6">രേഖകൾ ഒന്നുമില്ല.</td></tr>';
-    else rows.forEach(r => { html += `<tr><td>${esc(r.date)}</td><td><b>${esc(r.receiptNo)}</b></td><td>${esc(r.parentName)} (${esc(r.parentId)})</td><td style="font-size:0.77rem">${esc([...r.months.map(formatYMText), ...(r.oldBalancePaid > 0 ? ['മുൻകുടിശ്ശിക ₹' + r.oldBalancePaid] : [])].join(', '))}</td><td>${esc(r.mode)}</td><td><b>₹${r.total}</b></td></tr>`; });
+    let html = '<table><thead><tr><th>തീയതി</th><th>രസീത്</th><th>രക്ഷിതാവ്</th><th>വിവരം</th><th>രീതി</th><th>തുക</th><th>ആക്ഷൻ</th></tr></thead><tbody>';
+    if (rows.length === 0) html += '<tr><td colspan="7">രേഖകൾ ഒന്നുമില്ല.</td></tr>';
+    else rows.forEach(r => { html += `<tr><td>${esc(r.date)}</td><td><b>${esc(r.receiptNo)}</b></td><td>${esc(r.parentName)} (${esc(r.parentId)})</td><td style="font-size:0.77rem">${esc([...r.months.map(formatYMText), ...(r.oldBalancePaid > 0 ? ['മുൻകുടിശ്ശിക ₹' + r.oldBalancePaid] : [])].join(', '))}</td><td>${esc(r.mode)}</td><td><b>₹${r.total}</b></td><td><button type="button" class="btn btn-outline btn-sm" onclick="openSavedReceiptByNo('${esc(r.receiptNo)}')">🧾 രസീത്</button></td></tr>`; });
     document.getElementById('collectionReportTableWrap').innerHTML = html + '</tbody></table>';
   }
   function downloadCSV(filename, headers, rows) {
@@ -1595,9 +1739,9 @@
       document.getElementById('repParentStatementBox').classList.remove('hidden');
       document.getElementById('rpName').textContent = `${l.parent.parentName} (${l.parent.parentId})`;
       document.getElementById('rpSummary').innerHTML = `മൊബൈൽ: <b>${esc(l.parent.mobile)}</b> | ആകെ അടച്ചത്: <b style="color:var(--primary)">₹${l.allTimePaidTotal}</b> | കുടിശ്ശിക: <b style="color:var(--danger)">₹${l.totalPending}</b>`;
-      let html = '<table><thead><tr><th>തീയതി</th><th>രസീത്</th><th>വിവരം</th><th>രീതി</th><th>തുക</th></tr></thead><tbody>';
-      if (l.recentReceipts.length === 0) html += '<tr><td colspan="5">പെയ്മെന്റുകൾ ഒന്നുമില്ല.</td></tr>';
-      else l.recentReceipts.forEach(r => { html += `<tr><td>${esc(r.date)}</td><td><b>${esc(r.receiptNo)}</b></td><td>${esc(r.items.map(it => it.includes('-') ? formatYMText(it) : it).join(', '))}</td><td>${esc(r.mode)}</td><td><b>₹${r.total}</b></td></tr>`; });
+      let html = '<table><thead><tr><th>തീയതി</th><th>രസീത്</th><th>വിവരം</th><th>രീതി</th><th>തുക</th><th>ആക്ഷൻ</th></tr></thead><tbody>';
+      if (l.recentReceipts.length === 0) html += '<tr><td colspan="6">പെയ്മെന്റുകൾ ഒന്നുമില്ല.</td></tr>';
+      else l.recentReceipts.forEach(r => { html += `<tr><td>${esc(r.date)}</td><td><b>${esc(r.receiptNo)}</b></td><td>${esc(r.items.map(it => it.includes('-') ? formatYMText(it) : it).join(', '))}</td><td>${esc(r.mode)}</td><td><b>₹${r.total}</b></td><td><button type="button" class="btn btn-outline btn-sm" onclick="openSavedReceiptByNo('${esc(r.receiptNo)}')">🧾 രസീത്</button></td></tr>`; });
       document.getElementById('rpTableWrap').innerHTML = html + '</tbody></table>';
     } catch (e) {}
   }
@@ -1732,7 +1876,8 @@
         upiId: document.getElementById('setUpiId').value.trim(),
         receiptQrMode: document.getElementById('setQrMode').value,
         signLabel: document.getElementById('setSignLabel').value.trim(),
-        logo: STATE.centralLogoData, signature: STATE.signatureData, newPin: newPin
+        logo: STATE.centralLogoData, signature: STATE.signatureData, newPin: newPin,
+        publicReceiptDownload: isPublicReceiptAllowed()
       }, 'സേവ് ചെയ്യുന്നു...');
       if (newPin && newPin.length >= 4) { STATE.pin = newPin; safeSet('madrasa_pin_hash', hashPin(newPin)); saveSessionState(); }
       STATE.settingsDirty = false;
