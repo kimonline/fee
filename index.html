@@ -4,9 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KIM Fee Management System</title>
-  <title>KIM Fee Management System</title>
-<meta property="og:title" content="KIM Fee Management System" />
-<meta property="og:description" content="ഓൺലൈൻ വരിസംഖ്യ പരിശോധനയും മാനേജ്മെന്റും" />
+  <meta property="og:title" content="KIM Fee Management System" />
+  <meta property="og:description" content="ഓൺലൈൻ മാസ ഫീസ് പരിശോധനയും മാനേജ്മെന്റും" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com">
@@ -29,7 +28,7 @@
     .topbar { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: #fff; padding: 15px 16px; box-shadow: 0 4px 12px rgba(6,95,70,0.18); }
     .topbar-inner { max-width: 980px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .brand { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
-.brand > div { flex: 1; text-align: center; }
+    .brand > div { flex: 1; text-align: center; }
     .brand-logo { width: 50px; height: 50px; border-radius: 12px; background: #fff; object-fit: contain; padding: 3px; display: none; flex-shrink: 0; }
     .brand h1 { font-size: 1.12rem; font-weight: 700; line-height: 1.3; }
     .brand p { font-size: 0.78rem; opacity: 0.92; }
@@ -102,6 +101,15 @@
     .fee-check.pending-chk { border-color: #fca5a5; background: #fff5f5; } .fee-check.advance-chk { border-color: #bfdbfe; background: #eff6ff; }
     .sign-pad-wrap { border: 1.5px dashed #9ca3af; border-radius: 10px; background: #fff; display: inline-block; padding: 4px; touch-action: none; }
     #signPadCanvas { display: block; cursor: crosshair; touch-action: none; }
+    .bulk-wa-box { background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 12px; padding: 13px; margin-bottom: 13px; }
+    .bulk-wa-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 9px; margin-top: 9px; }
+    .bulk-wa-btn { width: 100%; padding: 11px 13px; border-radius: 11px; border: none; font-family: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px; text-align: center; line-height: 1.3; }
+    .bulk-wa-btn:active { transform: scale(0.98); }
+    .bulk-wa-btn.monthly { background: #047857; color: #fff; }
+    .bulk-wa-btn.due { background: #dc2626; color: #fff; }
+    .q-progress-bar { width: 100%; height: 9px; background: #e5e7eb; border-radius: 999px; overflow: hidden; margin: 8px 0 12px; }
+    .q-progress-fill { height: 100%; background: linear-gradient(90deg, #059669, #16a34a); width: 0%; transition: width 0.25s; }
+    .q-preview { background: #f9fafb; border: 1px solid var(--border); border-radius: 10px; padding: 10px; font-size: 0.8rem; white-space: pre-wrap; max-height: 180px; overflow-y: auto; margin: 9px 0 12px; color: #1f2937; }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.58); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 9000; overflow-y: auto; }
     .modal-backdrop.show { display: flex; }
     .modal { background: #fff; border-radius: 16px; width: 100%; max-width: 540px; max-height: 92vh; overflow-y: auto; padding: 18px; box-shadow: 0 20px 40px rgba(0,0,0,0.25); }
@@ -150,7 +158,7 @@
         <img id="hdrLogo" class="brand-logo" alt="Logo" />
         <div>
           <h1 id="hdrName">KIM Fee Management System</h1>
-          <p id="hdrSub">ഓൺലൈൻ വരിസംഖ്യ പരിശോധനയും മാനേജ്മെന്റും</p>
+          <p id="hdrSub">ഓൺലൈൻ മാസ ഫീസ് പരിശോധനയും മാനേജ്മെന്റും</p>
         </div>
       </div>
       <button type="button" id="adminToggleBtn" class="lock-btn" onclick="openAdminGate()" title="അഡ്മിൻ ലോഗിൻ" aria-label="അഡ്മിൻ ലോഗിൻ">🔒</button>
@@ -162,7 +170,7 @@
     <!-- ==================== PUBLIC CHECK VIEW ==================== -->
     <section id="publicSection">
       <div class="card">
-        <div class="card-title">വരിസംഖ്യ സ്റ്റാറ്റസ് പരിശോധിക്കുക</div>
+        <div class="card-title">മാസ ഫീസ് സ്റ്റാറ്റസ് പരിശോധിക്കുക</div>
         <div class="helper">മദ്‌റസയിൽ രജിസ്റ്റർ ചെയ്ത <b>10 അക്ക മൊബൈൽ നമ്പറോ</b>, നിങ്ങളുടെ <b>Parent ID-യോ</b> നൽകി പരിശോധിക്കുക.</div>
         <div style="display:flex; gap:8px;">
           <input id="pubQuery" type="text" placeholder="മൊബൈൽ നമ്പർ അല്ലെങ്കിൽ Parent ID..." onkeydown="if(event.key==='Enter') runPublicCheck()" />
@@ -182,7 +190,7 @@
           </div>
           <div class="grid-3" style="font-size:0.85rem; margin-bottom:11px;">
             <div><span style="color:var(--muted)">മൊബൈൽ:</span> <b id="pubMobile">-</b></div>
-            <div><span style="color:var(--muted)">നിലവിലെ മാസവരിസംഖ്യ:</span> <b id="pubRate">₹0</b></div>
+            <div><span style="color:var(--muted)">നിലവിലെ മാസ ഫീസ്:</span> <b id="pubRate">₹0</b></div>
             <div><span style="color:var(--muted)">സജീവ കുട്ടികൾ:</span> <b id="pubKidsCount">0</b></div>
           </div>
           <div style="font-size:0.83rem; font-weight:700; margin-bottom:6px; color:var(--primary);">വിദ്യാർത്ഥികളുടെ വിവരങ്ങൾ:</div>
@@ -209,7 +217,7 @@
 
         <div class="card">
           <div class="card-title">
-            <span>മാസവരിസംഖ്യ വിവരങ്ങൾ</span>
+            <span>മാസ ഫീസ് വിവരങ്ങൾ</span>
             <select id="pubYearSelect" style="width:auto; padding:5px 11px;" onchange="runPublicCheck(this.value)"></select>
           </div>
           <div class="legend">
@@ -260,6 +268,7 @@
           <div class="card-title">
             <span>കുടിശ്ശികയുള്ളവരുടെ പട്ടിക</span>
             <div class="btn-row">
+              <button type="button" class="btn btn-wa btn-sm" onclick="startBulkWhatsAppQueue('pending', 'pendingBranchFilter')">⚡ കുടിശ്ശിക എല്ലാവർക്കും WA</button>
               <button type="button" class="btn btn-outline btn-sm" onclick="printPendingReport()">🖨️ പ്രിന്റ് / PDF</button>
               <button type="button" class="btn btn-secondary btn-sm" onclick="exportPendingCSV()">📥 CSV</button>
             </div>
@@ -283,7 +292,7 @@
       <!-- TAB 2: FEE COLLECTION -->
       <div id="tab-collect" class="admin-tab-pane hidden">
         <div class="card">
-          <div class="card-title">വരിസംഖ്യ സ്വീകരിക്കുക</div>
+          <div class="card-title">മാസ ഫീസ് സ്വീകരിക്കുക</div>
           <div class="helper">രക്ഷിതാവിനെ തിരഞ്ഞെടുത്ത് പണം നൽകുന്ന മാസങ്ങൾ ടിക്ക് ചെയ്യുക. ഹാർഡ് കോപ്പി രസീത് ബുക്കിലെ നമ്പർ എഡിറ്റ് ചെയ്ത് നൽകാം.</div>
           <div class="field">
             <label>രക്ഷിതാവിനെ തിരയുക</label>
@@ -332,15 +341,29 @@
           </div>
         </div>
         <div class="card">
-          <div class="card-title">💬 വ്യക്തിഗത വാട്സ്ആപ്പ് ഓർമ്മപ്പെടുത്തൽ</div>
+          <div class="card-title">
+            <span>💬 വ്യക്തിഗത & ഒറ്റ ക്ലിക്ക് വാട്സ്ആപ്പ് ഓർമ്മപ്പെടുത്തൽ</span>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="clearSentTicks()">🔄 അയച്ചു അടയാളം മായ്ക്കുക</button>
+          </div>
+
+          <div class="bulk-wa-box">
+            <div style="font-weight:700; font-size:0.89rem; color:var(--primary);">⚡ ഒറ്റ ക്ലിക്ക് വാട്സ്ആപ്പ് ക്യൂ (അവരവരുടെ തുക ചേർത്ത്)</div>
+            <div style="font-size:0.76rem; color:#374151; margin-top:3px;">താഴെ ബട്ടൺ അമർത്തുമ്പോൾ ഓരോ രക്ഷിതാവിന്റെയും കൃത്യമായ മാസ ഫീസ് / കുടിശ്ശിക തുക ചേർത്ത മെസ്സേജ് വാട്സ്ആപ്പിൽ തുറക്കും. അയച്ച് തിരിച്ചുവരുമ്പോൾ തനിയെ അടുത്തയാളിലേക്ക് മാറും.</div>
+            <div class="bulk-wa-grid">
+              <button type="button" id="bulkMonthlyBtn" class="bulk-wa-btn monthly" onclick="startBulkWhatsAppQueue('all', 'remBranchFilter')">📢 സജീവമായ എല്ലാവർക്കും അയക്കുക (മാസ ഫീസ്)</button>
+              <button type="button" id="bulkPendingBtn" class="bulk-wa-btn due" onclick="startBulkWhatsAppQueue('pending', 'remBranchFilter')">⚠️ കുടിശ്ശികയുള്ള എല്ലാവർക്കും അയക്കുക</button>
+            </div>
+          </div>
+
           <div class="grid-3" style="margin-bottom:10px;">
-            <div class="field"><label>ആർക്കാണ്?</label><select id="remAudience" onchange="onReminderAudienceChange()"><option value="pending">കുടിശ്ശികയുള്ളവർക്ക് മാത്രം</option><option value="all">എല്ലാ സജീവ രക്ഷിതാക്കൾക്കും (മാസാരംഭം)</option></select></div>
+            <div class="field"><label>പട്ടിക കാണേണ്ടത്:</label><select id="remAudience" onchange="onReminderAudienceChange()"><option value="pending">കുടിശ്ശികയുള്ള സജീവ രക്ഷിതാക്കൾ</option><option value="all">എല്ലാ സജീവ രക്ഷിതാക്കളും (മാസാരംഭം)</option></select></div>
             <div class="field"><label>ബ്രാഞ്ച്</label><select id="remBranchFilter" onchange="renderReminderList()"><option value="">എല്ലാ ബ്രാഞ്ചുകളും</option></select></div>
             <div class="field"><label>തിരയുക</label><input id="remSearch" type="text" placeholder="പേര് / മൊബൈൽ..." oninput="renderReminderList()" /></div>
           </div>
           <details style="margin-bottom:12px;">
-            <summary style="cursor:pointer; font-size:0.83rem; font-weight:600; color:var(--primary);">✏️ മെസ്സേജ് എഡിറ്റ് ചെയ്യുക</summary>
-            <div style="margin-top:8px;"><textarea id="remCustomTemplate" rows="5"></textarea></div>
+            <summary style="cursor:pointer; font-size:0.83rem; font-weight:600; color:var(--primary);">✏️ മെസ്സേജ് ടെംപ്ലേറ്റ് എഡിറ്റ് ചെയ്യുക</summary>
+            <div style="font-size:0.74rem; color:var(--muted); margin-top:5px;">ലഭ്യമായ ടാഗുകൾ: <code>{parent}</code>, <code>{parentId}</code>, <code>{rate}</code>, <code>{pending}</code>, <code>{months}</code>, <code>{monthName}</code>, <code>{madrasa}</code>, <code>{link}</code></div>
+            <div style="margin-top:8px;"><textarea id="remCustomTemplate" rows="5" oninput="saveCustomTemplateForMode()"></textarea></div>
           </details>
           <div id="remListWrap" class="table-wrap"></div>
         </div>
@@ -468,7 +491,7 @@
               </div>
               <div class="field">
                 <label>ഹെഡർ സബ്‌ടൈറ്റിൽ (ടൈറ്റിലിന് താഴെ കാണുന്നത്)</label>
-                <input id="setHeaderSub" type="text" placeholder="ഉദാ: ഓൺലൈൻ വരിസംഖ്യ പോർട്ടൽ" />
+                <input id="setHeaderSub" type="text" placeholder="ഉദാ: ഓൺലൈൻ മാസ ഫീസ് പോർട്ടൽ" />
               </div>
             </div>
             <div class="field" style="margin-bottom:0;">
@@ -547,7 +570,7 @@
 
         <!-- Dynamic Fee Slabs -->
         <div class="card" id="ratesSettingsCard">
-          <div class="card-title">മാസവരിസംഖ്യ നിരക്കുകൾ (Dynamic Fee Slabs)</div>
+          <div class="card-title">മാസ ഫീസ് നിരക്കുകൾ (Dynamic Fee Slabs)</div>
           <div id="ratesHistoryWrap" class="table-wrap" style="margin-bottom:14px;"></div>
           <div style="background:#f9fafb; padding:13px; border-radius:12px; border:1px solid var(--border);">
             <div style="font-weight:700; font-size:0.88rem; margin-bottom:9px; color:var(--primary);">പുതിയ ഫീസ് നിരക്ക് ചേർക്കുക / പുതുക്കുക</div>
@@ -569,9 +592,45 @@
   </main>
 
   <!-- Editable Page Footer -->
-  <footer id="pageFooter" class="site-footer">© മദ്‌റസ വരിസംഖ്യ മാനേജ്മെന്റ് സിസ്റ്റം</footer>
+  <footer id="pageFooter" class="site-footer">© KIM Fee Management System</footer>
 
   <!-- ==================== MODALS ==================== -->
+
+  <div id="bulkQueueModal" class="modal-backdrop">
+    <div class="modal" style="max-width:460px;">
+      <div class="card-title">
+        <span id="bqTitle">⚡ വാട്സ്ആപ്പ് ബൾക്ക് ക്യൂ</span>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="stopBulkQueue()">✕ നിർത്തുക</button>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.82rem; font-weight:700; color:var(--primary);">
+        <span id="bqProgressText">0 / 0 പൂർത്തിയായി</span>
+        <span id="bqRemainingBadge" class="badge badge-green">ബാക്കി: 0</span>
+      </div>
+      <div class="q-progress-bar"><div id="bqProgressFill" class="q-progress-fill"></div></div>
+
+      <div id="bqActiveCard">
+        <div style="background:#ecfdf5; border:1px solid #a7f3d0; border-radius:11px; padding:11px; margin-bottom:9px;">
+          <div style="font-size:0.75rem; color:var(--muted);">അടുത്തതായി അയക്കേണ്ട രക്ഷിതാവ്:</div>
+          <div style="font-size:1.02rem; font-weight:700; color:#111827;" id="bqParentName">-</div>
+          <div style="font-size:0.82rem; color:#065f46; margin-top:2px;" id="bqParentMeta">-</div>
+        </div>
+        <div class="q-preview" id="bqMsgPreview"></div>
+        <button type="button" id="bqSendNextBtn" class="btn btn-wa" style="width:100%; padding:13px; font-size:0.95rem; margin-bottom:9px;" onclick="sendCurrentBulkQueueItem()">💬 വാട്സ്ആപ്പിൽ അയക്കുക → അടുത്തയാൾ</button>
+        <div class="btn-row" style="justify-content:space-between;">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="skipCurrentBulkQueueItem()">⏭️ ഒഴിവാക്കുക (Skip)</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="exportBulkQueueCSV()">📥 CSV എക്സ്പോർട്ട്</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="stopBulkQueue()">നിർത്തുക</button>
+        </div>
+      </div>
+
+      <div id="bqDoneCard" class="hidden" style="text-align:center; padding:16px 6px;">
+        <div style="font-size:2rem; margin-bottom:6px;">✅</div>
+        <div style="font-weight:700; font-size:1rem; color:var(--primary); margin-bottom:6px;">പട്ടികയിലെ എല്ലാവർക്കും അയച്ചുകഴിഞ്ഞു!</div>
+        <div id="bqDoneSummary" style="font-size:0.83rem; color:var(--muted); margin-bottom:14px;"></div>
+        <button type="button" class="btn btn-primary" onclick="stopBulkQueue()">പൂർത്തിയാക്കുക</button>
+      </div>
+    </div>
+  </div>
 
   <div id="pinModal" class="modal-backdrop">
     <div class="modal" style="max-width:350px;">
@@ -587,9 +646,9 @@
 
   <div id="receiptModal" class="modal-backdrop">
     <div class="modal">
-      <div class="card-title"><span>വരിസംഖ്യ രസീത്</span><button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('receiptModal')">✕ അടയ്ക്കുക</button></div>
+      <div class="card-title"><span>മാസ ഫീസ് റസിപ്റ്റ്</span><button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('receiptModal')">✕ അടയ്ക്കുക</button></div>
       <div id="receiptCanvasArea">
-        <div class="rc-head"><img id="rcLogo" style="display:none;" /><h2 id="rcMadrasaName">-</h2><p id="rcMadrasaSub">-</p><span class="rc-tag">വരിസംഖ്യ രസീത്</span></div>
+        <div class="rc-head"><img id="rcLogo" style="display:none;" /><h2 id="rcMadrasaName">-</h2><p id="rcMadrasaSub">-</p><span class="rc-tag">മാസ ഫീസ് റസിപ്റ്റ്</span></div>
         <div class="rc-row"><span class="k">രസീത് നമ്പർ:</span><span class="v" id="rcNo">-</span></div>
         <div class="rc-row"><span class="k">തീയതി:</span><span class="v" id="rcDate">-</span></div>
         <div class="rc-row"><span class="k">രക്ഷിതാവ്:</span><span class="v" id="rcParent">-</span></div>
@@ -691,9 +750,11 @@
     selectedCollectLedger: null, selectedReportLedger: null, lastReceipt: null,
     centralLogoData: '', signatureData: '', branchLogoData: '', branchKeepOldLogo: true,
     slabValues: [150, 300], appAutoSyncOn: true, autoSyncTimer: null, lastSyncMs: 0,
-    sentReminders: new Set(), filteredCollectionRows: [],
+    sentPending: new Set(), sentMonthly: new Set(), filteredCollectionRows: [],
     settingsDirty: false, ratesDirty: false,
-    activeTab: 'dash', receiptModalOpen: false, lastBackPressMs: 0
+    activeTab: 'dash', receiptModalOpen: false, lastBackPressMs: 0,
+    customTemplates: { pending: '', all: '' },
+    bulkQueue: { active: false, mode: 'pending', ids: [], index: 0, sentCount: 0, skippedCount: 0, awaitingReturn: false }
   };
 
   function safeGet(k) { try { return window.localStorage.getItem(k) || ''; } catch (e) { return ''; } }
@@ -720,7 +781,9 @@
         lastReceipt: STATE.receiptModalOpen ? STATE.lastReceipt : null,
         remAudience: (document.getElementById('remAudience') && document.getElementById('remAudience').value) || 'pending',
         sentRemindersDate: todayKey,
-        sentReminders: Array.from(STATE.sentReminders || []),
+        sentPending: Array.from(STATE.sentPending || []),
+        sentMonthly: Array.from(STATE.sentMonthly || []),
+        bulkQueue: STATE.bulkQueue && STATE.bulkQueue.active ? STATE.bulkQueue : null,
         pubQuery: (document.getElementById('pubQuery') && document.getElementById('pubQuery').value.trim()) || '',
         ts: Date.now()
       };
@@ -785,6 +848,7 @@
     const el = document.getElementById(id);
     if (el) el.classList.remove('show');
     if (id === 'receiptModal') { STATE.receiptModalOpen = false; saveSessionState(); }
+    if (id === 'bulkQueueModal') { STATE.bulkQueue.active = false; STATE.bulkQueue.awaitingReturn = false; saveSessionState(); }
     if (!fromPop && history.state && history.state.appLayer === 'modal' && history.state.id === id) {
       try { history.back(); } catch (e) {}
     }
@@ -905,8 +969,12 @@
     const savedSession = loadSessionState();
     if (savedSession) {
       const todayIso = new Date().toISOString().slice(0, 10);
-      if (savedSession.sentRemindersDate === todayIso && Array.isArray(savedSession.sentReminders)) {
-        STATE.sentReminders = new Set(savedSession.sentReminders);
+      if (savedSession.sentRemindersDate === todayIso) {
+        if (Array.isArray(savedSession.sentPending)) STATE.sentPending = new Set(savedSession.sentPending);
+        if (Array.isArray(savedSession.sentMonthly)) STATE.sentMonthly = new Set(savedSession.sentMonthly);
+      }
+      if (savedSession.bulkQueue && savedSession.bulkQueue.active && Array.isArray(savedSession.bulkQueue.ids)) {
+        STATE.bulkQueue = savedSession.bulkQueue;
       }
       if (savedSession.pin && savedSession.inAdmin) {
         restoreAdminSession(savedSession);
@@ -968,8 +1036,14 @@
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
         saveSessionState();
-      } else if (STATE.pin && STATE.appAutoSyncOn && !isUserEditing() && (Date.now() - STATE.lastSyncMs > 30000)) {
-        refreshAdminData(true);
+      } else {
+        if (STATE.bulkQueue && STATE.bulkQueue.active && STATE.bulkQueue.awaitingReturn) {
+          STATE.bulkQueue.awaitingReturn = false;
+          renderBulkQueueStep();
+          saveSessionState();
+        } else if (STATE.pin && STATE.appAutoSyncOn && !isUserEditing() && (Date.now() - STATE.lastSyncMs > 30000)) {
+          refreshAdminData(true);
+        }
       }
     });
   });
@@ -1074,11 +1148,11 @@
 
   function applyHeaderInfo(s) {
     if (!s) return;
-    const titleTxt = s.headerTitle || s.madrasaName || 'മദ്‌റസ വരിസംഖ്യ സിസ്റ്റം';
+    const titleTxt = s.headerTitle || s.madrasaName || 'KIM Fee Management System';
     document.getElementById('hdrName').textContent = titleTxt;
     document.title = 'KIM Fee Management System';
     const subParts = [s.place, s.regNo ? ('രജി. നം: ' + s.regNo) : '', s.phone ? ('ഫോൺ: ' + s.phone) : ''].filter(Boolean);
-    document.getElementById('hdrSub').textContent = s.headerSubtitle || subParts.join(' | ') || 'ഓൺലൈൻ വരിസംഖ്യ പരിശോധന';
+    document.getElementById('hdrSub').textContent = s.headerSubtitle || subParts.join(' | ') || 'ഓൺലൈൻ മാസ ഫീസ് പരിശോധന';
     document.getElementById('pageFooter').textContent = s.pageFooter || ('© ' + titleTxt);
     const logoEl = document.getElementById('hdrLogo');
     if (s.logo) { logoEl.src = s.logo; logoEl.style.display = 'block'; } else logoEl.style.display = 'none';
@@ -1202,6 +1276,8 @@
           if (sess.receiptModalOpen && sess.lastReceipt) {
             STATE.lastReceipt = sess.lastReceipt;
             setTimeout(() => openReceiptModal(sess.lastReceipt, true), 150);
+          } else if (STATE.bulkQueue && STATE.bulkQueue.active) {
+            setTimeout(() => resumeBulkQueueUI(true), 150);
           }
           document.getElementById('syncStatusText').textContent = 'ക്ലൗഡിൽ നിന്ന് പുതുക്കുന്നു...';
           apiCall('adminLogin', { pin }, '', true).then(res => {
@@ -1409,6 +1485,7 @@
     }
 
     if (!document.getElementById('remCustomTemplate').value) onReminderAudienceChange();
+    else updateBulkQueueButtons();
     renderPendingTable(); renderRecentReceiptsTable(); renderParentsList();
     renderBranchesTable(); renderRatesHistory();
 
@@ -1614,7 +1691,7 @@
     const kidsStr = (r.students || []).map(st => `${st.studentName} (ക്ലാസ് ${st.studentClass}, രജി. ${st.branchRegNo})`).join(', ') || '-';
     const items = r.displayItems || [...(r.months || []).map(formatYMText), ...(r.oldBalancePay > 0 ? ['മുൻകുടിശ്ശിക ₹' + r.oldBalancePay] : [])].join(', ');
     const remTxt = r.remainingPending > 0 ? `₹${r.remainingPending}` + ((r.remainingMonths || []).length ? ` (${r.remainingMonths.map(formatYMText).join(', ')})` : '') : '₹0 (കുടിശ്ശിക ഇല്ല ✓)';
-    const lines = [`*${s.madrasaName || 'മദ്‌റസ'}*`, s.place || '', '--------------------', '*വരിസംഖ്യ രസീത്*', `രസീത് നമ്പർ: *${r.receiptNo}*`, `തീയതി: ${r.date}`, `രക്ഷിതാവ്: ${r.parentName} (${r.parentId})`, `കുട്ടികൾ: ${kidsStr}`, `അടച്ച വിവരം: ${items}`, `*ആകെ അടച്ച തുക: ₹${r.totalAmount}* (${r.mode})`, `ബാക്കി കുടിശ്ശിക: ${remTxt}`, `കൈപ്പറ്റിയത്: ${r.collectedBy}`, '--------------------', s.footer || ''].filter(Boolean).join('\n');
+    const lines = [`*${s.madrasaName || 'മദ്‌റസ'}*`, s.place || '', '--------------------', '*മാസ ഫീസ് റസിപ്റ്റ്*', `രസീത് നമ്പർ: *${r.receiptNo}*`, `തീയതി: ${r.date}`, `രക്ഷിതാവ്: ${r.parentName} (${r.parentId})`, `കുട്ടികൾ: ${kidsStr}`, `അടച്ച വിവരം: ${items}`, `*ആകെ അടച്ച തുക: ₹${r.totalAmount}* (${r.mode})`, `ബാക്കി കുടിശ്ശിക: ${remTxt}`, `കൈപ്പറ്റിയത്: ${r.collectedBy}`, '--------------------', s.footer || ''].filter(Boolean).join('\n');
     openWhatsAppUrl(`https://wa.me/91${String(r.mobile || '').replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(lines)}`);
   }
 
@@ -1641,17 +1718,61 @@
   function resetGroupReminderTemplate(force = true) {
     const box = document.getElementById('groupReminderMsg'); if (!force && box.value.trim()) return;
     const s = STATE.adminData.settings, link = getPublicLinkText();
-    box.value = `അസ്സലാമു അലൈക്കും,\n\n*${s.madrasaName}* - *${formatYMText(STATE.adminData.currentYM)}* മാസത്തെ വരിസംഖ്യ കൃത്യസമയത്ത് അടച്ച് സഹകരിക്കണമെന്ന് അഭ്യർത്ഥിക്കുന്നു.\n\n` + (link ? `ഓൺലൈൻ പരിശോധന: ${link}\n\n` : '') + `_(വരിസംഖ്യ ഇതിനകം അടച്ചിട്ടുണ്ടെങ്കിൽ ഈ മെസ്സേജ് അവഗണിക്കുക.)_`;
+    box.value = `അസ്സലാമു അലൈക്കും,\n\n*${s.madrasaName}* - *${formatYMText(STATE.adminData.currentYM)}* മാസത്തെ മാസ ഫീസ് കൃത്യസമയത്ത് അടച്ച് സഹകരിക്കണമെന്ന് അഭ്യർത്ഥിക്കുന്നു.\n\n` + (link ? `ഓൺലൈൻ പരിശോധന: ${link}\n\n` : '') + `_(മാസ ഫീസ് ഇതിനകം അടച്ചിട്ടുണ്ടെങ്കിൽ ഈ മെസ്സേജ് അവഗണിക്കുക.)_`;
   }
   function copyGroupReminder() { navigator.clipboard.writeText(document.getElementById('groupReminderMsg').value).then(() => toast('കോപ്പി ചെയ്തു!')).catch(() => toast('കോപ്പി ചെയ്യാൻ കഴിഞ്ഞില്ല.')); }
   function shareGroupReminderWA() { openWhatsAppUrl('https://wa.me/?text=' + encodeURIComponent(document.getElementById('groupReminderMsg').value)); }
+  function getDefaultReminderTemplate(mode) {
+    return (mode === 'pending')
+      ? `അസ്സലാമു അലൈക്കും {parent} ({parentId}),\n\n*{madrasa}* മാസ ഫീസിൽ താങ്കളുടെ *{pending}* കുടിശ്ശിക ബാക്കിയുണ്ട്.\nഅടയ്ക്കാത്ത വിവരം: {months}\n\nകൃത്യസമയത്ത് അടച്ച് സഹകരിക്കണമെന്ന് അഭ്യർത്ഥിക്കുന്നു.\n{link}\n\n_(മാസ ഫീസ് ഇതിനകം അടച്ചിട്ടുണ്ടെങ്കിൽ ഈ മെസ്സേജ് അവഗണിക്കുക.)_`
+      : `അസ്സലാമു അലൈക്കും {parent} ({parentId}),\n\n*{madrasa}* - *{monthName}* മാസത്തെ മാസ ഫീസ് (*{rate}*) കൃത്യസമയത്ത് അടച്ച് സഹകരിക്കണമെന്ന് ഓർമ്മപ്പെടുത്തുന്നു.\nനിലവിലെ കുടിശ്ശിക: {pending}\n{link}\n\n_(മാസ ഫീസ് ഇതിനകം അടച്ചിട്ടുണ്ടെങ്കിൽ ഈ മെസ്സേജ് അവഗണിക്കുക.)_`;
+  }
+  function getTemplateForMode(mode) {
+    const curMode = document.getElementById('remAudience') ? document.getElementById('remAudience').value : 'pending';
+    const box = document.getElementById('remCustomTemplate');
+    if (mode === curMode && box && box.value.trim()) return box.value;
+    return (STATE.customTemplates && STATE.customTemplates[mode]) || getDefaultReminderTemplate(mode);
+  }
+  function saveCustomTemplateForMode() {
+    const mode = document.getElementById('remAudience').value;
+    STATE.customTemplates[mode] = document.getElementById('remCustomTemplate').value;
+  }
+  function getSentSet(mode) { return mode === 'all' ? STATE.sentMonthly : STATE.sentPending; }
+  function getEligibleParentsForMode(mode, branchReg = '', searchQ = '') {
+    const q = String(searchQ || '').trim().toLowerCase();
+    return (STATE.adminData && STATE.adminData.parents ? STATE.adminData.parents : []).filter(p => {
+      const isActiveParent = (p.status || 'Active') !== 'Inactive';
+      if (!isActiveParent) return false;
+      if (mode === 'pending' && p.totalPending <= 0) return false;
+      if (mode === 'all' && p.activeKids <= 0) return false;
+      if (branchReg && !(p.branches || []).includes(branchReg)) return false;
+      if (q && !(p.parentName.toLowerCase().includes(q) || p.mobile.includes(q) || p.parentId.toLowerCase().includes(q))) return false;
+      return true;
+    });
+  }
+  function updateBulkQueueButtons() {
+    if (!STATE.adminData) return;
+    const br = document.getElementById('remBranchFilter') ? document.getElementById('remBranchFilter').value : '';
+    const allAct = getEligibleParentsForMode('all', br, '');
+    const pendAct = getEligibleParentsForMode('pending', br, '');
+    const mBtn = document.getElementById('bulkMonthlyBtn');
+    const pBtn = document.getElementById('bulkPendingBtn');
+    if (mBtn) mBtn.textContent = `📢 സജീവമായ എല്ലാവർക്കും അയക്കുക — മാസ ഫീസ് (${allAct.length} പേർ)`;
+    if (pBtn) pBtn.textContent = `⚠️ കുടിശ്ശികയുള്ള എല്ലാവർക്കും അയക്കുക (${pendAct.length} പേർ)`;
+  }
   function onReminderAudienceChange() {
     const mode = document.getElementById('remAudience').value;
-    document.getElementById('remCustomTemplate').value = (mode === 'pending')
-      ? `അസ്സലാമു അലൈക്കും {parent} ({parentId}),\n\n*{madrasa}* വരിസംഖ്യയിൽ താങ്കളുടെ *{pending}* കുടിശ്ശിക ബാക്കിയുണ്ട്.\nഅടയ്ക്കാത്ത വിവരം: {months}\n\nകൃത്യസമയത്ത് അടച്ച് സഹകരിക്കണമെന്ന് അഭ്യർത്ഥിക്കുന്നു.\n{link}\n\n_(വരിസംഖ്യ ഇതിനകം അടച്ചിട്ടുണ്ടെങ്കിൽ ഈ മെസ്സേജ് അവഗണിക്കുക.)_`
-      : `അസ്സലാമു അലൈക്കും {parent} ({parentId}),\n\n*{madrasa}* - *{monthName}* മാസത്തെ വരിസംഖ്യ ({rate}) അടച്ച് സഹകരിക്കണമെന്ന് ഓർമ്മപ്പെടുത്തുന്നു.\nനിലവിലെ കുടിശ്ശിക: {pending}\n{link}\n\n_(വരിസംഖ്യ ഇതിനകം അടച്ചിട്ടുണ്ടെങ്കിൽ ഈ മെസ്സേജ് അവഗണിക്കുക.)_`;
+    document.getElementById('remCustomTemplate').value = (STATE.customTemplates && STATE.customTemplates[mode]) || getDefaultReminderTemplate(mode);
     renderReminderList();
     saveSessionState();
+  }
+  function clearSentTicks() {
+    const mode = document.getElementById('remAudience').value;
+    if (!confirm('ഇന്ന് അയച്ചു എന്ന് അടയാളപ്പെടുത്തിയ ടിക്ക് മാർക്കുകൾ മായ്ക്കണമോ?')) return;
+    getSentSet(mode).clear();
+    renderReminderList();
+    saveSessionState();
+    toast('അയച്ചു അടയാളങ്ങൾ മായ്ച്ചു.');
   }
   function buildIndividualReminderMsg(p, tpl) {
     const s = STATE.adminData.settings, link = getPublicLinkText(), mList = p.pendingMonths.map(formatYMText).join(', ');
@@ -1659,22 +1780,153 @@
     return tpl.replace(/\{parent\}/g, p.parentName).replace(/\{parentId\}/g, p.parentId).replace(/\{rate\}/g, '₹' + p.currentMonthlyRate).replace(/\{pending\}/g, '₹' + p.totalPending).replace(/\{months\}/g, dueDesc).replace(/\{monthName\}/g, formatYMText(STATE.adminData.currentYM)).replace(/\{madrasa\}/g, s.madrasaName).replace(/\{link\}/g, link ? ('ഓൺലൈൻ പരിശോധന: ' + link) : '');
   }
   function renderReminderList() {
-    const mode = document.getElementById('remAudience').value, br = document.getElementById('remBranchFilter').value, q = document.getElementById('remSearch').value.trim().toLowerCase();
-    const list = STATE.adminData.parents.filter(p => !(mode === 'pending' && p.totalPending <= 0) && !(mode === 'all' && p.activeKids <= 0 && p.totalPending <= 0) && (!br || p.branches.includes(br)) && (!q || p.parentName.toLowerCase().includes(q) || p.mobile.includes(q) || p.parentId.toLowerCase().includes(q)));
-    let html = `<div style="font-size:0.82rem;color:var(--muted);margin-bottom:8px;">ആകെ: <b>${list.length}</b> രക്ഷിതാക്കൾ</div><table><thead><tr><th>രക്ഷിതാവ്</th><th>മാസഫീസ്</th><th>കുടിശ്ശിക</th><th>വാട്സ്ആപ്പ്</th></tr></thead><tbody>`;
+    if (!STATE.adminData) return;
+    updateBulkQueueButtons();
+    const mode = document.getElementById('remAudience').value, br = document.getElementById('remBranchFilter').value, q = document.getElementById('remSearch').value.trim();
+    const list = getEligibleParentsForMode(mode, br, q);
+    const sentSet = getSentSet(mode);
+    const sentInList = list.filter(p => sentSet.has(p.parentId)).length;
+    let html = `<div style="font-size:0.82rem;color:var(--muted);margin-bottom:8px;">ആകെ: <b>${list.length}</b> സജീവ രക്ഷിതാക്കൾ | അയച്ചത്: <b style="color:var(--primary)">${sentInList}</b> | ബാക്കി: <b style="color:var(--danger)">${list.length - sentInList}</b></div><table><thead><tr><th>രക്ഷിതാവ്</th><th>മാസ ഫീസ്</th><th>കുടിശ്ശിക</th><th>വാട്സ്ആപ്പ്</th></tr></thead><tbody>`;
     if (list.length === 0) html += '<tr><td colspan="4">പട്ടിക ശൂന്യമാണ്.</td></tr>';
-    else list.forEach(p => { const sent = STATE.sentReminders.has(p.parentId); html += `<tr><td><b>${esc(p.parentName)}</b> <span class="badge badge-gray">${esc(p.parentId)}</span><br><span style="font-size:0.76rem;color:var(--muted)">${esc(p.mobile)}</span></td><td>₹${p.currentMonthlyRate}</td><td><b style="color:${p.totalPending > 0 ? 'var(--danger)' : 'var(--primary)'}">₹${p.totalPending}</b></td><td><button type="button" class="btn ${sent ? 'btn-secondary' : 'btn-wa'} btn-sm" onclick="sendIndividualReminder('${esc(p.parentId)}')">${sent ? 'അയച്ചു ✓' : '💬 അയക്കുക'}</button></td></tr>`; });
+    else list.forEach(p => { const sent = sentSet.has(p.parentId); html += `<tr><td><b>${esc(p.parentName)}</b> <span class="badge badge-gray">${esc(p.parentId)}</span><br><span style="font-size:0.76rem;color:var(--muted)">${esc(p.mobile)}</span></td><td>₹${p.currentMonthlyRate}</td><td><b style="color:${p.totalPending > 0 ? 'var(--danger)' : 'var(--primary)'}">₹${p.totalPending}</b></td><td><button type="button" class="btn ${sent ? 'btn-secondary' : 'btn-wa'} btn-sm" onclick="sendIndividualReminder('${esc(p.parentId)}')">${sent ? 'അയച്ചു ✓' : '💬 അയക്കുക'}</button></td></tr>`; });
     document.getElementById('remListWrap').innerHTML = html + '</tbody></table>';
   }
   function sendIndividualReminder(parentId) {
     const p = STATE.adminData.parents.find(x => x.parentId === parentId); if (!p) return;
-    STATE.sentReminders.add(parentId); renderReminderList(); saveSessionState();
-    openWhatsAppUrl(`https://wa.me/91${String(p.mobile || '').replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(buildIndividualReminderMsg(p, document.getElementById('remCustomTemplate').value))}`);
+    const mode = document.getElementById('remAudience').value;
+    getSentSet(mode).add(parentId); renderReminderList(); saveSessionState();
+    openWhatsAppUrl(`https://wa.me/91${String(p.mobile || '').replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(buildIndividualReminderMsg(p, getTemplateForMode(mode)))}`);
   }
   function sendQuickDueWA(parentId) {
     const p = STATE.adminData.parents.find(x => x.parentId === parentId); if (!p) return;
-    const tpl = `അസ്സലാമു അലൈക്കും {parent} ({parentId}),\n\n*{madrasa}* വരിസംഖ്യയിൽ താങ്കളുടെ *{pending}* കുടിശ്ശിക ബാക്കിയുണ്ട്.\nഅടയ്ക്കാത്ത വിവരം: {months}\n\nകൃത്യസമയത്ത് അടച്ച് സഹകരിക്കണമെന്ന് അഭ്യർത്ഥിക്കുന്നു.\n{link}\n\n_(വരിസംഖ്യ ഇതിനകം അടച്ചിട്ടുണ്ടെങ്കിൽ ഈ മെസ്സേജ് അവഗണിക്കുക.)_`;
+    STATE.sentPending.add(parentId); saveSessionState();
+    const tpl = getTemplateForMode('pending');
     openWhatsAppUrl(`https://wa.me/91${String(p.mobile || '').replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(buildIndividualReminderMsg(p, tpl))}`);
+  }
+
+  /* ==================== SMART ONE-CLICK BULK WHATSAPP QUEUE ==================== */
+  function startBulkWhatsAppQueue(mode, branchSelectId) {
+    if (!STATE.adminData) return;
+    const br = branchSelectId && document.getElementById(branchSelectId) ? document.getElementById(branchSelectId).value : '';
+    const allEligible = getEligibleParentsForMode(mode, br, '').filter(p => String(p.mobile || '').replace(/\D/g, '').length >= 10);
+    if (allEligible.length === 0) {
+      return toast(mode === 'pending' ? 'കുടിശ്ശികയുള്ള സജീവ രക്ഷിതാക്കൾ ആരുമില്ല.' : 'സജീവമായ രക്ഷിതാക്കൾ ആരുമില്ല.');
+    }
+    const sentSet = getSentSet(mode);
+    let queueList = allEligible.filter(p => !sentSet.has(p.parentId));
+    if (queueList.length === 0) {
+      if (!confirm('ഈ പട്ടികയിലെ എല്ലാവർക്കും ഇന്ന് ഇതിനകം അയച്ചുകഴിഞ്ഞു. വീണ്ടും എല്ലാവർക്കും ആദ്യം മുതൽ അയക്കണമോ?')) return;
+      allEligible.forEach(p => sentSet.delete(p.parentId));
+      queueList = allEligible;
+    }
+    STATE.bulkQueue = {
+      active: true,
+      mode: mode,
+      ids: queueList.map(p => p.parentId),
+      index: 0,
+      sentCount: 0,
+      skippedCount: 0,
+      awaitingReturn: false
+    };
+    resumeBulkQueueUI(false);
+    // Launch first recipient immediately on this click!
+    sendCurrentBulkQueueItem();
+  }
+
+  function resumeBulkQueueUI(skipHistory = false) {
+    const q = STATE.bulkQueue;
+    if (!q || !q.active) return;
+    document.getElementById('bqTitle').textContent = q.mode === 'pending' ? '⚠️ കുടിശ്ശിക — ഒറ്റ ക്ലിക്ക് WA ക്യൂ' : '📢 മാസ ഫീസ് — ഒറ്റ ക്ലിക്ക് WA ക്യൂ';
+    renderBulkQueueStep();
+    openModal('bulkQueueModal', skipHistory);
+  }
+
+  function renderBulkQueueStep() {
+    const q = STATE.bulkQueue;
+    if (!q || !q.active || !STATE.adminData) return;
+    const total = q.ids.length;
+    const done = q.index;
+    const pct = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 100;
+    document.getElementById('bqProgressText').textContent = `${done} / ${total} പൂർത്തിയായി (${q.sentCount} അയച്ചു)`;
+    document.getElementById('bqRemainingBadge').textContent = `ബാക്കി: ${Math.max(0, total - done)}`;
+    document.getElementById('bqProgressFill').style.width = pct + '%';
+
+    if (q.index >= total) {
+      document.getElementById('bqActiveCard').classList.add('hidden');
+      document.getElementById('bqDoneCard').classList.remove('hidden');
+      document.getElementById('bqDoneSummary').textContent = `ആകെ ${q.sentCount} രക്ഷിതാക്കൾക്ക് മെസ്സേജ് അയച്ചു` + (q.skippedCount > 0 ? ` (${q.skippedCount} പേരെ ഒഴിവാക്കി).` : '.');
+      renderReminderList();
+      saveSessionState();
+      return;
+    }
+
+    document.getElementById('bqActiveCard').classList.remove('hidden');
+    document.getElementById('bqDoneCard').classList.add('hidden');
+    const pid = q.ids[q.index];
+    const p = STATE.adminData.parents.find(x => x.parentId === pid);
+    if (!p) { q.index++; renderBulkQueueStep(); return; }
+
+    const amtLabel = q.mode === 'pending' ? `കുടിശ്ശിക: ₹${p.totalPending}` : `മാസ ഫീസ്: ₹${p.currentMonthlyRate}`;
+    const msg = buildIndividualReminderMsg(p, getTemplateForMode(q.mode));
+    document.getElementById('bqParentName').textContent = `${q.index + 1}. ${p.parentName} (${p.parentId})`;
+    document.getElementById('bqParentMeta').textContent = `📱 ${p.mobile}  •  ${amtLabel}`;
+    document.getElementById('bqMsgPreview').textContent = msg;
+    const btn = document.getElementById('bqSendNextBtn');
+    const nextNum = q.index + 1;
+    btn.textContent = `💬 അയക്കുക (${nextNum}/${total} — ${p.parentName} • ${q.mode === 'pending' ? '₹' + p.totalPending : '₹' + p.currentMonthlyRate})`;
+  }
+
+  function sendCurrentBulkQueueItem() {
+    const q = STATE.bulkQueue;
+    if (!q || !q.active || q.index >= q.ids.length) return;
+    const pid = q.ids[q.index];
+    const p = STATE.adminData.parents.find(x => x.parentId === pid);
+    if (!p) { q.index++; renderBulkQueueStep(); return; }
+
+    const msg = buildIndividualReminderMsg(p, getTemplateForMode(q.mode));
+    const url = `https://wa.me/91${String(p.mobile || '').replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(msg)}`;
+    getSentSet(q.mode).add(pid);
+    q.sentCount++;
+    q.index++;
+    q.awaitingReturn = true;
+    renderReminderList();
+    renderBulkQueueStep();
+    saveSessionState();
+    openWhatsAppUrl(url);
+  }
+
+  function skipCurrentBulkQueueItem() {
+    const q = STATE.bulkQueue;
+    if (!q || !q.active || q.index >= q.ids.length) return;
+    q.skippedCount++;
+    q.index++;
+    renderBulkQueueStep();
+    saveSessionState();
+  }
+
+  function stopBulkQueue() {
+    STATE.bulkQueue = { active: false, mode: 'pending', ids: [], index: 0, sentCount: 0, skippedCount: 0, awaitingReturn: false };
+    closeModal('bulkQueueModal');
+    renderReminderList();
+    saveSessionState();
+  }
+
+  function exportBulkQueueCSV() {
+    const q = STATE.bulkQueue;
+    const mode = (q && q.active) ? q.mode : (document.getElementById('remAudience') ? document.getElementById('remAudience').value : 'pending');
+    const br = document.getElementById('remBranchFilter') ? document.getElementById('remBranchFilter').value : '';
+    const list = getEligibleParentsForMode(mode, br, '');
+    if (list.length === 0) return toast('ഡാറ്റയില്ല.');
+    const tpl = getTemplateForMode(mode);
+    downloadCSV(
+      `WhatsApp_${mode === 'pending' ? 'Due' : 'Monthly'}_${STATE.adminData.today}.csv`,
+      ['Parent ID', 'Parent Name', 'Mobile', 'Monthly Fee', 'Total Pending', 'Message', 'WhatsApp Link'],
+      list.map(p => {
+        const m = buildIndividualReminderMsg(p, tpl);
+        const mob = '91' + String(p.mobile || '').replace(/\D/g, '').slice(-10);
+        return [p.parentId, p.parentName, mob, p.currentMonthlyRate, p.totalPending, m, `https://wa.me/${mob}?text=${encodeURIComponent(m)}`];
+      })
+    );
   }
 
   function onRepPeriodTypeChange() {
@@ -1720,7 +1972,7 @@
   function triggerPrintHTML(html) { saveSessionState(); document.getElementById('printReportArea').innerHTML = html; setTimeout(() => window.print(), 120); }
   function printCollectionReport() {
     const rows = STATE.filteredCollectionRows || [], total = rows.reduce((a, r) => a + r.total, 0);
-    let body = buildPrintHeader('വരിസംഖ്യ കളക്ഷൻ റിപ്പോർട്ട്', `രസീതുകൾ: ${rows.length} | ആകെ: ₹${total}`) + '<table><thead><tr><th>തീയതി</th><th>രസീത്</th><th>രക്ഷിതാവ്</th><th>വിവരം</th><th>രീതി</th><th>തുക</th></tr></thead><tbody>';
+    let body = buildPrintHeader('മാസ ഫീസ് കളക്ഷൻ റിപ്പോർട്ട്', `രസീതുകൾ: ${rows.length} | ആകെ: ₹${total}`) + '<table><thead><tr><th>തീയതി</th><th>രസീത്</th><th>രക്ഷിതാവ്</th><th>വിവരം</th><th>രീതി</th><th>തുക</th></tr></thead><tbody>';
     rows.forEach(r => { body += `<tr><td>${esc(r.date)}</td><td>${esc(r.receiptNo)}</td><td>${esc(r.parentName)} (${esc(r.parentId)})</td><td>${esc([...r.months.map(formatYMText), ...(r.oldBalancePaid > 0 ? ['മുൻകുടിശ്ശിക ₹' + r.oldBalancePaid] : [])].join(', '))}</td><td>${esc(r.mode)}</td><td><b>₹${r.total}</b></td></tr>`; });
     triggerPrintHTML(body + `<tr><td colspan="5" style="text-align:right"><b>ആകെ പിരിവ്</b></td><td><b>₹${total}</b></td></tr></tbody></table>`);
   }
@@ -1752,7 +2004,7 @@
   function printParentStatement(l) {
     if (!l) return;
     const kids = l.students.map(s => `${s.studentName} (ക്ലാസ് ${s.studentClass}, രജി. ${s.branchRegNo})`).join(', ') || '-';
-    let body = buildPrintHeader('രക്ഷിതാവിന്റെ വരിസംഖ്യ സ്റ്റേറ്റ്‌മെന്റ്', `${l.parent.parentName} (${l.parent.parentId}) | ${l.parent.mobile}`) + `<div style="font-size:12px;margin-bottom:10px;"><b>കുട്ടികൾ:</b> ${esc(kids)}<br><b>ആകെ അടച്ചത്:</b> ₹${l.allTimePaidTotal} | <b>കുടിശ്ശിക:</b> ₹${l.totalPending}</div><table><thead><tr><th>തീയതി</th><th>രസീത്</th><th>വിവരം</th><th>രീതി</th><th>തുക</th></tr></thead><tbody>`;
+    let body = buildPrintHeader('രക്ഷിതാവിന്റെ മാസ ഫീസ് സ്റ്റേറ്റ്‌മെന്റ്', `${l.parent.parentName} (${l.parent.parentId}) | ${l.parent.mobile}`) + `<div style="font-size:12px;margin-bottom:10px;"><b>കുട്ടികൾ:</b> ${esc(kids)}<br><b>ആകെ അടച്ചത്:</b> ₹${l.allTimePaidTotal} | <b>കുടിശ്ശിക:</b> ₹${l.totalPending}</div><table><thead><tr><th>തീയതി</th><th>രസീത്</th><th>വിവരം</th><th>രീതി</th><th>തുക</th></tr></thead><tbody>`;
     l.recentReceipts.forEach(r => { body += `<tr><td>${esc(r.date)}</td><td>${esc(r.receiptNo)}</td><td>${esc(r.items.map(it => it.includes('-') ? formatYMText(it) : it).join(', '))}</td><td>${esc(r.mode)}</td><td><b>₹${r.total}</b></td></tr>`; });
     triggerPrintHTML(body + `<tr><td colspan="4" style="text-align:right"><b>ആകെ അടച്ച തുക</b></td><td><b>₹${l.allTimePaidTotal}</b></td></tr></tbody></table>`);
   }
@@ -1773,7 +2025,7 @@
         const acts = isAct ? `<button type="button" class="btn btn-secondary btn-sm" onclick="openStudentModal('edit','${esc(p.parentId)}','${esc(s.studentId)}')">എഡിറ്റ്</button><button type="button" class="btn btn-danger btn-sm" onclick="openStudentModal('leave','${esc(p.parentId)}','${esc(s.studentId)}')">പിരിഞ്ഞുപോയി</button>` : `<button type="button" class="btn btn-outline btn-sm" onclick="openStudentModal('rejoin','${esc(p.parentId)}','${esc(s.studentId)}')">തിരിച്ചുചേർക്കുക</button>`;
         return `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;padding:6px 0;border-top:1px dashed var(--border);"><div><b>${esc(s.studentName)}</b> (${esc(s.studentId)}) — ക്ലാസ് ${esc(s.studentClass)} | ${esc(s.branchName)} (${esc(s.branchRegNo)}) <span class="badge ${isAct ? 'badge-green' : 'badge-gray'}">${isAct ? 'പഠിക്കുന്നു' : esc(s.status)}</span></div><div class="btn-row">${acts}</div></div>`;
       }).join('');
-      return `<div style="border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;background:#fff;"><div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;"><div><b>${esc(p.parentName)}</b> <span class="badge badge-green">${esc(p.parentId)}</span><div style="font-size:0.79rem;color:var(--muted);">മൊബൈൽ: ${esc(p.mobile)} | മാസഫീസ്: <b>₹${p.currentMonthlyRate}</b> | കുടിശ്ശിക: <b style="color:${p.totalPending>0?'var(--danger)':'var(--primary)'}">₹${p.totalPending}</b></div></div><div class="btn-row"><button type="button" class="btn btn-outline btn-sm" onclick="openStudentModal('add','${esc(p.parentId)}')">+ കുട്ടി</button><button type="button" class="btn btn-secondary btn-sm" onclick="openParentStatementTab('${esc(p.parentId)}')">📑 റിപ്പോർട്ട്</button><button type="button" class="btn btn-secondary btn-sm" onclick="openEditParentModal('${esc(p.parentId)}')">എഡിറ്റ്</button></div></div><div style="margin-top:8px;">${stRows || '<div style="font-size:0.79rem;color:var(--muted)">കുട്ടികളെ ചേർത്തിട്ടില്ല</div>'}</div></div>`;
+      return `<div style="border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;background:#fff;"><div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;"><div><b>${esc(p.parentName)}</b> <span class="badge badge-green">${esc(p.parentId)}</span><div style="font-size:0.79rem;color:var(--muted);">മൊബൈൽ: ${esc(p.mobile)} | മാസ ഫീസ്: <b>₹${p.currentMonthlyRate}</b> | കുടിശ്ശിക: <b style="color:${p.totalPending>0?'var(--danger)':'var(--primary)'}">₹${p.totalPending}</b></div></div><div class="btn-row"><button type="button" class="btn btn-outline btn-sm" onclick="openStudentModal('add','${esc(p.parentId)}')">+ കുട്ടി</button><button type="button" class="btn btn-secondary btn-sm" onclick="openParentStatementTab('${esc(p.parentId)}')">📑 റിപ്പോർട്ട്</button><button type="button" class="btn btn-secondary btn-sm" onclick="openEditParentModal('${esc(p.parentId)}')">എഡിറ്റ്</button></div></div><div style="margin-top:8px;">${stRows || '<div style="font-size:0.79rem;color:var(--muted)">കുട്ടികളെ ചേർത്തിട്ടില്ല</div>'}</div></div>`;
     }).join('');
   }
   function openParentStatementTab(parentId) { switchAdminTab('reports', document.querySelectorAll('.tab-btn')[3]); loadParentReport(parentId); }
