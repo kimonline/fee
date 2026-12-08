@@ -5,9 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>മദ്‌റസ വരിസംഖ്യ സിസ്റ്റം</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://script.google.com">
+  <link rel="preconnect" href="https://script.googleusercontent.com">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
       --primary: #065f46; --primary-light: #047857; --accent: #0f766e;
@@ -426,7 +428,7 @@
         </div>
 
         <!-- Central Madrasa Info + Website Header & Footer + QR + Signature -->
-        <div class="card">
+        <div class="card" id="centralSettingsCard">
           <div class="card-title">🕌 വെബ്സൈറ്റ് ഹെഡർ, ഫൂട്ടർ, മദ്‌റസ വിവരങ്ങൾ, QR & ഒപ്പ്</div>
 
           <div style="background:#ecfdf5; border:1px solid #a7f3d0; border-radius:11px; padding:12px; margin-bottom:13px;">
@@ -516,7 +518,7 @@
         </div>
 
         <!-- Dynamic Fee Slabs -->
-        <div class="card">
+        <div class="card" id="ratesSettingsCard">
           <div class="card-title">മാസവരിസംഖ്യ നിരക്കുകൾ (Dynamic Fee Slabs)</div>
           <div id="ratesHistoryWrap" class="table-wrap" style="margin-bottom:14px;"></div>
           <div style="background:#f9fafb; padding:13px; border-radius:12px; border:1px solid var(--border);">
@@ -661,16 +663,37 @@
     selectedCollectLedger: null, selectedReportLedger: null, lastReceipt: null,
     centralLogoData: '', signatureData: '', branchLogoData: '', branchKeepOldLogo: true,
     slabValues: [150, 300], appAutoSyncOn: true, autoSyncTimer: null, lastSyncMs: 0,
-    sentReminders: new Set(), filteredCollectionRows: []
+    sentReminders: new Set(), filteredCollectionRows: [],
+    settingsDirty: false, ratesDirty: false
   };
 
   function safeGet(k) { try { return window.localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function safeSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
+  function safeDel(k) { try { window.localStorage.removeItem(k); } catch (e) {} }
+  function hashPin(p) {
+    let h = 2166136261;
+    const s = 'kim_' + String(p || '');
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return (h >>> 0).toString(36);
+  }
   function showLoader(msg) { document.getElementById('loaderText').textContent = msg || 'ലോഡ് ചെയ്യുന്നു...'; document.getElementById('loader').classList.add('show'); }
   function hideLoader() { document.getElementById('loader').classList.remove('show'); }
   function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3600); }
   function openModal(id) { window.scrollTo(0, 0); document.getElementById(id).classList.add('show'); }
   function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+  function isFocusInside(sel) {
+    const el = document.querySelector(sel);
+    return !!(el && document.activeElement && el.contains(document.activeElement));
+  }
+  function isUserEditing() {
+    if (document.querySelector('.modal-backdrop.show')) return true;
+    const ae = document.activeElement;
+    if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT')) return true;
+    if (STATE.settingsDirty || STATE.ratesDirty) return true;
+    const colArea = document.getElementById('collectWorkArea');
+    if (colArea && !colArea.classList.contains('hidden')) return true;
+    return false;
+  }
 
   function formatYMText(ym) {
     if (!ym || !ym.includes('-')) return ym || '';
@@ -725,7 +748,7 @@
       const cy = e.touches ? e.touches[0].clientY : e.clientY;
       return { x: (cx - rect.left) * (canvas.width / rect.width), y: (cy - rect.top) * (canvas.height / rect.height) };
     };
-    const start = (e) => { e.preventDefault(); signDrawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
+    const start = (e) => { e.preventDefault(); signDrawing = true; STATE.settingsDirty = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
     const move = (e) => { if (!signDrawing) return; e.preventDefault(); const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); };
     const end = () => { signDrawing = false; };
     canvas.addEventListener('mousedown', start); canvas.addEventListener('mousemove', move); window.addEventListener('mouseup', end);
@@ -735,10 +758,11 @@
   function clearSignaturePad() { const c = document.getElementById('signPadCanvas'); c.getContext('2d').clearRect(0, 0, c.width, c.height); }
   function applySignaturePad() {
     STATE.signatureData = document.getElementById('signPadCanvas').toDataURL('image/png');
+    STATE.settingsDirty = true;
     const prev = document.getElementById('setSignPreview'); prev.src = STATE.signatureData; prev.style.display = 'block';
     toast('ഒപ്പ് തിരഞ്ഞെടുത്തു! ഇനി "സേവ് ചെയ്യുക" അമർത്തുക.');
   }
-  function clearSavedSignature() { STATE.signatureData = ''; document.getElementById('setSignPreview').style.display = 'none'; document.getElementById('setSignFile').value = ''; clearSignaturePad(); }
+  function clearSavedSignature() { STATE.signatureData = ''; STATE.settingsDirty = true; document.getElementById('setSignPreview').style.display = 'none'; document.getElementById('setSignFile').value = ''; clearSignaturePad(); }
 
   window.addEventListener('DOMContentLoaded', async () => {
     try { CLEAN_INITIAL_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML; } catch (e) {}
@@ -747,21 +771,51 @@
     const savedGhUrl = safeGet('madrasa_script_url') || SCRIPT_URL; if (savedGhUrl) document.getElementById('ghScriptUrlInput').value = savedGhUrl;
     if (safeGet('madrasa_app_autosync') === '0') STATE.appAutoSyncOn = false;
 
+    // 1. Instant render from local cache (0s wait, no blocking spinner)
     try {
-      const res = await apiCall('getPublicInfo', {}, 'മദ്‌റസ വിവരങ്ങൾ ലോഡ് ചെയ്യുന്നു...');
-      STATE.pubInfo = res.data;
-      applyHeaderInfo(res.data.settings);
+      const cachedPub = safeGet('madrasa_pub_cache');
+      if (cachedPub) {
+        const parsed = JSON.parse(cachedPub);
+        if (parsed && parsed.settings) {
+          STATE.pubInfo = parsed;
+          applyHeaderInfo(parsed.settings);
+        }
+      }
     } catch (e) {}
 
+    // 2. Refresh public info silently in the background
+    apiCall('getPublicInfo', {}, '', true).then(res => {
+      STATE.pubInfo = res.data;
+      applyHeaderInfo(res.data.settings);
+      try { safeSet('madrasa_pub_cache', JSON.stringify(res.data)); } catch (e) {}
+    }).catch(() => {});
+
+    const cCard = document.getElementById('centralSettingsCard');
+    if (cCard) {
+      cCard.addEventListener('input', () => { STATE.settingsDirty = true; });
+      cCard.addEventListener('change', () => { STATE.settingsDirty = true; });
+    }
+    ['setLogoFile', 'setSignFile'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('click', () => { STATE.settingsDirty = true; });
+    });
+    const rCard = document.getElementById('ratesSettingsCard');
+    if (rCard) {
+      rCard.addEventListener('input', () => { STATE.ratesDirty = true; });
+      rCard.addEventListener('change', () => { STATE.ratesDirty = true; });
+    }
+
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && STATE.pin && STATE.appAutoSyncOn && (Date.now() - STATE.lastSyncMs > 30000)) refreshAdminData(true);
+      if (!document.hidden && STATE.pin && STATE.appAutoSyncOn && !isUserEditing() && (Date.now() - STATE.lastSyncMs > 30000)) refreshAdminData(true);
     });
   });
 
   function startAppAutoSyncLoop() {
     if (STATE.autoSyncTimer) clearInterval(STATE.autoSyncTimer);
     if (!STATE.appAutoSyncOn || !STATE.pin) return;
-    STATE.autoSyncTimer = setInterval(() => { if (STATE.pin && !document.hidden) refreshAdminData(true); }, 60000);
+    STATE.autoSyncTimer = setInterval(() => {
+      if (STATE.pin && !document.hidden && !isUserEditing()) refreshAdminData(true);
+    }, 60000);
   }
 
   function toggleAppAutoSync() {
@@ -792,9 +846,13 @@
   }
 
   async function runFullCloudSheetSync() {
+    if ((STATE.settingsDirty || STATE.ratesDirty) && !confirm('സെറ്റിംഗ്സിൽ സേവ് ചെയ്യാത്ത മാറ്റങ്ങൾ ഉണ്ട്. ഇപ്പോൾ സിങ്ക് ചെയ്താൽ അവ മായ്ക്കപ്പെടും. തുടരണമോ?')) return;
     try {
       const res = await apiCall('syncSheetNow', { pin: STATE.pin }, 'ക്ലൗഡും ഷീറ്റും സിങ്ക് ചെയ്യുന്നു...');
-      STATE.adminData = res.data; STATE.lastSyncMs = Date.now(); hydrateAdminUI(); toast('ക്ലൗഡ് & ഷീറ്റ് സിങ്ക് പൂർത്തിയായി!');
+      STATE.adminData = res.data; STATE.lastSyncMs = Date.now();
+      STATE.settingsDirty = false; STATE.ratesDirty = false;
+      cacheAdminPayload(res.data);
+      hydrateAdminUI(false); toast('ക്ലൗഡ് & ഷീറ്റ് സിങ്ക് പൂർത്തിയായി!');
     } catch (e) {}
   }
 
@@ -912,22 +970,70 @@
     setTimeout(() => { try { document.getElementById('pinInput').focus(); } catch (e) {} }, 120);
   }
 
+  function cacheAdminPayload(d) {
+    try {
+      safeSet('madrasa_admin_cache', JSON.stringify(d));
+      safeSet('madrasa_pub_cache', JSON.stringify({ settings: d.settings, branches: d.branches }));
+    } catch (e) {}
+  }
+
   async function submitAdminLogin() {
     const pin = document.getElementById('pinInput').value.trim();
     if (!pin) return toast('PIN നൽകുക.');
+
+    // Instant open if this device already verified this PIN & has cached data
+    let usedCache = false;
+    try {
+      const savedHash = safeGet('madrasa_pin_hash');
+      const cachedAdminStr = safeGet('madrasa_admin_cache');
+      if (savedHash && savedHash === hashPin(pin) && cachedAdminStr) {
+        const cachedData = JSON.parse(cachedAdminStr);
+        if (cachedData && cachedData.settings) {
+          usedCache = true;
+          STATE.pin = pin; STATE.adminData = cachedData;
+          STATE.settingsDirty = false; STATE.ratesDirty = false;
+          closeModal('pinModal');
+          document.getElementById('publicSection').classList.add('hidden');
+          document.getElementById('adminSection').classList.remove('hidden');
+          updateLockIcon(true, true);
+          hydrateAdminUI(false);
+          document.getElementById('syncStatusText').textContent = 'ക്ലൗഡിൽ നിന്ന് പുതുക്കുന്നു...';
+          apiCall('adminLogin', { pin }, '', true).then(res => {
+            if (STATE.pin !== pin) return;
+            STATE.adminData = res.data; STATE.lastSyncMs = Date.now();
+            cacheAdminPayload(res.data);
+            hydrateAdminUI(true); startAppAutoSyncLoop();
+          }).catch(err => {
+            if (err && String(err.message || '').includes('PIN')) {
+              safeDel('madrasa_pin_hash'); safeDel('madrasa_admin_cache');
+              logoutAdmin();
+              toast('അഡ്മിൻ PIN മാറ്റിയിട്ടുണ്ട്. പുതിയ PIN നൽകി ലോഗിൻ ചെയ്യുക.');
+            } else {
+              document.getElementById('syncStatusText').textContent = 'ഓഫ്‌ലൈൻ കാഷ് (സിങ്ക് അമർത്തുക)';
+            }
+          });
+        }
+      }
+    } catch (e) {}
+
+    if (usedCache) return;
+
     try {
       const res = await apiCall('adminLogin', { pin }, 'അഡ്മിൻ പാനൽ തുറക്കുന്നു...');
       STATE.pin = pin; STATE.adminData = res.data; STATE.lastSyncMs = Date.now();
+      STATE.settingsDirty = false; STATE.ratesDirty = false;
+      safeSet('madrasa_pin_hash', hashPin(pin));
+      cacheAdminPayload(res.data);
       closeModal('pinModal');
       document.getElementById('publicSection').classList.add('hidden');
       document.getElementById('adminSection').classList.remove('hidden');
       updateLockIcon(true, true);
-      hydrateAdminUI(); startAppAutoSyncLoop();
+      hydrateAdminUI(false); startAppAutoSyncLoop();
     } catch (e) {}
   }
 
   function logoutAdmin() {
-    STATE.pin = ''; STATE.adminData = null;
+    STATE.pin = ''; STATE.adminData = null; STATE.settingsDirty = false; STATE.ratesDirty = false;
     if (STATE.autoSyncTimer) clearInterval(STATE.autoSyncTimer);
     document.getElementById('adminSection').classList.add('hidden');
     document.getElementById('publicSection').classList.remove('hidden');
@@ -938,7 +1044,9 @@
     if (!STATE.pin) return;
     try {
       const res = await apiCall('getAdminData', { pin: STATE.pin }, 'ക്ലൗഡിൽ നിന്ന് പുതുക്കുന്നു...', silent);
-      STATE.adminData = res.data; STATE.lastSyncMs = Date.now(); hydrateAdminUI();
+      STATE.adminData = res.data; STATE.lastSyncMs = Date.now();
+      cacheAdminPayload(res.data);
+      hydrateAdminUI(silent);
       if (!silent) toast('ഡാറ്റ പുതുക്കി.');
     } catch (e) {}
   }
@@ -953,7 +1061,7 @@
     if (tabKey === 'reports') renderCollectionReport();
   }
 
-  function hydrateAdminUI() {
+  function hydrateAdminUI(isBackground = false) {
     const d = STATE.adminData; if (!d) return;
     STATE.pubInfo = { settings: d.settings, branches: d.branches };
     applyHeaderInfo(d.settings);
@@ -970,40 +1078,51 @@
       const el = document.getElementById(id), prev = el.value; el.innerHTML = brOptsAll; if (prev) el.value = prev;
     });
 
-    document.getElementById('colReceiptNo').value = d.settings.nextReceiptNo;
-    document.getElementById('colDate').value = d.today;
-    document.getElementById('promoEffMonth').value = d.currentYM;
-    document.getElementById('rateEffMonth').value = d.currentYM;
+    const colOpen = !document.getElementById('collectWorkArea').classList.contains('hidden');
+    if (!isBackground || (!colOpen && !isFocusInside('#tab-collect'))) {
+      document.getElementById('colReceiptNo').value = d.settings.nextReceiptNo;
+      if (!document.getElementById('colDate').value || !isBackground) document.getElementById('colDate').value = d.today;
+    }
+    if (!document.getElementById('promoEffMonth').value || !isBackground) document.getElementById('promoEffMonth').value = d.currentYM;
     if (!document.getElementById('repMonth').value) document.getElementById('repMonth').value = d.currentYM;
     if (!document.getElementById('repYear').value) document.getElementById('repYear').value = d.currentYM.split('-')[0];
     if (!document.getElementById('repFrom').value) document.getElementById('repFrom').value = d.currentYM + '-01';
     if (!document.getElementById('repTo').value) document.getElementById('repTo').value = d.today;
 
-    document.getElementById('setHeaderTitle').value = d.settings.ownHeaderTitle || d.settings.headerTitle || '';
-    document.getElementById('setHeaderSub').value = d.settings.ownHeaderSubtitle || d.settings.headerSubtitle || '';
-    document.getElementById('setPageFooter').value = d.settings.ownPageFooter || d.settings.pageFooter || '';
-    document.getElementById('setName').value = d.settings.madrasaName || '';
-    document.getElementById('setPlace').value = d.settings.place || '';
-    document.getElementById('setRegNo').value = d.settings.regNo || '';
-    document.getElementById('setPhone').value = d.settings.phone || '';
-    document.getElementById('setFooter').value = d.settings.footer || '';
-    document.getElementById('setLastRec').value = d.settings.lastReceiptNo || '';
-    document.getElementById('setPubSiteUrl').value = d.settings.publicSiteUrl || '';
-    document.getElementById('setUpiId').value = d.settings.upiId || '';
-    document.getElementById('setQrMode').value = d.settings.receiptQrMode || 'verify';
-    document.getElementById('setSignLabel').value = d.settings.signLabel || 'അധികൃതരുടെ ഒപ്പ്';
-    document.getElementById('setNewPin').value = '';
+    const skipSettingsForm = STATE.settingsDirty || (isBackground && isFocusInside('#centralSettingsCard'));
+    if (!skipSettingsForm) {
+      document.getElementById('setHeaderTitle').value = d.settings.ownHeaderTitle || d.settings.headerTitle || '';
+      document.getElementById('setHeaderSub').value = d.settings.ownHeaderSubtitle || d.settings.headerSubtitle || '';
+      document.getElementById('setPageFooter').value = d.settings.ownPageFooter || d.settings.pageFooter || '';
+      document.getElementById('setName').value = d.settings.madrasaName || '';
+      document.getElementById('setPlace').value = d.settings.place || '';
+      document.getElementById('setRegNo').value = d.settings.regNo || '';
+      document.getElementById('setPhone').value = d.settings.phone || '';
+      document.getElementById('setFooter').value = d.settings.footer || '';
+      document.getElementById('setLastRec').value = d.settings.lastReceiptNo || '';
+      document.getElementById('setPubSiteUrl').value = d.settings.publicSiteUrl || '';
+      document.getElementById('setUpiId').value = d.settings.upiId || '';
+      document.getElementById('setQrMode').value = d.settings.receiptQrMode || 'verify';
+      document.getElementById('setSignLabel').value = d.settings.signLabel || 'അധികൃതരുടെ ഒപ്പ്';
+      document.getElementById('setNewPin').value = '';
 
-    STATE.centralLogoData = d.settings.logo || '';
-    const lp = document.getElementById('setLogoPreview');
-    if (STATE.centralLogoData) { lp.src = STATE.centralLogoData; lp.style.display = 'block'; } else lp.style.display = 'none';
-    STATE.signatureData = d.settings.signature || '';
-    const sp = document.getElementById('setSignPreview');
-    if (STATE.signatureData) { sp.src = STATE.signatureData; sp.style.display = 'block'; } else sp.style.display = 'none';
+      STATE.centralLogoData = d.settings.logo || '';
+      const lp = document.getElementById('setLogoPreview');
+      if (STATE.centralLogoData) { lp.src = STATE.centralLogoData; lp.style.display = 'block'; } else lp.style.display = 'none';
+      STATE.signatureData = d.settings.signature || '';
+      const sp = document.getElementById('setSignPreview');
+      if (STATE.signatureData) { sp.src = STATE.signatureData; sp.style.display = 'block'; } else sp.style.display = 'none';
+    }
 
     if (!document.getElementById('remCustomTemplate').value) onReminderAudienceChange();
     renderPendingTable(); renderRecentReceiptsTable(); renderParentsList();
-    renderBranchesTable(); renderRatesHistory(); renderSlabInputs();
+    renderBranchesTable(); renderRatesHistory();
+
+    const skipRatesForm = STATE.ratesDirty || (isBackground && isFocusInside('#ratesSettingsCard'));
+    if (!skipRatesForm) {
+      document.getElementById('rateEffMonth').value = d.currentYM;
+      renderSlabInputs();
+    }
   }
 
   /* ==================== DASHBOARD & COLLECTION ==================== */
@@ -1367,15 +1486,15 @@
         if (w > h && w > maxSide) { h = Math.round(h * maxSide / w); w = maxSide; } else if (h >= w && h > maxSide) { w = Math.round(w * maxSide / h); h = maxSide; }
         const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h; canvas.getContext('2d').drawImage(img, 0, 0, w, h);
         const dataUrl = canvas.toDataURL('image/png');
-        if (target === 'central') { STATE.centralLogoData = dataUrl; const p = document.getElementById('setLogoPreview'); p.src = dataUrl; p.style.display = 'block'; }
-        else if (target === 'signature') { STATE.signatureData = dataUrl; const p = document.getElementById('setSignPreview'); p.src = dataUrl; p.style.display = 'block'; }
+        if (target === 'central') { STATE.centralLogoData = dataUrl; STATE.settingsDirty = true; const p = document.getElementById('setLogoPreview'); p.src = dataUrl; p.style.display = 'block'; }
+        else if (target === 'signature') { STATE.signatureData = dataUrl; STATE.settingsDirty = true; const p = document.getElementById('setSignPreview'); p.src = dataUrl; p.style.display = 'block'; }
         else { STATE.branchLogoData = dataUrl; STATE.branchKeepOldLogo = false; const p = document.getElementById('bmLogoPreview'); p.src = dataUrl; p.style.display = 'block'; }
       };
       img.src = e.target.result;
     };
     reader.readAsDataURL(file);
   }
-  function clearCentralLogo() { STATE.centralLogoData = ''; document.getElementById('setLogoPreview').style.display = 'none'; document.getElementById('setLogoFile').value = ''; }
+  function clearCentralLogo() { STATE.centralLogoData = ''; STATE.settingsDirty = true; document.getElementById('setLogoPreview').style.display = 'none'; document.getElementById('setLogoFile').value = ''; }
 
   async function saveCentralSettings() {
     const newPin = document.getElementById('setNewPin').value.trim();
@@ -1397,7 +1516,8 @@
         signLabel: document.getElementById('setSignLabel').value.trim(),
         logo: STATE.centralLogoData, signature: STATE.signatureData, newPin: newPin
       }, 'സേവ് ചെയ്യുന്നു...');
-      if (newPin && newPin.length >= 4) STATE.pin = newPin;
+      if (newPin && newPin.length >= 4) { STATE.pin = newPin; safeSet('madrasa_pin_hash', hashPin(newPin)); }
+      STATE.settingsDirty = false;
       toast(res.message); await refreshAdminData();
     } catch (e) {}
   }
@@ -1425,12 +1545,12 @@
     (STATE.adminData.rates || []).forEach(r => { html += `<tr><td><b>${formatYMText(r.effectiveMonth)}</b></td><td>${r.slabs.split(',').map((v, i) => `${i + 1} കുട്ടി: ₹${v}`).join(' | ')}</td><td>${r.extraKidFee > 0 ? '+₹' + r.extraKidFee : 'പരമാവധി പരിധി'}</td><td>${esc(r.note)}</td></tr>`; });
     document.getElementById('ratesHistoryWrap').innerHTML = html + '</tbody></table>';
   }
-  function renderSlabInputs() { document.getElementById('slabInputsWrap').innerHTML = STATE.slabValues.map((v, idx) => `<div class="field"><label>${idx + 1} ${idx === 0 ? 'കുട്ടിക്ക്' : 'കുട്ടികൾക്ക്'} (₹)</label><input type="number" min="0" value="${v}" onchange="STATE.slabValues[${idx}]=Number(this.value||0)" /></div>`).join(''); }
-  function addSlabInput() { STATE.slabValues.push((STATE.slabValues[STATE.slabValues.length - 1] || 300) + 100); renderSlabInputs(); }
-  function removeSlabInput() { if (STATE.slabValues.length > 1) { STATE.slabValues.pop(); renderSlabInputs(); } }
+  function renderSlabInputs() { document.getElementById('slabInputsWrap').innerHTML = STATE.slabValues.map((v, idx) => `<div class="field"><label>${idx + 1} ${idx === 0 ? 'കുട്ടിക്ക്' : 'കുട്ടികൾക്ക്'} (₹)</label><input type="number" min="0" value="${v}" onchange="STATE.ratesDirty=true;STATE.slabValues[${idx}]=Number(this.value||0)" /></div>`).join(''); }
+  function addSlabInput() { STATE.ratesDirty = true; STATE.slabValues.push((STATE.slabValues[STATE.slabValues.length - 1] || 300) + 100); renderSlabInputs(); }
+  function removeSlabInput() { if (STATE.slabValues.length > 1) { STATE.ratesDirty = true; STATE.slabValues.pop(); renderSlabInputs(); } }
   async function saveNewRate() {
     const effMonth = document.getElementById('rateEffMonth').value; if (!effMonth) return toast('മാസം തിരഞ്ഞെടുക്കുക.');
-    try { const res = await apiCall('saveRate', { pin: STATE.pin, effectiveMonth: effMonth, slabs: STATE.slabValues, extraKidFee: Number(document.getElementById('rateExtraKid').value || 0), note: document.getElementById('rateNote').value.trim() }, 'സേവ് ചെയ്യുന്നു...'); toast(res.message); await refreshAdminData(); } catch (e) {}
+    try { const res = await apiCall('saveRate', { pin: STATE.pin, effectiveMonth: effMonth, slabs: STATE.slabValues, extraKidFee: Number(document.getElementById('rateExtraKid').value || 0), note: document.getElementById('rateNote').value.trim() }, 'സേവ് ചെയ്യുന്നു...'); STATE.ratesDirty = false; toast(res.message); await refreshAdminData(); } catch (e) {}
   }
 </script>
 </body>
