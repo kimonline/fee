@@ -124,6 +124,10 @@
     .q-progress-bar { width: 100%; height: 9px; background: #e5e7eb; border-radius: 999px; overflow: hidden; margin: 8px 0 12px; }
     .q-progress-fill { height: 100%; background: linear-gradient(90deg, #059669, #16a34a); width: 0%; transition: width 0.25s; }
     .q-preview { background: #f9fafb; border: 1px solid var(--border); border-radius: 10px; padding: 10px; font-size: 0.8rem; white-space: pre-wrap; max-height: 180px; overflow-y: auto; margin: 9px 0 12px; color: #1f2937; }
+    .st-row-card { background: #fff; border: 1px solid #d1d5db; border-radius: 10px; padding: 10px; margin-bottom: 9px; }
+    .st-row-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; font-size: 0.8rem; font-weight: 700; color: var(--primary); }
+    .id-warn { font-size: 0.74rem; color: var(--danger); font-weight: 600; margin-top: 3px; }
+    input.input-err { border-color: var(--danger) !important; background: #fef2f2 !important; }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.58); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 9000; overflow-y: auto; }
     .modal-backdrop.show { display: flex; }
     .modal { background: #fff; border-radius: 16px; width: 100%; max-width: 540px; max-height: 92vh; overflow-y: auto; padding: 18px; box-shadow: 0 20px 40px rgba(0,0,0,0.25); }
@@ -304,7 +308,7 @@
           </div>
           <div class="grid-2" style="margin-bottom:10px;">
             <select id="pendingBranchFilter" onchange="STATE.limits.pending=50;renderPendingTable()"><option value="">എല്ലാ ബ്രാഞ്ചുകളും</option></select>
-            <input id="pendingSearch" type="text" placeholder="പേര്, മൊബൈൽ, Parent ID തിരയുക..." oninput="debouncedRenderPending()" />
+            <input id="pendingSearch" type="text" placeholder="രക്ഷിതാവിന്റെ/കുട്ടിയുടെ പേര്, മൊബൈൽ, Parent ID, കുട്ടിയുടെ ID..." oninput="debouncedRenderPending()" />
           </div>
           <div id="pendingTableWrap" class="table-wrap"></div>
         </div>
@@ -324,8 +328,8 @@
           <div class="card-title">മാസ ഫീസ് സ്വീകരിക്കുക</div>
           <div class="helper">രക്ഷിതാവിനെ തിരഞ്ഞെടുത്ത് പണം നൽകുന്ന മാസങ്ങൾ ടിക്ക് ചെയ്യുക. ഹാർഡ് കോപ്പി രസീത് ബുക്കിലെ നമ്പർ എഡിറ്റ് ചെയ്ത് നൽകാം.</div>
           <div class="field">
-            <label>രക്ഷിതാവിനെ തിരയുക</label>
-            <input id="colParentSearch" type="text" placeholder="പേര്, മൊബൈൽ നമ്പർ, അല്ലെങ്കിൽ P001..." oninput="debouncedFilterCollect()" />
+            <label>രക്ഷിതാവിനെയോ കുട്ടിയെയോ തിരയുക</label>
+            <input id="colParentSearch" type="text" placeholder="രക്ഷിതാവിന്റെ/കുട്ടിയുടെ പേര്, മൊബൈൽ, Parent ID, കുട്ടിയുടെ ID..." oninput="debouncedFilterCollect()" onkeydown="if(event.key==='Enter') selectTopCollectMatch()" />
             <div id="colSearchResults" style="margin-top:6px;"></div>
           </div>
         </div>
@@ -387,7 +391,7 @@
           <div class="grid-3" style="margin-bottom:10px;">
             <div class="field"><label>പട്ടിക കാണേണ്ടത്:</label><select id="remAudience" onchange="onReminderAudienceChange()"><option value="pending">കുടിശ്ശികയുള്ള സജീവ രക്ഷിതാക്കൾ</option><option value="all">എല്ലാ സജീവ രക്ഷിതാക്കളും (മാസാരംഭം)</option></select></div>
             <div class="field"><label>ബ്രാഞ്ച്</label><select id="remBranchFilter" onchange="STATE.limits.reminders=50;renderReminderList()"><option value="">എല്ലാ ബ്രാഞ്ചുകളും</option></select></div>
-            <div class="field"><label>തിരയുക</label><input id="remSearch" type="text" placeholder="പേര് / മൊബൈൽ..." oninput="debouncedRenderReminders()" /></div>
+            <div class="field"><label>തിരയുക</label><input id="remSearch" type="text" placeholder="പേര്, മൊബൈൽ, Parent/കുട്ടി ID..." oninput="debouncedRenderReminders()" /></div>
           </div>
           <details style="margin-bottom:12px;">
             <summary style="cursor:pointer; font-size:0.83rem; font-weight:600; color:var(--primary);">✏️ മെസ്സേജ് ടെംപ്ലേറ്റ് എഡിറ്റ് ചെയ്യുക</summary>
@@ -426,7 +430,7 @@
         </div>
         <div class="card">
           <div class="card-title">👨‍👩‍👧‍👦 രക്ഷിതാവിന്റെ പെയ്മെന്റ് റിപ്പോർട്ട് (Parent Statement)</div>
-          <div class="field"><input id="repParentSearch" type="text" placeholder="രക്ഷിതാവിന്റെ പേര്, മൊബൈൽ, Parent ID..." oninput="debouncedFilterReportParents()" /><div id="repParentResults" style="margin-top:6px;"></div></div>
+          <div class="field"><input id="repParentSearch" type="text" placeholder="രക്ഷിതാവിന്റെ/കുട്ടിയുടെ പേര്, മൊബൈൽ, Parent ID, കുട്ടിയുടെ ID..." oninput="debouncedFilterReportParents()" /><div id="repParentResults" style="margin-top:6px;"></div></div>
           <div id="repParentStatementBox" class="hidden" style="border:1px solid var(--border); border-radius:12px; padding:14px; margin-top:10px; background:#fafafa;">
             <div class="card-title">
               <span id="rpName">-</span>
@@ -452,7 +456,7 @@
               <option value="archived">📦 Archive ചെയ്തവർ</option>
               <option value="all">എല്ലാവരും</option>
             </select>
-            <input id="psSearch" type="text" placeholder="രക്ഷിതാവിന്റെയോ കുട്ടിയുടെയോ പേര്, മൊബൈൽ, Parent ID..." oninput="debouncedRenderParents()" />
+            <input id="psSearch" type="text" placeholder="രക്ഷിതാവിന്റെ/കുട്ടിയുടെ പേര്, മൊബൈൽ, Parent ID, കുട്ടിയുടെ ID..." oninput="debouncedRenderParents()" />
           </div>
           <div id="parentsListContainer"></div>
         </div>
@@ -737,13 +741,13 @@
         <div class="field"><label>പ്രത്യേക ഫീസ് ഇളവ്</label><input id="pmCustomFee" type="number" min="0" placeholder="ഒഴിച്ചിട്ടാൽ സാധാരണ നിരക്ക്" /></div>
       </div>
       <div id="pmFirstStudentBox" style="background:#f9fafb; padding:11px; border-radius:10px; border:1px solid var(--border); margin-top:6px;">
-        <div style="font-weight:700; font-size:0.85rem; color:var(--primary); margin-bottom:7px;">ആദ്യ വിദ്യാർത്ഥിയുടെ വിവരം</div>
-        <div class="grid-2">
-          <div class="field"><label>കുട്ടിയുടെ പേര്</label><input id="pmStName" type="text" /></div>
-          <div class="field"><label>ഫീസ് തുടങ്ങേണ്ട മാസം</label><input id="pmEffMonth" type="month" /></div>
-          <div class="field"><label>ബ്രാഞ്ച്</label><select id="pmStBranch" onchange="populateClassesForSelect('pmStBranch','pmStClass')"></select></div>
-          <div class="field"><label>ക്ലാസ്</label><select id="pmStClass"></select></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+          <span style="font-weight:700; font-size:0.86rem; color:var(--primary);">വിദ്യാർത്ഥികളുടെ വിവരങ്ങൾ</span>
+          <button type="button" class="btn btn-outline btn-sm" onclick="addParentModalStudentRow()">+ അടുത്ത കുട്ടി</button>
         </div>
+        <div class="field"><label>ഫീസ് തുടങ്ങേണ്ട മാസം *</label><input id="pmEffMonth" type="month" /></div>
+        <div id="pmStudentsList"></div>
+        <button type="button" class="btn btn-outline btn-sm" style="width:100%; border-style:dashed;" onclick="addParentModalStudentRow()">+ മറ്റൊരു കുട്ടിയെ കൂടി ചേർക്കുക</button>
       </div>
       <div class="btn-row" style="justify-content:flex-end; margin-top:12px;">
         <button type="button" class="btn btn-secondary" onclick="closeModal('parentModal')">റദ്ദാക്കുക</button>
@@ -757,6 +761,11 @@
       <div class="card-title"><span id="smTitle">വിദ്യാർത്ഥി</span><button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('studentModal')">✕</button></div>
       <div id="smHelper" class="helper"></div>
       <input type="hidden" id="smMode" /><input type="hidden" id="smParentId" /><input type="hidden" id="smStudentId" />
+      <div id="smIdWrap" class="field">
+        <label>അഡ്മിഷൻ നമ്പർ (Student ID) *</label>
+        <input id="smStudentIdInput" type="text" placeholder="ഉദാ: 3418" oninput="checkSingleStudentId()" />
+        <div id="smIdWarn" class="id-warn hidden"></div>
+      </div>
       <div id="smNameWrap" class="field"><label>കുട്ടിയുടെ പേര് *</label><input id="smName" type="text" /></div>
       <div id="smBranchClassWrap" class="grid-2">
         <div class="field"><label>ബ്രാഞ്ച് *</label><select id="smBranch" onchange="populateClassesForSelect('smBranch','smClass')"></select></div>
@@ -810,7 +819,7 @@
     activeTab: 'dash', receiptModalOpen: false, lastBackPressMs: 0,
     customTemplates: { pending: '', all: '' },
     bulkQueue: { active: false, mode: 'pending', ids: [], index: 0, sentCount: 0, skippedCount: 0, awaitingReturn: false },
-    parentMap: new Map(), receiptMap: new Map(), branchMap: new Map(),
+    parentMap: new Map(), receiptMap: new Map(), branchMap: new Map(), studentIdMap: new Map(),
     renderedTabs: new Set(),
     limits: { pending: 50, recentRec: 30, parents: 40, reminders: 50, report: 50 }
   };
@@ -833,17 +842,67 @@
     STATE.parentMap = new Map();
     STATE.receiptMap = new Map();
     STATE.branchMap = new Map();
+    STATE.studentIdMap = new Map();
     if (!d) return;
     (d.branches || []).forEach(b => STATE.branchMap.set(b.regNo, b));
+    (d.students || []).forEach(s => {
+      const sid = String(s.studentId || '').trim();
+      if (sid) STATE.studentIdMap.set(sid.toUpperCase(), s);
+    });
     (d.parents || []).forEach(p => {
-      const stNames = (p.students || []).map(s => s.studentName || '').join(' ');
-      p._q = ((p.parentName || '') + ' ' + (p.mobile || '') + ' ' + (p.parentId || '') + ' ' + stNames).toLowerCase();
+      const stMeta = (p.students || []).map(s => (s.studentName || '') + ' ' + (s.studentId || '') + ' ' + (s.branchRegNo || '')).join(' ');
+      const mobDigits = String(p.mobile || '').replace(/\D/g, '');
+      p._q = ((p.parentName || '') + ' ' + (p.mobile || '') + ' ' + mobDigits + ' ' + (p.parentId || '') + ' ' + stMeta).toLowerCase();
       STATE.parentMap.set(p.parentId, p);
     });
     (d.allReceipts || []).forEach(r => {
       r._q = ((r.receiptNo || '') + ' ' + (r.parentName || '') + ' ' + (r.parentId || '') + ' ' + (r.mobile || '')).toLowerCase();
       STATE.receiptMap.set(r.receiptNo, r);
     });
+  }
+
+  function matchParentQuery(p, rawQuery) {
+    const q = String(rawQuery || '').trim().toLowerCase();
+    if (!q) return true;
+    const hay = p._q || '';
+    if (hay.includes(q)) return true;
+    const digitsOnly = q.replace(/\D/g, '');
+    if (digitsOnly.length >= 4 && digitsOnly === q.replace(/[\s\-+()]/g, '') && hay.includes(digitsOnly)) return true;
+    const tokens = q.split(/\s+/).filter(Boolean);
+    return tokens.length > 1 && tokens.every(t => hay.includes(t));
+  }
+
+  function rankParentMatch(p, rawQuery) {
+    const q = String(rawQuery || '').trim().toLowerCase();
+    if (!q) return 3;
+    const pid = String(p.parentId || '').trim().toLowerCase();
+    const mob = String(p.mobile || '').replace(/\D/g, '');
+    const pname = String(p.parentName || '').trim().toLowerCase();
+    const sts = p.students || [];
+    // Priority 0: Exact match on Student ID, Parent ID, or Mobile
+    if (pid === q || (mob && mob === q.replace(/\D/g, ''))) return 0;
+    for (let i = 0; i < sts.length; i++) {
+      if (String(sts[i].studentId || '').trim().toLowerCase() === q) return 0;
+    }
+    // Priority 1: Prefix match on Student ID, Parent ID, Mobile, Parent Name, or Student Name
+    if (pid.startsWith(q) || pname.startsWith(q) || (mob && mob.startsWith(q))) return 1;
+    for (let i = 0; i < sts.length; i++) {
+      const sid = String(sts[i].studentId || '').trim().toLowerCase();
+      const sn = String(sts[i].studentName || '').trim().toLowerCase();
+      if (sid.startsWith(q) || sn.startsWith(q)) return 1;
+    }
+    return 2;
+  }
+
+  function searchParentsRanked(query, excludeArchived = false, limit = 15) {
+    const q = String(query || '').trim();
+    if (!q || !STATE.adminData) return [];
+    const list = (STATE.adminData.parents || []).filter(p => {
+      if (excludeArchived && (p.status || 'Active') === 'Archived') return false;
+      return matchParentQuery(p, q);
+    });
+    list.sort((a, b) => rankParentMatch(a, q) - rankParentMatch(b, q));
+    return list.slice(0, limit);
   }
 
   function loadMoreList(key, step) {
@@ -1630,7 +1689,7 @@
   /* ==================== DASHBOARD & COLLECTION ==================== */
   function getFilteredPendingParents() {
     const br = document.getElementById('pendingBranchFilter').value, q = document.getElementById('pendingSearch').value.trim().toLowerCase();
-    return STATE.adminData.parents.filter(p => p.totalPending > 0 && (!br || (p.branches || []).includes(br)) && (!q || (p._q || '').includes(q))).sort((a, b) => b.totalPending - a.totalPending);
+    return STATE.adminData.parents.filter(p => p.totalPending > 0 && (!br || (p.branches || []).includes(br)) && matchParentQuery(p, q)).sort((a, b) => b.totalPending - a.totalPending);
   }
 
   function renderPendingTable() {
@@ -1678,10 +1737,28 @@
   function quickCollect(parentId) { switchAdminTab('collect', document.querySelectorAll('.tab-btn')[1]); loadParentForCollection(parentId); }
 
   function filterCollectParents() {
-    const q = document.getElementById('colParentSearch').value.trim().toLowerCase(), box = document.getElementById('colSearchResults');
+    const q = document.getElementById('colParentSearch').value.trim(), box = document.getElementById('colSearchResults');
     if (!q) { box.innerHTML = ''; return; }
-    const matches = STATE.adminData.parents.filter(p => (p.status || 'Active') !== 'Archived' && (p._q || '').includes(q)).slice(0, 10);
-    box.innerHTML = matches.length === 0 ? '<div style="font-size:0.81rem;color:var(--muted);padding:6px;">ആരെയും കണ്ടെത്തിയില്ല.</div>' : matches.map(p => `<div onclick="loadParentForCollection('${esc(p.parentId)}')" style="padding:8px 11px; border:1px solid var(--border); border-radius:9px; margin-bottom:5px; cursor:pointer; display:flex; justify-content:space-between; background:#f9fafb;"><div><b>${esc(p.parentName)}</b> (${esc(p.parentId)}) - ${esc(p.mobile)}</div><div style="font-weight:700; color:${p.totalPending > 0 ? 'var(--danger)' : 'var(--primary)'}">ബാക്കി: ₹${p.totalPending}</div></div>`).join('');
+    const matches = searchParentsRanked(q, true, 15);
+    if (matches.length === 0) {
+      box.innerHTML = '<div style="font-size:0.81rem;color:var(--muted);padding:6px;">ആരെയും കണ്ടെത്തിയില്ല.</div>';
+      return;
+    }
+    box.innerHTML = matches.map(p => {
+      const kidsLine = (p.students || []).map(s => `${s.studentName} (${s.studentId}${s.studentClass ? ', ക്ലാസ് ' + s.studentClass : ''})`).join(', ');
+      return `<div onclick="loadParentForCollection('${esc(p.parentId)}')" style="padding:9px 11px; border:1px solid var(--border); border-radius:9px; margin-bottom:6px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:8px; background:#f9fafb;"><div style="min-width:0;"><div><b>${esc(p.parentName)}</b> <span class="badge badge-gray">${esc(p.parentId)}</span> • ${esc(p.mobile)}</div>${kidsLine ? `<div style="font-size:0.76rem; color:#065f46; margin-top:2px;">കുട്ടികൾ: ${esc(kidsLine)}</div>` : ''}</div><div style="font-weight:700; white-space:nowrap; color:${p.totalPending > 0 ? 'var(--danger)' : 'var(--primary)'}">ബാക്കി: ₹${p.totalPending}</div></div>`;
+    }).join('');
+  }
+
+  function selectTopCollectMatch() {
+    const q = document.getElementById('colParentSearch').value.trim();
+    if (!q) return;
+    const matches = searchParentsRanked(q, true, 5);
+    if (matches.length === 1 || (matches.length > 0 && rankParentMatch(matches[0], q) === 0)) {
+      loadParentForCollection(matches[0].parentId);
+    } else {
+      filterCollectParents();
+    }
   }
 
   async function loadParentForCollection(parentId) {
@@ -1884,7 +1961,7 @@
       if (mode === 'pending' && p.totalPending <= 0) return false;
       if (mode === 'all' && p.activeKids <= 0) return false;
       if (branchReg && !(p.branches || []).includes(branchReg)) return false;
-      if (q && !(p._q || '').includes(q)) return false;
+      if (q && !matchParentQuery(p, q)) return false;
       return true;
     });
   }
@@ -2134,9 +2211,13 @@
     triggerPrintHTML(body + `<tr><td colspan="4" style="text-align:right"><b>ആകെ കുടിശ്ശിക</b></td><td><b>₹${total}</b></td></tr></tbody></table>`);
   }
   function filterReportParents() {
-    const q = document.getElementById('repParentSearch').value.trim().toLowerCase(), box = document.getElementById('repParentResults');
+    const q = document.getElementById('repParentSearch').value.trim(), box = document.getElementById('repParentResults');
     if (!q) { box.innerHTML = ''; return; }
-    box.innerHTML = STATE.adminData.parents.filter(p => (p._q || '').includes(q)).slice(0, 10).map(p => `<div onclick="loadParentReport('${esc(p.parentId)}')" style="padding:8px 11px;border:1px solid var(--border);border-radius:9px;margin-bottom:5px;cursor:pointer;display:flex;justify-content:space-between;background:#f9fafb;"><div><b>${esc(p.parentName)}</b> (${esc(p.parentId)})</div><div>അടച്ചത്: ₹${p.allTimePaidTotal} | ബാക്കി: ₹${p.totalPending}</div></div>`).join('');
+    const matches = searchParentsRanked(q, false, 15);
+    box.innerHTML = matches.length === 0 ? '<div style="font-size:0.81rem;color:var(--muted);padding:6px;">ആരെയും കണ്ടെത്തിയില്ല.</div>' : matches.map(p => {
+      const kidsLine = (p.students || []).map(s => `${s.studentName} (${s.studentId})`).join(', ');
+      return `<div onclick="loadParentReport('${esc(p.parentId)}')" style="padding:8px 11px;border:1px solid var(--border);border-radius:9px;margin-bottom:5px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;background:#f9fafb;"><div><div><b>${esc(p.parentName)}</b> (${esc(p.parentId)}) • ${esc(p.mobile)}</div>${kidsLine ? `<div style="font-size:0.75rem;color:#065f46;margin-top:2px;">കുട്ടികൾ: ${esc(kidsLine)}</div>` : ''}</div><div style="white-space:nowrap;">അടച്ചത്: ₹${p.allTimePaidTotal} | ബാക്കി: ₹${p.totalPending}</div></div>`;
+    }).join('');
   }
   async function loadParentReport(parentId) {
     document.getElementById('repParentResults').innerHTML = '';
@@ -2184,7 +2265,7 @@
       const isArch = p.status === 'Archived';
       if (stFilter === 'active' && isArch) return false;
       if (stFilter === 'archived' && !isArch) return false;
-      return !q || (p._q || '').includes(q);
+      return matchParentQuery(p, q);
     });
 
     const box = document.getElementById('parentsListContainer');
@@ -2259,11 +2340,164 @@
   function openParentStatementTab(parentId) { switchAdminTab('reports', document.querySelectorAll('.tab-btn')[3]); loadParentReport(parentId); }
   function populateBranchesSelect(selectId, selectedReg) { document.getElementById(selectId).innerHTML = STATE.adminData.branches.filter(b => b.status === 'Active' || b.regNo === selectedReg).map(b => `<option value="${esc(b.regNo)}" ${b.regNo === selectedReg ? 'selected' : ''}>${esc(b.branchName)} (${esc(b.regNo)})</option>`).join(''); }
   function populateClassesForSelect(branchSelId, classSelId, selectedClass) { const br = STATE.adminData.branches.find(b => b.regNo === document.getElementById(branchSelId).value); document.getElementById(classSelId).innerHTML = (br ? br.classes : []).map(c => `<option value="${esc(c)}" ${c === selectedClass ? 'selected' : ''}>ക്ലാസ് ${esc(c)}</option>`).join(''); }
+  function buildBranchOptionsHTML(selectedReg = '') {
+    return (STATE.adminData.branches || [])
+      .filter(b => b.status === 'Active' || b.regNo === selectedReg)
+      .map(b => `<option value="${esc(b.regNo)}" ${b.regNo === selectedReg ? 'selected' : ''}>${esc(b.branchName)} (${esc(b.regNo)})</option>`)
+      .join('');
+  }
+
+  function buildClassOptionsHTML(branchReg, selectedClass = '') {
+    const br = (STATE.adminData.branches || []).find(b => b.regNo === branchReg);
+    return (br ? br.classes : [])
+      .map(c => `<option value="${esc(c)}" ${c === selectedClass ? 'selected' : ''}>ക്ലാസ് ${esc(c)}</option>`)
+      .join('');
+  }
+
+  function onPmRowBranchChange(selEl) {
+    const card = selEl.closest('.st-row-card');
+    if (!card) return;
+    const clsSel = card.querySelector('.pm-st-class');
+    if (clsSel) clsSel.innerHTML = buildClassOptionsHTML(selEl.value);
+  }
+
+  function renumberPmStudentRows() {
+    const rows = document.querySelectorAll('#pmStudentsList .st-row-card');
+    rows.forEach((card, i) => {
+      const lbl = card.querySelector('.st-row-num');
+      if (lbl) lbl.textContent = `കുട്ടി #${i + 1}`;
+      const rmBtn = card.querySelector('.st-row-rm');
+      if (rmBtn) rmBtn.classList.toggle('hidden', rows.length <= 1);
+    });
+  }
+
+  function addParentModalStudentRow() {
+    const listEl = document.getElementById('pmStudentsList');
+    if (!listEl) return;
+    const existingRows = listEl.querySelectorAll('.st-row-card');
+    let defaultBranch = '';
+    if (existingRows.length > 0) {
+      const prevBr = existingRows[existingRows.length - 1].querySelector('.pm-st-branch');
+      if (prevBr) defaultBranch = prevBr.value;
+    } else {
+      const activeBrs = (STATE.adminData.branches || []).filter(b => b.status === 'Active');
+      if (activeBrs.length > 0) defaultBranch = activeBrs[0].regNo;
+    }
+
+    const card = document.createElement('div');
+    card.className = 'st-row-card';
+    card.innerHTML = `
+      <div class="st-row-head">
+        <span class="st-row-num">കുട്ടി #${existingRows.length + 1}</span>
+        <button type="button" class="btn btn-danger btn-sm st-row-rm" onclick="removeParentModalStudentRow(this)">✕ നീക്കം</button>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>അഡ്മിഷൻ നമ്പർ (ID) *</label>
+          <input type="text" class="pm-st-id" placeholder="ഉദാ: 3418" oninput="checkPmStudentIds()" />
+          <div class="id-warn hidden"></div>
+        </div>
+        <div class="field">
+          <label>കുട്ടിയുടെ പേര് *</label>
+          <input type="text" class="pm-st-name" placeholder="കുട്ടിയുടെ പേര്..." />
+        </div>
+        <div class="field">
+          <label>ബ്രാഞ്ച്</label>
+          <select class="pm-st-branch" onchange="onPmRowBranchChange(this)">${buildBranchOptionsHTML(defaultBranch)}</select>
+        </div>
+        <div class="field">
+          <label>ക്ലാസ്</label>
+          <select class="pm-st-class">${buildClassOptionsHTML(defaultBranch)}</select>
+        </div>
+      </div>
+    `;
+    listEl.appendChild(card);
+    renumberPmStudentRows();
+    checkPmStudentIds();
+    if (existingRows.length > 0) {
+      const idInput = card.querySelector('.pm-st-id');
+      if (idInput) { try { idInput.focus(); } catch (e) {} }
+    }
+  }
+
+  function removeParentModalStudentRow(btn) {
+    const card = btn.closest('.st-row-card');
+    if (card) card.remove();
+    renumberPmStudentRows();
+    checkPmStudentIds();
+  }
+
+  function checkPmStudentIds() {
+    const cards = Array.from(document.querySelectorAll('#pmStudentsList .st-row-card'));
+    const counts = {};
+    cards.forEach(c => {
+      const v = (c.querySelector('.pm-st-id').value || '').trim().toUpperCase();
+      if (v) counts[v] = (counts[v] || 0) + 1;
+    });
+    let hasErr = false;
+    cards.forEach(c => {
+      const inp = c.querySelector('.pm-st-id');
+      const warn = c.querySelector('.id-warn');
+      const raw = (inp.value || '').trim();
+      const key = raw.toUpperCase();
+      let msg = '';
+      if (raw) {
+        const existing = STATE.studentIdMap.get(key);
+        if (existing) {
+          msg = `⚠️ ഈ അഡ്മിഷൻ നമ്പർ (${raw}) ഇതിനകം നിലവിലുണ്ട് — ${existing.studentName} (${existing.branchRegNo})`;
+        } else if (counts[key] > 1) {
+          msg = `⚠️ ഈ അഡ്മിഷൻ നമ്പർ (${raw}) മുകളിൽ മറ്റൊരു കുട്ടിക്കും നൽകിയിട്ടുണ്ട്`;
+        }
+      }
+      if (msg) {
+        hasErr = true;
+        inp.classList.add('input-err');
+        warn.textContent = msg;
+        warn.classList.remove('hidden');
+      } else {
+        inp.classList.remove('input-err');
+        warn.textContent = '';
+        warn.classList.add('hidden');
+      }
+    });
+    return !hasErr;
+  }
+
+  function checkSingleStudentId() {
+    const mode = document.getElementById('smMode').value;
+    if (mode !== 'add' && mode !== 'edit') return true;
+    const inp = document.getElementById('smStudentIdInput');
+    const warn = document.getElementById('smIdWarn');
+    const raw = (inp.value || '').trim();
+    const origId = (document.getElementById('smStudentId').value || '').trim().toUpperCase();
+    const key = raw.toUpperCase();
+    let msg = '';
+    if (raw && !(mode === 'edit' && key === origId)) {
+      const existing = STATE.studentIdMap.get(key);
+      if (existing) {
+        msg = `⚠️ ഈ അഡ്മിഷൻ നമ്പർ (${raw}) ഇതിനകം നിലവിലുണ്ട് — ${existing.studentName} (${existing.branchRegNo})`;
+      }
+    }
+    if (msg) {
+      inp.classList.add('input-err');
+      warn.textContent = msg;
+      warn.classList.remove('hidden');
+      return false;
+    } else {
+      inp.classList.remove('input-err');
+      warn.textContent = '';
+      warn.classList.add('hidden');
+      return true;
+    }
+  }
+
   function openNewParentModal() {
     document.getElementById('pmTitle').textContent = 'പുതിയ രക്ഷിതാവ് & അഡ്മിഷൻ'; document.getElementById('pmIsNew').value = '1'; document.getElementById('pmParentId').value = '';
     document.getElementById('pmName').value = ''; document.getElementById('pmMobile').value = ''; document.getElementById('pmOldBal').value = '0'; document.getElementById('pmCustomFee').value = '';
-    document.getElementById('pmStName').value = ''; document.getElementById('pmEffMonth').value = STATE.adminData.currentYM; document.getElementById('pmFirstStudentBox').classList.remove('hidden');
-    populateBranchesSelect('pmStBranch'); populateClassesForSelect('pmStBranch', 'pmStClass'); openModal('parentModal');
+    document.getElementById('pmEffMonth').value = STATE.adminData.currentYM; document.getElementById('pmFirstStudentBox').classList.remove('hidden');
+    document.getElementById('pmStudentsList').innerHTML = '';
+    addParentModalStudentRow();
+    openModal('parentModal');
   }
   function openEditParentModal(parentId) {
     const p = STATE.parentMap.get(parentId) || STATE.adminData.parents.find(x => x.parentId === parentId); if (!p) return;
@@ -2273,26 +2507,82 @@
   }
   async function submitParentForm() {
     const isNew = document.getElementById('pmIsNew').value === '1';
-    const payload = { pin: STATE.pin, isNew, parentId: document.getElementById('pmParentId').value, parentName: document.getElementById('pmName').value.trim(), mobile: document.getElementById('pmMobile').value.trim(), oldBalance: document.getElementById('pmOldBal').value, customFee: document.getElementById('pmCustomFee').value.trim(), effectiveMonth: document.getElementById('pmEffMonth').value, students: [] };
-    if (isNew && document.getElementById('pmStName').value.trim()) payload.students.push({ studentName: document.getElementById('pmStName').value.trim(), branchRegNo: document.getElementById('pmStBranch').value, studentClass: document.getElementById('pmStClass').value });
+    const students = [];
+    if (isNew) {
+      if (!checkPmStudentIds()) return toast('നൽകിയ അഡ്മിഷൻ നമ്പർ ഇതിനകം നിലവിലുണ്ട്. ദയവായി തിരുത്തുക.');
+      const cards = document.querySelectorAll('#pmStudentsList .st-row-card');
+      for (let i = 0; i < cards.length; i++) {
+        const sid = (cards[i].querySelector('.pm-st-id').value || '').trim();
+        const sname = (cards[i].querySelector('.pm-st-name').value || '').trim();
+        const br = cards[i].querySelector('.pm-st-branch').value;
+        const cls = cards[i].querySelector('.pm-st-class').value;
+        if (!sid && !sname) continue;
+        if (!sid) return toast(`കുട്ടി #${i + 1}-ന്റെ അഡ്മിഷൻ നമ്പർ (ID) നൽകുക.`);
+        if (!sname) return toast(`കുട്ടി #${i + 1}-ന്റെ പേര് നൽകുക.`);
+        students.push({ studentId: sid, studentName: sname, branchRegNo: br, studentClass: cls });
+      }
+    }
+    const payload = {
+      pin: STATE.pin, isNew,
+      parentId: document.getElementById('pmParentId').value,
+      parentName: document.getElementById('pmName').value.trim(),
+      mobile: document.getElementById('pmMobile').value.trim(),
+      oldBalance: document.getElementById('pmOldBal').value,
+      customFee: document.getElementById('pmCustomFee').value.trim(),
+      effectiveMonth: document.getElementById('pmEffMonth').value,
+      students: students
+    };
     try { const res = await apiCall('saveParent', payload, 'സേവ് ചെയ്യുന്നു...'); toast(res.message); closeModal('parentModal'); await refreshAdminData(); } catch (e) {}
   }
   function openStudentModal(mode, parentId, studentId) {
     document.getElementById('smMode').value = mode; document.getElementById('smParentId').value = parentId; document.getElementById('smStudentId').value = studentId || ''; document.getElementById('smEffMonth').value = STATE.adminData.currentYM;
     const st = studentId ? STATE.adminData.students.find(s => s.studentId === studentId) : null;
+    const idWrap = document.getElementById('smIdWrap');
+    const idInp = document.getElementById('smStudentIdInput');
+    const idWarn = document.getElementById('smIdWarn');
+    idInp.classList.remove('input-err'); idWarn.textContent = ''; idWarn.classList.add('hidden');
     document.getElementById('smNameWrap').classList.remove('hidden'); document.getElementById('smBranchClassWrap').classList.remove('hidden'); document.getElementById('smMonthWrap').classList.remove('hidden');
-    if (mode === 'add') { document.getElementById('smTitle').textContent = 'പുതിയ കുട്ടിയെ ചേർക്കുക'; document.getElementById('smHelper').textContent = 'ഫീസ് തുടങ്ങേണ്ട മാസം തിരഞ്ഞെടുക്കുക.'; document.getElementById('smMonthLabel').textContent = 'ഫീസ് തുടങ്ങേണ്ട മാസം *'; document.getElementById('smName').value = ''; populateBranchesSelect('smBranch'); populateClassesForSelect('smBranch', 'smClass'); }
-    else if (mode === 'edit') { document.getElementById('smTitle').textContent = 'കുട്ടിയെ എഡിറ്റ് ചെയ്യുക'; document.getElementById('smHelper').textContent = 'പേര്, ബ്രാഞ്ച് അല്ലെങ്കിൽ ക്ലാസ് തിരുത്തുക.'; document.getElementById('smName').value = st.studentName; populateBranchesSelect('smBranch', st.branchRegNo); populateClassesForSelect('smBranch', 'smClass', st.studentClass); document.getElementById('smMonthWrap').classList.add('hidden'); }
-    else if (mode === 'leave') { document.getElementById('smTitle').textContent = st.studentName + ' - പിരിഞ്ഞുപോകൽ'; document.getElementById('smHelper').textContent = 'ഏത് മാസം മുതലാണ് ഫീസ് നിർത്തേണ്ടത് എന്ന് തിരഞ്ഞെടുക്കുക.'; document.getElementById('smMonthLabel').textContent = 'ഫീസ് നിർത്തേണ്ട മാസം *'; document.getElementById('smNameWrap').classList.add('hidden'); document.getElementById('smBranchClassWrap').classList.add('hidden'); }
-    else if (mode === 'rejoin') { document.getElementById('smTitle').textContent = st.studentName + ' - തിരിച്ചുവരവ്'; document.getElementById('smHelper').textContent = 'തിരിച്ചുവരുന്ന മാസവും ക്ലാസും തിരഞ്ഞെടുക്കുക.'; document.getElementById('smMonthLabel').textContent = 'തിരിച്ചുവരുന്ന മാസം *'; document.getElementById('smNameWrap').classList.add('hidden'); populateBranchesSelect('smBranch', st.branchRegNo); populateClassesForSelect('smBranch', 'smClass', st.studentClass); }
+    if (mode === 'add') {
+      document.getElementById('smTitle').textContent = 'പുതിയ കുട്ടിയെ ചേർക്കുക';
+      document.getElementById('smHelper').textContent = 'അഡ്മിഷൻ നമ്പറും ഫീസ് തുടങ്ങേണ്ട മാസവും നൽകുക.';
+      document.getElementById('smMonthLabel').textContent = 'ഫീസ് തുടങ്ങേണ്ട മാസം *';
+      idWrap.classList.remove('hidden'); idInp.value = '';
+      document.getElementById('smName').value = '';
+      populateBranchesSelect('smBranch'); populateClassesForSelect('smBranch', 'smClass');
+    } else if (mode === 'edit') {
+      document.getElementById('smTitle').textContent = 'കുട്ടിയെ എഡിറ്റ് ചെയ്യുക';
+      document.getElementById('smHelper').textContent = 'അഡ്മിഷൻ നമ്പർ, പേര്, ബ്രാഞ്ച് അല്ലെങ്കിൽ ക്ലാസ് തിരുത്തുക.';
+      idWrap.classList.remove('hidden'); idInp.value = st ? st.studentId : '';
+      document.getElementById('smName').value = st ? st.studentName : '';
+      populateBranchesSelect('smBranch', st.branchRegNo); populateClassesForSelect('smBranch', 'smClass', st.studentClass);
+      document.getElementById('smMonthWrap').classList.add('hidden');
+    } else if (mode === 'leave') {
+      document.getElementById('smTitle').textContent = st.studentName + ' - പിരിഞ്ഞുപോകൽ';
+      document.getElementById('smHelper').textContent = 'ഏത് മാസം മുതലാണ് ഫീസ് നിർത്തേണ്ടത് എന്ന് തിരഞ്ഞെടുക്കുക.';
+      document.getElementById('smMonthLabel').textContent = 'ഫീസ് നിർത്തേണ്ട മാസം *';
+      idWrap.classList.add('hidden');
+      document.getElementById('smNameWrap').classList.add('hidden'); document.getElementById('smBranchClassWrap').classList.add('hidden');
+    } else if (mode === 'rejoin') {
+      document.getElementById('smTitle').textContent = st.studentName + ' - തിരിച്ചുവരവ്';
+      document.getElementById('smHelper').textContent = 'തിരിച്ചുവരുന്ന മാസവും ക്ലാസും തിരഞ്ഞെടുക്കുക.';
+      document.getElementById('smMonthLabel').textContent = 'തിരിച്ചുവരുന്ന മാസം *';
+      idWrap.classList.add('hidden');
+      document.getElementById('smNameWrap').classList.add('hidden');
+      populateBranchesSelect('smBranch', st.branchRegNo); populateClassesForSelect('smBranch', 'smClass', st.studentClass);
+    }
     openModal('studentModal');
   }
   async function submitStudentForm() {
     const mode = document.getElementById('smMode').value;
+    const manualSid = (document.getElementById('smStudentIdInput').value || '').trim();
+    if (mode === 'add' || mode === 'edit') {
+      if (!manualSid) return toast('കുട്ടിയുടെ അഡ്മിഷൻ നമ്പർ (ID) നൽകുക.');
+      if (!checkSingleStudentId()) return toast('ഈ അഡ്മിഷൻ നമ്പർ ഇതിനകം നിലവിലുണ്ട്. ദയവായി ശരിയായ നമ്പർ നൽകുക.');
+    }
     try {
       const res = (mode === 'add')
-        ? await apiCall('addStudent', { pin: STATE.pin, parentId: document.getElementById('smParentId').value, studentName: document.getElementById('smName').value.trim(), branchRegNo: document.getElementById('smBranch').value, studentClass: document.getElementById('smClass').value, effectiveMonth: document.getElementById('smEffMonth').value }, 'ചേർക്കുന്നു...')
-        : await apiCall('updateStudent', { pin: STATE.pin, studentId: document.getElementById('smStudentId').value, actionType: mode, studentName: document.getElementById('smName').value.trim(), branchRegNo: document.getElementById('smBranch').value, studentClass: document.getElementById('smClass').value, effectiveMonth: document.getElementById('smEffMonth').value }, 'അപ്‌ഡേറ്റ് ചെയ്യുന്നു...');
+        ? await apiCall('addStudent', { pin: STATE.pin, parentId: document.getElementById('smParentId').value, studentId: manualSid, studentName: document.getElementById('smName').value.trim(), branchRegNo: document.getElementById('smBranch').value, studentClass: document.getElementById('smClass').value, effectiveMonth: document.getElementById('smEffMonth').value }, 'ചേർക്കുന്നു...')
+        : await apiCall('updateStudent', { pin: STATE.pin, studentId: document.getElementById('smStudentId').value, newStudentId: mode === 'edit' ? manualSid : undefined, actionType: mode, studentName: document.getElementById('smName').value.trim(), branchRegNo: document.getElementById('smBranch').value, studentClass: document.getElementById('smClass').value, effectiveMonth: document.getElementById('smEffMonth').value }, 'അപ്‌ഡേറ്റ് ചെയ്യുന്നു...');
       toast(res.message); closeModal('studentModal'); await refreshAdminData();
     } catch (e) {}
   }
