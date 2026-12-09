@@ -96,12 +96,13 @@
     .m-card { border-radius: 11px; padding: 10px; border: 1px solid var(--border); font-size: 0.81rem; }
     .m-card.paid { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
     .m-card.pending { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+    .m-card.partial { background: #fffbeb; border-color: #fbbf24; color: #92400e; }
     .m-card.exempt, .m-card.upcoming { background: #f3f4f6; border-color: #d1d5db; color: #4b5563; }
     .m-card .m-name { font-weight: 700; font-size: 0.88rem; } .m-card .m-amt { font-weight: 700; font-size: 0.98rem; margin: 2px 0; } .m-card .m-meta { font-size: 0.71rem; opacity: 0.88; }
     .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.77rem; margin-bottom: 10px; }
     .legend span { display: inline-flex; align-items: center; gap: 5px; }
     .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-    .dot.g { background: #10b981; } .dot.r { background: #ef4444; } .dot.x { background: #9ca3af; }
+    .dot.g { background: #10b981; } .dot.a { background: #d97706; } .dot.r { background: #ef4444; } .dot.x { background: #9ca3af; }
     .admin-tabs { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; -webkit-overflow-scrolling: touch; }
     .tab-btn { padding: 8px 13px; border-radius: 10px; border: 1px solid var(--border); background: #fff; color: var(--text); font-family: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
     .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
@@ -112,7 +113,7 @@
     .fee-check-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 8px; margin: 9px 0; }
     .fee-check { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 10px; cursor: pointer; background: #fff; }
     .fee-check input { width: auto; transform: scale(1.15); accent-color: var(--primary); }
-    .fee-check.pending-chk { border-color: #fca5a5; background: #fff5f5; } .fee-check.advance-chk { border-color: #bfdbfe; background: #eff6ff; }
+    .fee-check.pending-chk { border-color: #fca5a5; background: #fff5f5; } .fee-check.partial-chk { border-color: #fbbf24; background: #fffbeb; } .fee-check.advance-chk { border-color: #bfdbfe; background: #eff6ff; }
     .sign-pad-wrap { border: 1.5px dashed #9ca3af; border-radius: 10px; background: #fff; display: inline-block; padding: 4px; touch-action: none; }
     #signPadCanvas { display: block; cursor: crosshair; touch-action: none; }
     .bulk-wa-box { background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 12px; padding: 13px; margin-bottom: 13px; }
@@ -255,6 +256,7 @@
           </div>
           <div class="legend">
             <span><i class="dot g"></i> അടച്ചു (Paid)</span>
+            <span><i class="dot a"></i> ഭാഗികം / ബാക്കി</span>
             <span><i class="dot r"></i> കുടിശ്ശിക (Unpaid)</span>
             <span><i class="dot x"></i> ഒഴിവ് / വരാനിരിക്കുന്ന മാസം</span>
           </div>
@@ -1349,7 +1351,7 @@
 
     const alertEl = document.getElementById('pubUnpaidAlert');
     if (d.pendingMonthsAll.length > 0 || d.parent.oldBalanceRemaining > 0) {
-      const mList = d.pendingMonthsAll.map(x => `${formatYMText(x.ym)} (₹${x.amount})`).join(', ');
+      const mList = d.pendingMonthsAll.map(x => `${formatYMText(x.ym)} (${x.isPartial ? 'ബാക്കി ' : ''}₹${x.amount})`).join(', ');
       alertEl.innerHTML = '<b>അടയ്ക്കാത്ത കുടിശ്ശിക:</b> ' + (d.parent.oldBalanceRemaining > 0 ? `മുൻവർഷ ബാലൻസ് ₹${d.parent.oldBalanceRemaining}` + (mList ? ' + ' : '') : '') + mList;
       alertEl.classList.remove('hidden');
     } else alertEl.classList.add('hidden');
@@ -1367,6 +1369,11 @@
 
     document.getElementById('pubYearSelect').innerHTML = d.availableYears.map(y => `<option value="${y}" ${y == d.viewYear ? 'selected' : ''}>${y}</option>`).join('');
     document.getElementById('pubMonthsGrid').innerHTML = d.monthsGrid.map(m => {
+      if (m.isPartial) {
+        const prefix = m.status === 'upcoming' ? 'അഡ്വാൻസ്' : 'അടച്ചത്';
+        const statusTxt = `${prefix}: ₹${m.paidAmount} / ₹${m.expectedFee}<br>രസീത്: ${esc(m.receiptNo)}`;
+        return `<div class="m-card partial"><div class="m-name">${ML_MONTHS[m.monthNum - 1]} ${d.viewYear}</div><div class="m-amt">ബാക്കി ₹${m.remainingAmount}</div><div class="m-meta">${statusTxt}</div></div>`;
+      }
       const statusTxt = m.status === 'paid' ? `അടച്ചു ✓<br>രസീത്: ${esc(m.receiptNo)} (${esc(m.paidDate)})`
         : m.status === 'pending' ? 'കുടിശ്ശിക ✕' : m.status === 'upcoming' ? 'വരാനിരിക്കുന്ന മാസം' : 'ഒഴിവ്';
       return `<div class="m-card ${m.status}"><div class="m-name">${ML_MONTHS[m.monthNum - 1]} ${d.viewYear}</div><div class="m-amt">${m.fee > 0 ? '₹' + m.fee : '₹0'}</div><div class="m-meta">${statusTxt}</div></div>`;
@@ -1771,8 +1778,20 @@
       document.getElementById('colPId').textContent = l.parent.parentId;
       const kidsTxt = l.students.filter(s => s.status === 'Active').map(s => `${s.studentName} (ക്ലാസ് ${s.studentClass}, രജി. ${s.branchRegNo})`).join(' | ');
       document.getElementById('colPInfo').innerHTML = `മൊബൈൽ: <b>${esc(l.parent.mobile)}</b> | കുട്ടികൾ: ${esc(kidsTxt || 'ഇല്ല')} | നിരക്ക്: <b>₹${l.parent.currentMonthlyRate}</b>`;
-      document.getElementById('colPendingMonths').innerHTML = l.pendingMonthsAll.length === 0 ? '<div style="font-size:0.83rem;color:var(--primary);grid-column:1/-1;">കുടിശ്ശിക ഒന്നും ബാക്കിയില്ല ✓</div>' : l.pendingMonthsAll.map(m => `<label class="fee-check pending-chk"><input type="checkbox" class="month-chk" data-ym="${m.ym}" data-amt="${m.amount}" checked onchange="recalcCollectTotal()" /><div><b>${formatYMText(m.ym)}</b><div style="font-size:0.77rem;color:var(--danger)">₹${m.amount}</div></div></label>`).join('');
-      document.getElementById('colUpcomingMonths').innerHTML = l.upcomingMonths.map(m => `<label class="fee-check advance-chk"><input type="checkbox" class="month-chk" data-ym="${m.ym}" data-amt="${m.amount}" onchange="recalcCollectTotal()" /><div><b>${formatYMText(m.ym)}</b><div style="font-size:0.77rem;color:var(--accent)">₹${m.amount}</div></div></label>`).join('');
+      document.getElementById('colPendingMonths').innerHTML = l.pendingMonthsAll.length === 0 ? '<div style="font-size:0.83rem;color:var(--primary);grid-column:1/-1;">കുടിശ്ശിക ഒന്നും ബാക്കിയില്ല ✓</div>' : l.pendingMonthsAll.map(m => {
+        const cls = m.isPartial ? 'partial-chk' : 'pending-chk';
+        const sub = m.isPartial
+          ? `<div style="font-size:0.75rem;color:var(--warn)"><b>ബാക്കി ₹${m.amount}</b> <span style="color:var(--muted)">(അടച്ചത് ₹${m.paidAmount}/₹${m.expectedFee})</span></div>`
+          : `<div style="font-size:0.77rem;color:var(--danger)">₹${m.amount}</div>`;
+        return `<label class="fee-check ${cls}"><input type="checkbox" class="month-chk" data-ym="${m.ym}" data-amt="${m.amount}" checked onchange="recalcCollectTotal()" /><div><b>${formatYMText(m.ym)}</b>${sub}</div></label>`;
+      }).join('');
+      document.getElementById('colUpcomingMonths').innerHTML = l.upcomingMonths.map(m => {
+        const cls = m.isPartial ? 'partial-chk' : 'advance-chk';
+        const sub = m.isPartial
+          ? `<div style="font-size:0.75rem;color:var(--warn)"><b>ബാക്കി ₹${m.amount}</b> <span style="color:var(--muted)">(അഡ്വാൻസ് ₹${m.paidAmount}/₹${m.expectedFee})</span></div>`
+          : `<div style="font-size:0.77rem;color:var(--accent)">₹${m.amount}</div>`;
+        return `<label class="fee-check ${cls}"><input type="checkbox" class="month-chk" data-ym="${m.ym}" data-amt="${m.amount}" onchange="recalcCollectTotal()" /><div><b>${formatYMText(m.ym)}</b>${sub}</div></label>`;
+      }).join('');
       const obBox = document.getElementById('colOldBalBox');
       if (l.parent.oldBalanceRemaining > 0) { obBox.classList.remove('hidden'); document.getElementById('colOldBalRem').textContent = l.parent.oldBalanceRemaining; document.getElementById('colOldBalPay').max = l.parent.oldBalanceRemaining; document.getElementById('colOldBalPay').value = 0; }
       else { obBox.classList.add('hidden'); document.getElementById('colOldBalPay').value = 0; }
@@ -1870,7 +1889,8 @@
     document.getElementById('rcNo').textContent = r.receiptNo; document.getElementById('rcDate').textContent = r.date;
     document.getElementById('rcParent').textContent = `${r.parentName} (${r.parentId})`;
     document.getElementById('rcKids').textContent = (r.students || []).map(st => `${st.studentName} (ക്ലാസ് ${st.studentClass}, രജി. ${st.branchRegNo})`).join(', ') || '-';
-    const itemsText = r.displayItems || [...(r.months || []).map(formatYMText), ...(r.oldBalancePay > 0 ? ['മുൻകുടിശ്ശിക (₹' + r.oldBalancePay + ')'] : [])].join(', ');
+    const mFormatted = (r.monthAmounts && r.monthAmounts.length) ? r.monthAmounts.map(x => formatYMText(x.ym) + (x.isBalance ? ' (ബാക്കി ₹' + x.amount + ')' : '')) : (r.months || []).map(formatYMText);
+    const itemsText = r.displayItems || [...mFormatted, ...(r.oldBalancePay > 0 ? ['മുൻകുടിശ്ശിക (₹' + r.oldBalancePay + ')'] : [])].join(', ');
     document.getElementById('rcMonths').textContent = itemsText || '-';
     document.getElementById('rcModeCol').textContent = `${r.mode || 'Cash'} | ${r.collectedBy || 'Admin'}`;
     document.getElementById('rcTotal').textContent = '₹' + r.totalAmount;
@@ -1904,7 +1924,8 @@
     const s = (STATE.adminData && STATE.adminData.settings) || (STATE.pubInfo && STATE.pubInfo.settings) || {};
     if (!r) return;
     const kidsStr = (r.students || []).map(st => `${st.studentName} (ക്ലാസ് ${st.studentClass}, രജി. ${st.branchRegNo})`).join(', ') || '-';
-    const items = r.displayItems || [...(r.months || []).map(formatYMText), ...(r.oldBalancePay > 0 ? ['മുൻകുടിശ്ശിക ₹' + r.oldBalancePay] : [])].join(', ');
+    const mFmt = (r.monthAmounts && r.monthAmounts.length) ? r.monthAmounts.map(x => formatYMText(x.ym) + (x.isBalance ? ' (ബാക്കി ₹' + x.amount + ')' : '')) : (r.months || []).map(formatYMText);
+    const items = r.displayItems || [...mFmt, ...(r.oldBalancePay > 0 ? ['മുൻകുടിശ്ശിക ₹' + r.oldBalancePay] : [])].join(', ');
     const remTxt = r.remainingPending > 0 ? `₹${r.remainingPending}` + ((r.remainingMonths || []).length ? ` (${r.remainingMonths.map(formatYMText).join(', ')})` : '') : '₹0 (കുടിശ്ശിക ഇല്ല ✓)';
     const lines = [`*${s.madrasaName || 'മദ്‌റസ'}*`, s.place || '', '--------------------', '*മാസ ഫീസ് റസിപ്റ്റ്*', `രസീത് നമ്പർ: *${r.receiptNo}*`, `തീയതി: ${r.date}`, `രക്ഷിതാവ്: ${r.parentName} (${r.parentId})`, `കുട്ടികൾ: ${kidsStr}`, `അടച്ച വിവരം: ${items}`, `*ആകെ അടച്ച തുക: ₹${r.totalAmount}* (${r.mode})`, `ബാക്കി കുടിശ്ശിക: ${remTxt}`, `കൈപ്പറ്റിയത്: ${r.collectedBy}`, '--------------------', s.footer || ''].filter(Boolean).join('\n');
     openWhatsAppUrl(`https://wa.me/91${String(r.mobile || '').replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(lines)}`);

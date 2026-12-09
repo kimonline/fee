@@ -1,5 +1,5 @@
 /* KIM Fee Management System — PWA Service Worker */
-const CACHE_NAME = 'kim-fee-pwa-v5';
+const CACHE_NAME = 'kim-fee-pwa-v6';
 const CORE_ASSETS = [
   './',
   './index.html',
