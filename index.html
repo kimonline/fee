@@ -293,6 +293,10 @@
 
       <!-- TAB 1: DASHBOARD -->
       <div id="tab-dash" class="admin-tab-pane">
+        <div id="defaultPinBanner" class="helper danger hidden" style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+          <span><b>⚠️ സുരക്ഷാ മുന്നറിയിപ്പ്:</b> നിങ്ങൾ ഇപ്പോഴും ഡിഫോൾട്ട് അഡ്മിൻ PIN (1234) ആണ് ഉപയോഗിക്കുന്നത്. ഡാറ്റ കയറ്റുന്നതിന് മുൻപ് സെറ്റിംഗ്സിൽ പോയി 6 അക്ക PIN ആയി മാറ്റുക.</span>
+          <button type="button" class="btn btn-danger btn-sm" onclick="activateAdminTabByKey('settings'); setTimeout(()=>{const el=document.getElementById('setNewPin'); if(el){el.scrollIntoView({behavior:'smooth',block:'center'}); el.focus();}}, 150);">🔑 PIN മാറ്റുക</button>
+        </div>
         <div class="stats-grid">
           <div class="stat-box"><div class="lbl">ഇന്നത്തെ പിരിവ്</div><div class="val" id="stToday">₹0</div></div>
           <div class="stat-box"><div class="lbl">ഈ മാസത്തെ പിരിവ്</div><div class="val" id="stMonth">₹0</div></div>
@@ -451,7 +455,7 @@
       <div id="tab-parents" class="admin-tab-pane hidden">
         <div class="card">
           <div class="card-title"><span>രക്ഷിതാക്കളും വിദ്യാർത്ഥികളും</span><button type="button" class="btn btn-primary btn-sm" onclick="openNewParentModal()">+ പുതിയ രക്ഷിതാവ് & അഡ്മിഷൻ</button></div>
-          <div class="helper">പെയ്മെന്റുകൾ ഇല്ലാത്ത Demo / അബദ്ധ എൻട്രികൾ <b>🗑️ Delete</b> ചെയ്യാം. പഴയ രസീതുകൾ ഉള്ളവരുടെ കണക്ക് നഷ്ടപ്പെടാതെ ലിസ്റ്റിൽ നിന്ന് മാറ്റാൻ <b>📦 Archive</b> ഉപയോഗിക്കുക.</div>
+          <div class="helper">രക്ഷിതാവിനെയോ വിദ്യാർത്ഥിയെയോ എല്ലാ ഡാറ്റയും സഹിതം നീക്കം ചെയ്യാൻ <b>🗑️ ഡിലീറ്റ്</b> ഉപയോഗിക്കാം (ഉറപ്പാക്കൽ വാണിംഗിന് ശേഷമേ ഡിലീറ്റ് ആകൂ). പഴയ രസീത് കണക്കുകൾ സൂക്ഷിക്കണമെങ്കിൽ <b>📦 Archive</b> തിരഞ്ഞെടുക്കുക.</div>
           <div class="grid-2" style="margin-bottom:12px;">
             <select id="psStatusFilter" onchange="STATE.limits.parents=40;renderParentsList()">
               <option value="active">സജീവ രക്ഷിതാക്കൾ (Active)</option>
@@ -497,6 +501,7 @@
                 <span id="appAutoSyncBadge" class="badge badge-green">ON</span>
                 <button type="button" class="btn btn-outline btn-sm" onclick="toggleAppAutoSync()">മാറ്റുക</button>
                 <a id="openSheetLink2" href="#" target="_blank" class="btn btn-secondary btn-sm">📊 Google Sheet</a>
+                <button type="button" class="btn btn-outline btn-sm" onclick="downloadFullBackupJSON()">💾 ബാക്കപ്പ്</button>
               </div>
             </div>
           </div>
@@ -693,10 +698,29 @@
     </div>
   </div>
 
+  <div id="deleteConfirmModal" class="modal-backdrop">
+    <div class="modal" style="max-width:460px; border:2px solid var(--danger);">
+      <div class="card-title" style="color:var(--danger);">
+        <span id="dcTitle">⚠️ സ്ഥിരമായി ഡിലീറ്റ് ചെയ്യുന്നതിനുള്ള മുന്നറിയിപ്പ്</span>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('deleteConfirmModal')">✕</button>
+      </div>
+      <div id="dcSummary" class="helper danger" style="font-size:0.84rem; line-height:1.6;"></div>
+      <div id="dcDetails" style="background:#f9fafb; border:1px solid var(--border); border-radius:10px; padding:10px 12px; font-size:0.82rem; margin-bottom:12px; color:#1f2937;"></div>
+      <label style="display:flex; align-items:flex-start; gap:9px; background:#fef2f2; border:1px solid #fecaca; border-radius:10px; padding:10px; cursor:pointer; margin-bottom:14px; font-size:0.82rem; color:#991b1b;">
+        <input id="dcConfirmChk" type="checkbox" style="width:auto; margin-top:3px; transform:scale(1.2); accent-color:var(--danger);" onchange="toggleDeleteConfirmBtn()" />
+        <span>ഈ വിവരങ്ങളെല്ലാം സ്ഥിരമായി നീക്കം ചെയ്യപ്പെടുമെന്നും തിരിച്ചെടുക്കാൻ കഴിയില്ലെന്നും ഞാൻ മനസ്സിലാക്കുന്നു.</span>
+      </label>
+      <div class="btn-row" style="justify-content:flex-end;">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('deleteConfirmModal')">റദ്ദാക്കുക</button>
+        <button type="button" id="dcExecuteBtn" class="btn btn-danger" disabled style="opacity:0.45; cursor:not-allowed;" onclick="executeConfirmedDelete()">🗑️ സ്ഥിരമായി ഡിലീറ്റ് ചെയ്യുക</button>
+      </div>
+    </div>
+  </div>
+
   <div id="pinModal" class="modal-backdrop">
     <div class="modal" style="max-width:350px;">
       <div class="card-title">അഡ്മിൻ ലോഗിൻ</div>
-      <div class="helper">അഡ്മിൻ PIN നൽകുക. (തുടക്കത്തിൽ ഡിഫോൾട്ട് PIN: <b>1234</b>)</div>
+      <div class="helper">അഡ്മിൻ PIN നൽകി ലോഗിൻ ചെയ്യുക.</div>
       <div class="field"><input id="pinInput" type="password" inputmode="numeric" placeholder="PIN..." onkeydown="if(event.key==='Enter') submitAdminLogin()" /></div>
       <div class="btn-row" style="justify-content:flex-end;">
         <button type="button" class="btn btn-secondary" onclick="closeModal('pinModal')">റദ്ദാക്കുക</button>
@@ -823,7 +847,8 @@
     bulkQueue: { active: false, mode: 'pending', ids: [], index: 0, sentCount: 0, skippedCount: 0, awaitingReturn: false },
     parentMap: new Map(), receiptMap: new Map(), branchMap: new Map(), studentIdMap: new Map(),
     renderedTabs: new Set(),
-    limits: { pending: 50, recentRec: 30, parents: 40, reminders: 50, report: 50 }
+    limits: { pending: 50, recentRec: 30, parents: 40, reminders: 50, report: 50 },
+    pendingDelete: null
   };
 
   function debounce(fn, wait = 180) {
@@ -1219,6 +1244,8 @@
     STATE.appAutoSyncOn = !STATE.appAutoSyncOn;
     safeSet('madrasa_app_autosync', STATE.appAutoSyncOn ? '1' : '0');
     updateSyncBadges();
+    const dpBanner = document.getElementById('defaultPinBanner');
+    if (dpBanner) dpBanner.classList.toggle('hidden', !(d.settings && d.settings.isDefaultPin));
     if (STATE.appAutoSyncOn) { startAppAutoSyncLoop(); toast('ആപ്പ് ക്ലൗഡ് ഓട്ടോ സിങ്ക് ഓൺ ചെയ്തു.'); }
     else { if (STATE.autoSyncTimer) clearInterval(STATE.autoSyncTimer); toast('ആപ്പ് ക്ലൗഡ് ഓട്ടോ സിങ്ക് ഓഫ് ചെയ്തു.'); }
   }
@@ -2302,21 +2329,19 @@
       const hasPayments = (p.paymentCount !== undefined ? p.paymentCount > 0 : p.allTimePaidTotal > 0);
       const stRows = p.students.map(s => {
         const isAct = s.status === 'Active';
-        const acts = isArch ? '' : (isAct
-          ? `<button type="button" class="btn btn-secondary btn-sm" onclick="openStudentModal('edit','${esc(p.parentId)}','${esc(s.studentId)}')">എഡിറ്റ്</button><button type="button" class="btn btn-danger btn-sm" onclick="openStudentModal('leave','${esc(p.parentId)}','${esc(s.studentId)}')">പിരിഞ്ഞുപോയി</button>`
-          : `<button type="button" class="btn btn-outline btn-sm" onclick="openStudentModal('rejoin','${esc(p.parentId)}','${esc(s.studentId)}')">തിരിച്ചുചേർക്കുക</button>`);
+        const delStBtn = `<button type="button" class="btn btn-danger btn-sm" onclick="openDeleteStudentWarning('${esc(p.parentId)}','${esc(s.studentId)}')">🗑️ ഡിലീറ്റ്</button>`;
+        const acts = isArch ? delStBtn : (isAct
+          ? `<button type="button" class="btn btn-secondary btn-sm" onclick="openStudentModal('edit','${esc(p.parentId)}','${esc(s.studentId)}')">എഡിറ്റ്</button><button type="button" class="btn btn-outline btn-sm" onclick="openStudentModal('leave','${esc(p.parentId)}','${esc(s.studentId)}')">പിരിഞ്ഞുപോയി</button>${delStBtn}`
+          : `<button type="button" class="btn btn-outline btn-sm" onclick="openStudentModal('rejoin','${esc(p.parentId)}','${esc(s.studentId)}')">തിരിച്ചുചേർക്കുക</button>${delStBtn}`);
         return `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;padding:6px 0;border-top:1px dashed var(--border);"><div><b>${esc(s.studentName)}</b> (${esc(s.studentId)}) — ക്ലാസ് ${esc(s.studentClass)} | ${esc(s.branchName)} (${esc(s.branchRegNo)}) <span class="badge ${isAct ? 'badge-green' : 'badge-gray'}">${isAct ? 'പഠിക്കുന്നു' : esc(s.status)}</span></div><div class="btn-row">${acts}</div></div>`;
       }).join('');
 
       let parentBtns = '';
       if (isArch) {
-        parentBtns = `<button type="button" class="btn btn-secondary btn-sm" onclick="openParentStatementTab('${esc(p.parentId)}')">📑 റിപ്പോർട്ട്</button><button type="button" class="btn btn-primary btn-sm" onclick="toggleArchiveParent('${esc(p.parentId)}', false)">♻️ തിരിച്ചുചേർക്കുക</button>` +
-          (!hasPayments ? `<button type="button" class="btn btn-danger btn-sm" onclick="deleteParentRecord('${esc(p.parentId)}')">🗑️ Delete</button>` : '');
+        parentBtns = `<button type="button" class="btn btn-secondary btn-sm" onclick="openParentStatementTab('${esc(p.parentId)}')">📑 റിപ്പോർട്ട്</button><button type="button" class="btn btn-primary btn-sm" onclick="toggleArchiveParent('${esc(p.parentId)}', false)">♻️ തിരിച്ചുചേർക്കുക</button><button type="button" class="btn btn-danger btn-sm" onclick="deleteParentRecord('${esc(p.parentId)}')">🗑️ ഡിലീറ്റ്</button>`;
       } else {
-        const remBtn = hasPayments
-          ? `<button type="button" class="btn btn-secondary btn-sm" onclick="toggleArchiveParent('${esc(p.parentId)}', true)">📦 Archive</button>`
-          : `<button type="button" class="btn btn-danger btn-sm" onclick="deleteParentRecord('${esc(p.parentId)}')">🗑️ Delete</button>`;
-        parentBtns = `<button type="button" class="btn btn-outline btn-sm" onclick="openStudentModal('add','${esc(p.parentId)}')">+ കുട്ടി</button><button type="button" class="btn btn-secondary btn-sm" onclick="openParentStatementTab('${esc(p.parentId)}')">📑 റിപ്പോർട്ട്</button><button type="button" class="btn btn-secondary btn-sm" onclick="openEditParentModal('${esc(p.parentId)}')">എഡിറ്റ്</button>${remBtn}`;
+        const archBtn = hasPayments ? `<button type="button" class="btn btn-secondary btn-sm" onclick="toggleArchiveParent('${esc(p.parentId)}', true)">📦 Archive</button>` : '';
+        parentBtns = `<button type="button" class="btn btn-outline btn-sm" onclick="openStudentModal('add','${esc(p.parentId)}')">+ കുട്ടി</button><button type="button" class="btn btn-secondary btn-sm" onclick="openParentStatementTab('${esc(p.parentId)}')">📑 റിപ്പോർട്ട്</button><button type="button" class="btn btn-secondary btn-sm" onclick="openEditParentModal('${esc(p.parentId)}')">എഡിറ്റ്</button>${archBtn}<button type="button" class="btn btn-danger btn-sm" onclick="deleteParentRecord('${esc(p.parentId)}')">🗑️ ഡിലീറ്റ്</button>`;
       }
 
       return `<div style="border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;background:${isArch ? '#f9fafb' : '#fff'};"><div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;"><div><b>${esc(p.parentName)}</b> <span class="badge ${isArch ? 'badge-gray' : 'badge-green'}">${esc(p.parentId)}</span> ${isArch ? '<span class="badge badge-gray">Archived</span>' : ''}<div style="font-size:0.79rem;color:var(--muted);">മൊബൈൽ: ${esc(p.mobile)} | മാസ ഫീസ്: <b>₹${p.currentMonthlyRate}</b> | കുടിശ്ശിക: <b style="color:${p.totalPending>0?'var(--danger)':'var(--primary)'}">₹${p.totalPending}</b></div></div><div class="btn-row">${parentBtns}</div></div><div style="margin-top:8px;">${stRows || '<div style="font-size:0.79rem;color:var(--muted)">കുട്ടികളെ ചേർത്തിട്ടില്ല</div>'}</div></div>`;
@@ -2327,19 +2352,91 @@
     box.innerHTML = html;
   }
 
-  async function deleteParentRecord(parentId) {
+  function toggleDeleteConfirmBtn() {
+    const chk = document.getElementById('dcConfirmChk');
+    const btn = document.getElementById('dcExecuteBtn');
+    const ok = !!(chk && chk.checked);
+    btn.disabled = !ok;
+    btn.style.opacity = ok ? '1' : '0.45';
+    btn.style.cursor = ok ? 'pointer' : 'not-allowed';
+  }
+
+  function deleteParentRecord(parentId) {
     const p = STATE.parentMap.get(parentId) || (STATE.adminData.parents || []).find(x => x.parentId === parentId);
     if (!p) return;
     const kidsCnt = (p.students || []).length;
-    const msg = `രക്ഷിതാവ് "${p.parentName}" (${p.parentId})` +
-      (kidsCnt > 0 ? ` യെയും അവരുടെ ${kidsCnt} കുട്ടികളെയും` : ' യെ') +
-      ' സ്ഥിരമായി Delete ചെയ്യണമോ?\n\n(ഇത് തിരിച്ചെടുക്കാൻ കഴിയില്ല.)';
-    if (!confirm(msg)) return;
+    const payCnt = p.paymentCount || 0;
+    const paidTot = p.allTimePaidTotal || 0;
+    STATE.pendingDelete = { type: 'parent', parentId: p.parentId, name: p.parentName };
+    document.getElementById('dcTitle').textContent = '⚠️ രക്ഷിതാവിനെ പൂർണ്ണമായി ഡിലീറ്റ് ചെയ്യണോ?';
+    document.getElementById('dcSummary').innerHTML = `<b>${esc(p.parentName)} (${esc(p.parentId)})</b> എന്ന രക്ഷിതാവിന്റെ എല്ലാ വിവരങ്ങളും Google Sheet-ൽ നിന്ന് സ്ഥിരമായി മായ്ക്കപ്പെടും. ഇത് തിരിച്ചെടുക്കാൻ കഴിയില്ല!`;
+    document.getElementById('dcDetails').innerHTML =
+      `<div style="font-weight:700;margin-bottom:5px;color:var(--danger);">ഡിലീറ്റ് ആകുന്ന വിവരങ്ങൾ:</div>` +
+      `<ul style="padding-left:18px; line-height:1.7;">` +
+      `<li>രക്ഷിതാവിന്റെ വിവരം (${esc(p.parentName)}${p.mobile ? ' • ' + esc(p.mobile) : ''})</li>` +
+      `<li>ബന്ധിപ്പിച്ച വിദ്യാർത്ഥികൾ: <b>${kidsCnt} കുട്ടി(കൾ)</b></li>` +
+      `<li>പെയ്മെന്റ് / രസീത് രേഖകൾ: <b>${payCnt} എൻട്രികൾ (ആകെ ₹${paidTot})</b></li>` +
+      `<li>ഫീസ് ചരിത്രം (Kids_History)</li>` +
+      `</ul>` +
+      (payCnt > 0 ? `<div style="margin-top:7px;font-size:0.76rem;color:#92400e;background:#fffbeb;padding:6px 8px;border-radius:7px;">💡 പഴയ രസീത് കണക്കുകൾ റിപ്പോർട്ടിൽ നിലനിർത്തണമെങ്കിൽ Delete-ന് പകരം <b>📦 Archive</b> ഉപയോഗിക്കുക.</div>` : '');
+    document.getElementById('dcConfirmChk').checked = false;
+    toggleDeleteConfirmBtn();
+    openModal('deleteConfirmModal');
+  }
+
+  function openDeleteStudentWarning(parentId, studentId) {
+    const p = STATE.parentMap.get(parentId) || (STATE.adminData.parents || []).find(x => x.parentId === parentId);
+    const st = (p && (p.students || []).find(s => s.studentId === studentId)) || (STATE.adminData.students || []).find(s => s.studentId === studentId);
+    if (!st) return;
+    STATE.pendingDelete = { type: 'student', parentId: parentId, studentId: st.studentId, name: st.studentName };
+    document.getElementById('dcTitle').textContent = '⚠️ വിദ്യാർത്ഥിയെ പൂർണ്ണമായി ഡിലീറ്റ് ചെയ്യണോ?';
+    document.getElementById('dcSummary').innerHTML = `<b>${esc(st.studentName)} (ID: ${esc(st.studentId)})</b> എന്ന വിദ്യാർത്ഥിയുടെ വിവരം Google Sheet-ൽ നിന്ന് സ്ഥിരമായി മായ്ക്കപ്പെടും. ഇത് തിരിച്ചെടുക്കാൻ കഴിയില്ല!`;
+    document.getElementById('dcDetails').innerHTML =
+      `<div style="font-weight:700;margin-bottom:5px;color:var(--danger);">ഡിലീറ്റ് ആകുന്ന വിവരങ്ങൾ:</div>` +
+      `<ul style="padding-left:18px; line-height:1.7;">` +
+      `<li>വിദ്യാർത്ഥി: <b>${esc(st.studentName)}</b> (ID: ${esc(st.studentId)})</li>` +
+      `<li>ക്ലാസ് / ബ്രാഞ്ച്: ക്ലാസ് ${esc(st.studentClass || '-')} | ${esc(st.branchName || st.branchRegNo)}</li>` +
+      `<li>രക്ഷിതാവ്: <b>${esc(p ? p.parentName : parentId)}</b> (${esc(parentId)})</li>` +
+      `<li>രക്ഷിതാവിന്റെ സജീവ കുട്ടികളുടെ എണ്ണം (Kids_History) പുതുക്കപ്പെടും.</li>` +
+      `</ul>` +
+      `<div style="margin-top:7px;font-size:0.76rem;color:#92400e;background:#fffbeb;padding:6px 8px;border-radius:7px;">💡 കുട്ടി മദ്‌റസയിൽ നിന്ന് പിരിഞ്ഞുപോയതാണെങ്കിൽ Delete-ന് പകരം <b>പിരിഞ്ഞുപോയി</b> അമർത്തുന്നതാണ് ഉചിതം.</div>`;
+    document.getElementById('dcConfirmChk').checked = false;
+    toggleDeleteConfirmBtn();
+    openModal('deleteConfirmModal');
+  }
+
+  async function executeConfirmedDelete() {
+    const target = STATE.pendingDelete;
+    if (!target || !document.getElementById('dcConfirmChk').checked) return;
     try {
-      const res = await apiCall('deleteParent', { pin: STATE.pin, parentId }, 'ഡിലീറ്റ് ചെയ്യുന്നു...');
+      let res;
+      if (target.type === 'parent') {
+        res = await apiCall('deleteParent', { pin: STATE.pin, parentId: target.parentId, deleteAllData: true }, 'എല്ലാ ഡാറ്റയും ഡിലീറ്റ് ചെയ്യുന്നു...');
+      } else {
+        res = await apiCall('deleteStudent', { pin: STATE.pin, studentId: target.studentId }, 'വിദ്യാർത്ഥിയെ ഡിലീറ്റ് ചെയ്യുന്നു...');
+      }
+      STATE.pendingDelete = null;
+      closeModal('deleteConfirmModal');
       toast(res.message);
       await refreshAdminData();
     } catch (e) {}
+  }
+
+  function downloadFullBackupJSON() {
+    if (!STATE.adminData) return toast('ബാക്കപ്പ് എടുക്കാൻ ഡാറ്റ ലോഡ് ചെയ്തിട്ടില്ല.');
+    const backup = {
+      exportedAt: new Date().toISOString(),
+      madrasa: STATE.adminData.settings ? STATE.adminData.settings.madrasaName : '',
+      stats: STATE.adminData.stats,
+      branches: STATE.adminData.branches,
+      rates: STATE.adminData.rates,
+      parents: STATE.adminData.parents,
+      students: STATE.adminData.students,
+      allReceipts: STATE.adminData.allReceipts
+    };
+    const fname = `KIM_Fee_Backup_${STATE.adminData.today || new Date().toISOString().slice(0,10)}.json`;
+    triggerBlobDownload(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json;charset=utf-8' }), fname);
+    toast('ഫുൾ ബാക്കപ്പ് ഫയൽ ഡൗൺലോഡ് ചെയ്തു!');
   }
 
   async function toggleArchiveParent(parentId, shouldArchive) {
