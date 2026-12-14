@@ -122,6 +122,7 @@
     .bulk-wa-btn:active { transform: scale(0.98); }
     .bulk-wa-btn.monthly { background: #047857; color: #fff; }
     .bulk-wa-btn.due { background: #dc2626; color: #fff; }
+    .bulk-wa-btn.pin { background: #1d4ed8; color: #fff; }
     .q-progress-bar { width: 100%; height: 9px; background: #e5e7eb; border-radius: 999px; overflow: hidden; margin: 8px 0 12px; }
     .q-progress-fill { height: 100%; background: linear-gradient(90deg, #059669, #16a34a); width: 0%; transition: width 0.25s; }
     .q-preview { background: #f9fafb; border: 1px solid var(--border); border-radius: 10px; padding: 10px; font-size: 0.8rem; white-space: pre-wrap; max-height: 180px; overflow-y: auto; margin: 9px 0 12px; color: #1f2937; }
@@ -205,13 +206,27 @@
 
     <!-- ==================== PUBLIC CHECK VIEW ==================== -->
     <section id="publicSection">
-      <div class="card">
-        <div class="card-title">മാസ ഫീസ് സ്റ്റാറ്റസ് പരിശോധിക്കുക</div>
-        <div class="helper">മദ്‌റസയിൽ രജിസ്റ്റർ ചെയ്ത <b>10 അക്ക മൊബൈൽ നമ്പറോ</b>, നിങ്ങളുടെ <b>Parent ID-യോ</b> നൽകി പരിശോധിക്കുക.</div>
-        <div style="display:flex; gap:8px;">
-          <input id="pubQuery" type="text" placeholder="മൊബൈൽ നമ്പർ അല്ലെങ്കിൽ Parent ID..." onkeydown="if(event.key==='Enter') runPublicCheck()" />
-          <button type="button" class="btn btn-primary" onclick="runPublicCheck()">പരിശോധിക്കുക</button>
+      <div id="pubLoginCard" class="card">
+        <div class="card-title">🔐 രക്ഷിതാവ് ലോഗിൻ — മാസ ഫീസ് പരിശോധന</div>
+        <div class="helper">മദ്‌റസയിൽ രജിസ്റ്റർ ചെയ്ത <b>10 അക്ക മൊബൈൽ നമ്പറും</b> (അല്ലെങ്കിൽ Parent ID), നിങ്ങൾക്ക് ലഭിച്ച <b>രഹസ്യ PIN-ഉം</b> നൽകി പരിശോധിക്കുക. സ്വന്തം വിവരങ്ങൾ മാത്രമേ കാണാനാകൂ.</div>
+        <div class="grid-2">
+          <div class="field">
+            <label>മൊബൈൽ നമ്പർ അല്ലെങ്കിൽ Parent ID *</label>
+            <input id="pubQuery" type="text" placeholder="10 അക്ക മൊബൈൽ നമ്പർ / Parent ID..." onkeydown="if(event.key==='Enter'){const el=document.getElementById('pubPin'); if(el) el.focus();}" />
+          </div>
+          <div class="field">
+            <label>രഹസ്യ PIN (4 അക്കം) *</label>
+            <div style="display:flex; gap:6px;">
+              <input id="pubPin" type="password" inputmode="numeric" maxlength="6" placeholder="രഹസ്യ PIN നൽകുക..." onkeydown="if(event.key==='Enter') runPublicCheck()" />
+              <button type="button" class="btn btn-secondary btn-sm" onclick="togglePubPinVisibility()" title="കാണുക / മറയ്ക്കുക">👁️</button>
+            </div>
+          </div>
         </div>
+        <label style="display:flex; align-items:center; gap:8px; font-size:0.81rem; font-weight:500; color:#374151; margin:2px 0 11px; cursor:pointer;">
+          <input id="pubRemember" type="checkbox" checked style="width:auto; transform:scale(1.15); accent-color:var(--primary);" />
+          <span>ഈ ഫോണിൽ ഓർമ്മിക്കുക (അടുത്ത തവണ PIN അടിക്കാതെ തനിയെ തുറക്കാൻ)</span>
+        </label>
+        <button type="button" class="btn btn-primary" style="width:100%; padding:11px;" onclick="runPublicCheck()">🔍 ഫീസ് സ്റ്റാറ്റസ് പരിശോധിക്കുക</button>
       </div>
 
       <div id="pubResult" class="hidden">
@@ -222,6 +237,8 @@
               <span id="pubParentId" class="badge badge-green">-</span>
               <button type="button" class="btn btn-outline btn-sm" onclick="printParentStatement(STATE.lastPublicLedger)">🖨️ PDF / പ്രിന്റ്</button>
               <button type="button" class="btn btn-secondary btn-sm" onclick="exportParentStatementCSV(STATE.lastPublicLedger)">📥 CSV</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="openParentPinChangeModal()">🔑 PIN മാറ്റുക</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="logoutPublicParent()">🚪 ലോഗൗട്ട്</button>
             </div>
           </div>
           <div class="grid-3" style="font-size:0.85rem; margin-bottom:11px;">
@@ -393,6 +410,7 @@
             <div class="bulk-wa-grid">
               <button type="button" id="bulkMonthlyBtn" class="bulk-wa-btn monthly" onclick="startBulkWhatsAppQueue('all', 'remBranchFilter')">📢 സജീവമായ എല്ലാവർക്കും അയക്കുക (മാസ ഫീസ്)</button>
               <button type="button" id="bulkPendingBtn" class="bulk-wa-btn due" onclick="startBulkWhatsAppQueue('pending', 'remBranchFilter')">⚠️ കുടിശ്ശികയുള്ള എല്ലാവർക്കും അയക്കുക</button>
+              <button type="button" id="bulkPinBtn" class="bulk-wa-btn pin" onclick="startBulkWhatsAppQueue('pin', 'remBranchFilter')">🔑 എല്ലാവർക്കും രഹസ്യ PIN അയക്കുക (ഒറ്റത്തവണ)</button>
             </div>
           </div>
 
@@ -520,6 +538,17 @@
                 <input id="pubReceiptToggle" type="checkbox" checked onchange="togglePublicReceiptDownload(this)" />
                 <span class="slider"></span>
               </label>
+            </div>
+          </div>
+
+          <div style="border:1px solid #bfdbfe; border-radius:11px; padding:12px; background:#eff6ff; margin-bottom:14px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+            <div style="flex:1; min-width:210px;">
+              <div style="font-weight:700; font-size:0.88rem; color:#1e40af; margin-bottom:3px;">🔐 രക്ഷിതാക്കളുടെ രഹസ്യ PIN സുരക്ഷ (Public Check)</div>
+              <div style="font-size:0.77rem; color:#1e3a8a;">പബ്ലിക് ചെക്കിൽ ഓരോ രക്ഷിതാവിനും സ്വന്തം വിവരങ്ങൾ മാത്രം കാണാൻ 4 അക്ക രഹസ്യ PIN നിർബന്ധമാക്കിയിട്ടുണ്ട്.</div>
+            </div>
+            <div class="btn-row">
+              <span id="parentPinStatusBadge" class="badge badge-green">തയ്യാറാണ്</span>
+              <button type="button" class="btn btn-primary btn-sm" onclick="generateAllMissingParentPins()">🔑 ഇല്ലാത്തവർക്ക് PIN സൃഷ്ടിക്കുക</button>
             </div>
           </div>
 
@@ -721,6 +750,23 @@
     </div>
   </div>
 
+  <div id="parentPinChangeModal" class="modal-backdrop">
+    <div class="modal" style="max-width:390px;">
+      <div class="card-title">
+        <span>🔑 രഹസ്യ PIN മാറ്റുക</span>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('parentPinChangeModal')">✕</button>
+      </div>
+      <div class="helper">പുതിയ 4 മുതൽ 6 വരെ അക്കങ്ങളുള്ള സുരക്ഷിത PIN നൽകുക (<b>1234, 0000, 1111, 2026, മൊബൈൽ നമ്പറിലെ അക്കങ്ങൾ</b> എന്നിവ അനുവദിക്കില്ല). PIN മാറ്റിയാൽ പഴയ PIN ഉപയോഗിക്കുന്ന മറ്റെല്ലാ ഫോണുകളും തനിയെ ലോഗ് ഔട്ട് ആകും.</div>
+      <div class="field"><label>നിലവിലെ PIN *</label><input id="ppcOldPin" type="password" inputmode="numeric" maxlength="6" placeholder="നിലവിലെ PIN..." /></div>
+      <div class="field"><label>പുതിയ PIN (4–6 അക്കം) *</label><input id="ppcNewPin" type="password" inputmode="numeric" maxlength="6" placeholder="പുതിയ PIN..." /></div>
+      <div class="field"><label>പുതിയ PIN വീണ്ടും നൽകുക *</label><input id="ppcConfirmPin" type="password" inputmode="numeric" maxlength="6" placeholder="പുതിയ PIN സ്ഥിരീകരിക്കുക..." onkeydown="if(event.key==='Enter') submitParentPinChange()" /></div>
+      <div class="btn-row" style="justify-content:flex-end;">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('parentPinChangeModal')">റദ്ദാക്കുക</button>
+        <button type="button" class="btn btn-primary" onclick="submitParentPinChange()">💾 PIN മാറ്റുക</button>
+      </div>
+    </div>
+  </div>
+
   <div id="pinModal" class="modal-backdrop">
     <div class="modal" style="max-width:350px;">
       <div class="card-title">അഡ്മിൻ ലോഗിൻ</div>
@@ -753,10 +799,11 @@
         <div class="rc-foot" id="rcFooter">-</div>
       </div>
       <div class="btn-row" style="justify-content:center;">
-        <button type="button" id="rcWaTextBtn" class="btn btn-wa" onclick="shareWhatsAppText()">💬 വാട്സ്ആപ്പ് ടെക്സ്റ്റ്</button>
+        <button type="button" id="rcWaImgBtn" class="btn btn-wa" onclick="shareReceiptImageToParentWA()">💬 ആ നമ്പറിലേക്ക് ഇമേജ് അയക്കുക</button>
         <button type="button" class="btn btn-primary" onclick="shareReceiptImage()">🖼️ ഇമേജ് ഷെയർ</button>
         <button type="button" class="btn btn-outline" onclick="downloadReceiptImage()">⬇️ ഇമേജ് ഡൗൺലോഡ്</button>
       </div>
+      <div id="rcWaHint" class="helper hidden" style="margin-top:10px; margin-bottom:0; font-size:0.77rem;"></div>
     </div>
   </div>
 
@@ -769,6 +816,13 @@
         <div class="field"><label>മൊബൈൽ നമ്പർ (10 അക്കം) *</label><input id="pmMobile" type="tel" maxlength="10" /></div>
         <div class="field"><label>മുൻവർഷ കുടിശ്ശിക (₹)</label><input id="pmOldBal" type="number" min="0" value="0" /></div>
         <div class="field"><label>പ്രത്യേക ഫീസ് ഇളവ്</label><input id="pmCustomFee" type="number" min="0" placeholder="ഒഴിച്ചിട്ടാൽ സാധാരണ നിരക്ക്" /></div>
+      </div>
+      <div class="field">
+        <label>രക്ഷിതാവിന്റെ രഹസ്യ PIN (4–6 അക്കം — ഒഴിച്ചിട്ടാൽ തനിയെ സൃഷ്ടിക്കും)</label>
+        <div style="display:flex; gap:7px;">
+          <input id="pmParentPin" type="text" inputmode="numeric" maxlength="6" placeholder="ഉദാ: 4829" />
+          <button type="button" class="btn btn-outline btn-sm" onclick="fillRandomParentPinField()">🎲 പുതിയ PIN</button>
+        </div>
       </div>
       <div id="pmFirstStudentBox" style="background:#f9fafb; padding:11px; border-radius:10px; border:1px solid var(--border); margin-top:6px;">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
@@ -844,7 +898,8 @@
     selectedCollectLedger: null, selectedReportLedger: null, lastReceipt: null,
     centralLogoData: '', signatureData: '', branchLogoData: '', branchKeepOldLogo: true,
     slabValues: [150, 300], appAutoSyncOn: true, autoSyncTimer: null, lastSyncMs: 0,
-    sentPending: new Set(), sentMonthly: new Set(), filteredCollectionRows: [],
+    sentPending: new Set(), sentMonthly: new Set(), sentPin: new Set(), filteredCollectionRows: [],
+    pubAuth: { query: '', pin: '' },
     settingsDirty: false, ratesDirty: false,
     activeTab: 'dash', receiptModalOpen: false, lastBackPressMs: 0,
     customTemplates: { pending: '', all: '' },
@@ -972,6 +1027,7 @@
         sentRemindersDate: todayKey,
         sentPending: Array.from(STATE.sentPending || []),
         sentMonthly: Array.from(STATE.sentMonthly || []),
+        sentPin: Array.from(STATE.sentPin || []),
         bulkQueue: STATE.bulkQueue && STATE.bulkQueue.active ? STATE.bulkQueue : null,
         pubQuery: (document.getElementById('pubQuery') && document.getElementById('pubQuery').value.trim()) || '',
         ts: Date.now()
@@ -1164,22 +1220,18 @@
       if (savedSession.sentRemindersDate === todayIso) {
         if (Array.isArray(savedSession.sentPending)) STATE.sentPending = new Set(savedSession.sentPending);
         if (Array.isArray(savedSession.sentMonthly)) STATE.sentMonthly = new Set(savedSession.sentMonthly);
+        if (Array.isArray(savedSession.sentPin)) STATE.sentPin = new Set(savedSession.sentPin);
       }
       if (savedSession.bulkQueue && savedSession.bulkQueue.active && Array.isArray(savedSession.bulkQueue.ids)) {
         STATE.bulkQueue = savedSession.bulkQueue;
       }
       if (savedSession.pin && savedSession.inAdmin) {
         restoreAdminSession(savedSession);
-      } else if (savedSession.pubQuery) {
-        document.getElementById('pubQuery').value = savedSession.pubQuery;
-        try {
-          const cachedLedger = JSON.parse(safeGet('madrasa_pub_ledger_cache') || 'null');
-          if (cachedLedger && cachedLedger.query === savedSession.pubQuery && cachedLedger.data) {
-            STATE.lastPublicLedger = cachedLedger.data;
-            renderPublicResult(cachedLedger.data);
-          }
-        } catch (e) {}
       }
+    }
+    // Restore saved Parent Public Login if Remember Me was enabled (always re-verifies PIN with server!)
+    if (!STATE.pin) {
+      restoreSavedPublicParent();
     }
 
     // Persist state right before app goes to background (WhatsApp, Print, Share, Download)
@@ -1311,6 +1363,13 @@
     shB.className = 'badge ' + (shOn ? 'badge-green' : 'badge-gray');
     document.getElementById('toggleSheetAutoSyncBtn').textContent = shOn ? 'ഓഫ് ചെയ്യുക' : 'ഓൺ ചെയ്യുക';
     updatePublicReceiptBadge();
+    const pinBadge = document.getElementById('parentPinStatusBadge');
+    if (pinBadge && STATE.adminData) {
+      const miss = (STATE.adminData.parents || []).filter(p => !p.parentPin).length;
+      const tot = (STATE.adminData.parents || []).length;
+      pinBadge.textContent = miss === 0 ? `എല്ലാവർക്കും PIN ഉണ്ട് (${tot}/${tot}) ✓` : `${miss} പേർക്ക് PIN ഇല്ല`;
+      pinBadge.className = 'badge ' + (miss === 0 ? 'badge-green' : 'badge-red');
+    }
   }
 
   async function toggleSheetAutoSync() {
@@ -1355,20 +1414,150 @@
     if (s.sheetUrl) { document.getElementById('openSheetLink').href = s.sheetUrl; document.getElementById('openSheetLink2').href = s.sheetUrl; }
   }
 
-  /* ==================== PUBLIC CHECK ==================== */
-  async function runPublicCheck(selectedYear) {
-    const q = document.getElementById('pubQuery').value.trim();
-    if (!q) return toast('മൊബൈൽ നമ്പറോ Parent ID-യോ നൽകുക.');
+  /* ==================== PUBLIC CHECK (MOBILE/ID + SECRET PIN) ==================== */
+  function togglePubPinVisibility() {
+    const inp = document.getElementById('pubPin');
+    if (inp) inp.type = (inp.type === 'password') ? 'text' : 'password';
+  }
+
+  function saveParentAuthLocal(query, pin) {
     try {
-      const res = await apiCall('publicCheck', { query: q, year: selectedYear || '' }, 'വിവരങ്ങൾ പരിശോധിക്കുന്നു...');
+      safeSet('madrasa_parent_auth_v1', JSON.stringify({
+        q: query,
+        p: btoa(unescape(encodeURIComponent(pin))),
+        ts: Date.now()
+      }));
+    } catch (e) {}
+  }
+
+  function loadParentAuthLocal() {
+    try {
+      const raw = safeGet('madrasa_parent_auth_v1');
+      if (!raw) return null;
+      const obj = JSON.parse(raw);
+      if (!obj || !obj.q || !obj.p) return null;
+      return { query: obj.q, pin: decodeURIComponent(escape(atob(obj.p))) };
+    } catch (e) { return null; }
+  }
+
+  function clearParentAuthLocal() {
+    safeDel('madrasa_parent_auth_v1');
+    safeDel('madrasa_pub_ledger_cache');
+  }
+
+  function restoreSavedPublicParent() {
+    const saved = loadParentAuthLocal();
+    if (!saved) return;
+    STATE.pubAuth = { query: saved.query, pin: saved.pin };
+    document.getElementById('pubQuery').value = saved.query;
+    document.getElementById('pubPin').value = saved.pin;
+    // Show cached ledger instantly while verifying live PIN with server
+    try {
+      const cached = JSON.parse(safeGet('madrasa_pub_ledger_cache') || 'null');
+      if (cached && cached.query === saved.query && cached.data) {
+        STATE.lastPublicLedger = cached.data;
+        renderPublicResult(cached.data);
+      }
+    } catch (e) {}
+    // Silent server verification — if PIN was changed on another device or by admin, auto-logout immediately!
+    apiCall('publicCheck', { query: saved.query, parentPin: saved.pin, year: '' }, '', true).then(res => {
       STATE.lastPublicLedger = res.data;
-      try { safeSet('madrasa_pub_ledger_cache', JSON.stringify({ query: q, data: res.data })); } catch (e) {}
+      try { safeSet('madrasa_pub_ledger_cache', JSON.stringify({ query: saved.query, data: res.data })); } catch (e) {}
+      renderPublicResult(res.data);
+    }).catch(err => {
+      const msg = String((err && err.message) || '');
+      if (msg.includes('PIN') || msg.includes('തെറ്റാണ്') || msg.includes('ലോക്ക്')) {
+        logoutPublicParent(true);
+        toast('നിങ്ങളുടെ രഹസ്യ PIN മാറ്റിയിട്ടുണ്ട്. പുതിയ PIN നൽകി വീണ്ടും ലോഗിൻ ചെയ്യുക.');
+      }
+    });
+  }
+
+  async function runPublicCheck(selectedYear) {
+    const q = (document.getElementById('pubQuery').value || STATE.pubAuth.query || '').trim();
+    const pPin = (document.getElementById('pubPin').value || STATE.pubAuth.pin || '').trim();
+    if (!q) return toast('മൊബൈൽ നമ്പറോ Parent ID-യോ നൽകുക.');
+    if (!pPin || pPin.length < 4) return toast('മദ്‌റസയിൽ നിന്ന് ലഭിച്ച രഹസ്യ PIN നൽകുക.');
+    try {
+      const res = await apiCall('publicCheck', { query: q, parentPin: pPin, year: selectedYear || '' }, 'വിവരങ്ങൾ പരിശോധിക്കുന്നു...');
+      STATE.pubAuth = { query: q, pin: pPin };
+      STATE.lastPublicLedger = res.data;
+      const rememberEl = document.getElementById('pubRemember');
+      if (!rememberEl || rememberEl.checked) {
+        saveParentAuthLocal(q, pPin);
+        try { safeSet('madrasa_pub_ledger_cache', JSON.stringify({ query: q, data: res.data })); } catch (e) {}
+      } else {
+        clearParentAuthLocal();
+      }
       saveSessionState();
       renderPublicResult(res.data);
-    } catch (e) { document.getElementById('pubResult').classList.add('hidden'); }
+    } catch (e) {
+      if (selectedYear && String(e.message || '').includes('PIN')) {
+        logoutPublicParent(true);
+      } else {
+        document.getElementById('pubResult').classList.add('hidden');
+        document.getElementById('pubLoginCard').classList.remove('hidden');
+      }
+    }
+  }
+
+  function logoutPublicParent(silent = false) {
+    STATE.pubAuth = { query: '', pin: '' };
+    STATE.lastPublicLedger = null;
+    clearParentAuthLocal();
+    document.getElementById('pubResult').classList.add('hidden');
+    document.getElementById('pubLoginCard').classList.remove('hidden');
+    document.getElementById('pubPin').value = '';
+    if (!silent) toast('ലോഗ് ഔട്ട് ചെയ്തു.');
+  }
+
+  function openParentPinChangeModal() {
+    if (!STATE.pubAuth || !STATE.pubAuth.query) return toast('ആദ്യം ലോഗിൻ ചെയ്യുക.');
+    document.getElementById('ppcOldPin').value = '';
+    document.getElementById('ppcNewPin').value = '';
+    document.getElementById('ppcConfirmPin').value = '';
+    openModal('parentPinChangeModal');
+  }
+
+  function checkWeakParentPinClient(pin, mobileStr) {
+    const p = String(pin || '').trim();
+    if (!/^\d{4,6}$/.test(p)) return 'പുതിയ PIN 4 മുതൽ 6 വരെ അക്കങ്ങൾ മാത്രമായിരിക്കണം.';
+    if (/^(\d)\1+$/.test(p)) return '0000, 1111 പോലെ ഒരേ അക്കങ്ങൾ ആവർത്തിക്കുന്ന PIN അനുവദനീയമല്ല.';
+    if ('01234567890'.includes(p) || '09876543210'.includes(p)) return '1234, 4321 പോലെ ക്രമത്തിലുള്ള അക്കങ്ങൾ PIN ആയി നൽകാൻ കഴിയില്ല.';
+    if (p.length === 4 && ((p[0] === p[1] && p[2] === p[3]) || (p[0] === p[2] && p[1] === p[3]))) return '1122, 1212 പോലെ എളുപ്പം ഊഹിക്കാവുന്ന PIN അനുവദനീയമല്ല.';
+    if (p.length === 6 && ((p.slice(0, 3) === p.slice(3)) || (p.slice(0, 2) === p.slice(2, 4) && p.slice(2, 4) === p.slice(4, 6)))) return 'ആവർത്തിക്കുന്ന അക്കങ്ങളുള്ള എളുപ്പമുള്ള PIN അനുവദനീയമല്ല.';
+    if (p.length === 4 && Number(p) >= 1990 && Number(p) <= 2035) return 'വർഷങ്ങൾ (ഉദാ: 2026) PIN ആയി നൽകാൻ കഴിയില്ല.';
+    const mob = String(mobileStr || '').replace(/\D/g, '').slice(-10);
+    if (mob.length === 10 && mob.includes(p)) return 'മൊബൈൽ നമ്പറിലെ അക്കങ്ങൾ തന്നെ PIN ആയി നൽകരുത്.';
+    return '';
+  }
+
+  async function submitParentPinChange() {
+    const oldP = document.getElementById('ppcOldPin').value.trim();
+    const newP = document.getElementById('ppcNewPin').value.trim();
+    const cfmP = document.getElementById('ppcConfirmPin').value.trim();
+    if (!oldP) return toast('നിലവിലെ PIN നൽകുക.');
+    const mobNow = (STATE.lastPublicLedger && STATE.lastPublicLedger.parent && STATE.lastPublicLedger.parent.mobile) || STATE.pubAuth.query || '';
+    const weakErr = checkWeakParentPinClient(newP, mobNow);
+    if (weakErr) return toast(weakErr);
+    if (oldP === newP) return toast('പുതിയ PIN പഴയതിൽ നിന്ന് വ്യത്യസ്തമായിരിക്കണം.');
+    if (newP !== cfmP) return toast('പുതിയ PIN-ഉം സ്ഥിരീകരണ PIN-ഉം ഒരേപോലെയല്ല.');
+    try {
+      const res = await apiCall('changeParentPin', {
+        query: STATE.pubAuth.query,
+        currentPin: oldP,
+        newPin: newP
+      }, 'PIN മാറ്റുന്നു...');
+      STATE.pubAuth.pin = newP;
+      document.getElementById('pubPin').value = newP;
+      if (loadParentAuthLocal()) saveParentAuthLocal(STATE.pubAuth.query, newP);
+      closeModal('parentPinChangeModal');
+      toast(res.message);
+    } catch (e) {}
   }
 
   function renderPublicResult(d) {
+    document.getElementById('pubLoginCard').classList.add('hidden');
     document.getElementById('pubResult').classList.remove('hidden');
     document.getElementById('pubParentName').textContent = d.parent.parentName;
     document.getElementById('pubParentId').textContent = 'Parent ID: ' + d.parent.parentId;
@@ -1936,8 +2125,16 @@
     document.getElementById('rcRem').textContent = r.remainingPending > 0 ? '₹' + r.remainingPending : '₹0 (കുടിശ്ശിക ഇല്ല ✓)';
     document.getElementById('rcFooter').textContent = s.footer || '';
 
-    const waBtn = document.getElementById('rcWaTextBtn');
-    if (waBtn) waBtn.classList.toggle('hidden', !!r.isPublicView);
+    const waImgBtn = document.getElementById('rcWaImgBtn');
+    const waHint = document.getElementById('rcWaHint');
+    const cleanMob = String(r.mobile || '').replace(/\D/g, '').slice(-10);
+    if (waImgBtn) {
+      waImgBtn.classList.toggle('hidden', !!r.isPublicView);
+      waImgBtn.textContent = cleanMob.length === 10
+        ? `💬 ${cleanMob}-ലേക്ക് ഇമേജ് അയക്കുക`
+        : '💬 വാട്സ്ആപ്പിൽ ഇമേജ് അയക്കുക';
+    }
+    if (waHint) { waHint.classList.add('hidden'); waHint.textContent = ''; }
 
     const qrWrap = document.getElementById('rcQrWrap'), qrBox = document.getElementById('rcQrBox'), qrCap = document.getElementById('rcQrCaption');
     qrBox.innerHTML = '';
@@ -1958,16 +2155,44 @@
     openModal('receiptModal', skipHistory);
   }
 
-  function shareWhatsAppText() {
+  async function shareReceiptImageToParentWA() {
     const r = STATE.lastReceipt;
-    const s = (STATE.adminData && STATE.adminData.settings) || (STATE.pubInfo && STATE.pubInfo.settings) || {};
     if (!r) return;
-    const kidsStr = (r.students || []).map(st => `${st.studentName} (ക്ലാസ് ${st.studentClass}, രജി. ${st.branchRegNo})`).join(', ') || '-';
-    const mFmt = (r.monthAmounts && r.monthAmounts.length) ? r.monthAmounts.map(x => formatYMText(x.ym) + (x.isBalance ? ' (ബാക്കി ₹' + x.amount + ')' : '')) : (r.months || []).map(formatYMText);
-    const items = r.displayItems || [...mFmt, ...(r.oldBalancePay > 0 ? ['മുൻകുടിശ്ശിക ₹' + r.oldBalancePay] : [])].join(', ');
-    const remTxt = r.remainingPending > 0 ? `₹${r.remainingPending}` + ((r.remainingMonths || []).length ? ` (${r.remainingMonths.map(formatYMText).join(', ')})` : '') : '₹0 (കുടിശ്ശിക ഇല്ല ✓)';
-    const lines = [`*${s.madrasaName || 'മദ്‌റസ'}*`, s.place || '', '--------------------', '*മാസ ഫീസ് റസിപ്റ്റ്*', `രസീത് നമ്പർ: *${r.receiptNo}*`, `തീയതി: ${r.date}`, `രക്ഷിതാവ്: ${r.parentName} (${r.parentId})`, `കുട്ടികൾ: ${kidsStr}`, `അടച്ച വിവരം: ${items}`, `*ആകെ അടച്ച തുക: ₹${r.totalAmount}* (${r.mode})`, `ബാക്കി കുടിശ്ശിക: ${remTxt}`, `കൈപ്പറ്റിയത്: ${r.collectedBy}`, '--------------------', s.footer || ''].filter(Boolean).join('\n');
-    openWhatsAppUrl(`https://wa.me/91${String(r.mobile || '').replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(lines)}`);
+    const mob = String(r.mobile || '').replace(/\D/g, '').slice(-10);
+    if (mob.length !== 10) {
+      toast('ഈ രക്ഷിതാവിന് 10 അക്ക മൊബൈൽ നമ്പർ ചേർത്തിട്ടില്ല; ഷെയർ മെനു തുറക്കുന്നു.');
+      return shareReceiptImage();
+    }
+    try {
+      saveSessionState();
+      showLoader('രസീത് ഇമേജ് തയ്യാറാക്കുന്നു...');
+      const blob = await generateReceiptBlob();
+      const fname = `Receipt_${r.receiptNo}.png`;
+      // 1. Save image to phone Gallery/Downloads so it appears first in WhatsApp gallery picker
+      triggerBlobDownload(blob, fname);
+      // 2. Also copy image to clipboard if browser supports ClipboardItem (allows instant paste in WhatsApp!)
+      let copied = false;
+      try {
+        if (navigator.clipboard && window.ClipboardItem) {
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+          copied = true;
+        }
+      } catch (e) {}
+      hideLoader();
+      const hintEl = document.getElementById('rcWaHint');
+      if (hintEl) {
+        hintEl.innerHTML = copied
+          ? `✅ <b>രസീത് ഇമേജ് സേവ് ചെയ്ത് കോപ്പി ചെയ്തു!</b> ഇപ്പോൾ <b>${mob}</b> എന്ന നമ്പറിന്റെ വാട്സ്ആപ്പ് ചാറ്റ് തുറക്കും — അവിടെ <b>📎 / 📷</b> അമർത്തി ആദ്യത്തെ ഫോട്ടോ (അല്ലെങ്കിൽ കീബോർഡിലെ കോപ്പി ചെയ്ത ഇമേജ്) അയക്കുക.`
+          : `✅ <b>രസീത് ഇമേജ് ഫോണിൽ സേവ് ചെയ്തു!</b> ഇപ്പോൾ <b>${mob}</b> എന്ന നമ്പറിന്റെ വാട്സ്ആപ്പ് ചാറ്റ് തുറക്കും — അവിടെ <b>📎 / 📷</b> അമർത്തി ആദ്യത്തെ ഫോട്ടോ അയക്കുക.`;
+        hintEl.classList.remove('hidden');
+      }
+      toast('ഇമേജ് സേവ് ചെയ്തു! ' + mob + ' ചാറ്റ് തുറക്കുന്നു...');
+      // 3. Open that exact parent's WhatsApp chat with NO text
+      setTimeout(() => { openWhatsAppUrl(`https://wa.me/91${mob}`); }, 350);
+    } catch (e) {
+      hideLoader();
+      toast('രസീത് ഇമേജ് തയ്യാറാക്കാൻ കഴിഞ്ഞില്ല.');
+    }
   }
 
   async function generateReceiptBlob() {
@@ -2012,7 +2237,7 @@
     const mode = document.getElementById('remAudience').value;
     STATE.customTemplates[mode] = document.getElementById('remCustomTemplate').value;
   }
-  function getSentSet(mode) { return mode === 'all' ? STATE.sentMonthly : STATE.sentPending; }
+  function getSentSet(mode) { return mode === 'pin' ? STATE.sentPin : (mode === 'all' ? STATE.sentMonthly : STATE.sentPending); }
   function getEligibleParentsForMode(mode, branchReg = '', searchQ = '') {
     const q = String(searchQ || '').trim().toLowerCase();
     return (STATE.adminData && STATE.adminData.parents ? STATE.adminData.parents : []).filter(p => {
@@ -2020,20 +2245,40 @@
       if (!isActiveParent) return false;
       if (mode === 'pending' && p.totalPending <= 0) return false;
       if (mode === 'all' && p.activeKids <= 0) return false;
+      if (mode === 'pin' && (!p.parentPin || String(p.mobile || '').replace(/\D/g, '').length < 10)) return false;
       if (branchReg && !(p.branches || []).includes(branchReg)) return false;
       if (q && !matchParentQuery(p, q)) return false;
       return true;
     });
+  }
+  function buildParentPinMessage(p) {
+    const s = STATE.adminData.settings || {};
+    const link = getPublicLinkText();
+    return [
+      `അസ്സലാമു അലൈക്കും *${p.parentName}*,`,
+      ``,
+      `*${s.madrasaName || 'മദ്‌റസ'}* ഓൺലൈൻ മാസ ഫീസ് പരിശോധിക്കുന്നതിനുള്ള നിങ്ങളുടെ സ്വകാര്യ ലോഗിൻ വിവരങ്ങൾ:`,
+      ``,
+      `📱 മൊബൈൽ നമ്പർ: *${p.mobile || p.parentId}*`,
+      `🆔 Parent ID: *${p.parentId}*`,
+      `🔑 രഹസ്യ PIN: *${p.parentPin}*`,
+      link ? `🌐 വെബ്സൈറ്റ്: ${link}` : '',
+      ``,
+      `_(ഈ രഹസ്യ PIN മറ്റുള്ളവർക്ക് ഷെയർ ചെയ്യാതിരിക്കുക. ലോഗിൻ ചെയ്ത ശേഷം നിങ്ങൾക്ക് സ്വന്തമായി PIN മാറ്റാവുന്നതാണ്.)_`
+    ].filter(x => x !== undefined).join('\n').replace(/\n{3,}/g, '\n\n');
   }
   function updateBulkQueueButtons() {
     if (!STATE.adminData) return;
     const br = document.getElementById('remBranchFilter') ? document.getElementById('remBranchFilter').value : '';
     const allAct = getEligibleParentsForMode('all', br, '');
     const pendAct = getEligibleParentsForMode('pending', br, '');
+    const pinAct = getEligibleParentsForMode('pin', br, '');
     const mBtn = document.getElementById('bulkMonthlyBtn');
     const pBtn = document.getElementById('bulkPendingBtn');
+    const kBtn = document.getElementById('bulkPinBtn');
     if (mBtn) mBtn.textContent = `📢 സജീവമായ എല്ലാവർക്കും അയക്കുക — മാസ ഫീസ് (${allAct.length} പേർ)`;
     if (pBtn) pBtn.textContent = `⚠️ കുടിശ്ശികയുള്ള എല്ലാവർക്കും അയക്കുക (${pendAct.length} പേർ)`;
+    if (kBtn) kBtn.textContent = `🔑 എല്ലാവർക്കും രഹസ്യ PIN അയക്കുക — ഒറ്റത്തവണ (${pinAct.length} പേർ)`;
   }
   function onReminderAudienceChange() {
     const mode = document.getElementById('remAudience').value;
@@ -2091,7 +2336,7 @@
     const br = branchSelectId && document.getElementById(branchSelectId) ? document.getElementById(branchSelectId).value : '';
     const allEligible = getEligibleParentsForMode(mode, br, '').filter(p => String(p.mobile || '').replace(/\D/g, '').length >= 10);
     if (allEligible.length === 0) {
-      return toast(mode === 'pending' ? 'കുടിശ്ശികയുള്ള സജീവ രക്ഷിതാക്കൾ ആരുമില്ല.' : 'സജീവമായ രക്ഷിതാക്കൾ ആരുമില്ല.');
+      return toast(mode === 'pin' ? 'PIN അയക്കാനുള്ള (മൊബൈൽ നമ്പറും PIN-ഉം ഉള്ള) രക്ഷിതാക്കളില്ല. ആദ്യം സിങ്ക് അമർത്തുക.' : (mode === 'pending' ? 'കുടിശ്ശികയുള്ള സജീവ രക്ഷിതാക്കൾ ആരുമില്ല.' : 'സജീവമായ രക്ഷിതാക്കൾ ആരുമില്ല.'));
     }
     const sentSet = getSentSet(mode);
     let queueList = allEligible.filter(p => !sentSet.has(p.parentId));
@@ -2117,7 +2362,7 @@
   function resumeBulkQueueUI(skipHistory = false) {
     const q = STATE.bulkQueue;
     if (!q || !q.active) return;
-    document.getElementById('bqTitle').textContent = q.mode === 'pending' ? '⚠️ കുടിശ്ശിക — ഒറ്റ ക്ലിക്ക് WA ക്യൂ' : '📢 മാസ ഫീസ് — ഒറ്റ ക്ലിക്ക് WA ക്യൂ';
+    document.getElementById('bqTitle').textContent = q.mode === 'pin' ? '🔑 രഹസ്യ PIN — ഒറ്റ ക്ലിക്ക് WA ക്യൂ' : (q.mode === 'pending' ? '⚠️ കുടിശ്ശിക — ഒറ്റ ക്ലിക്ക് WA ക്യൂ' : '📢 മാസ ഫീസ് — ഒറ്റ ക്ലിക്ക് WA ക്യൂ');
     renderBulkQueueStep();
     openModal('bulkQueueModal', skipHistory);
   }
@@ -2147,14 +2392,15 @@
     const p = STATE.parentMap.get(pid) || STATE.adminData.parents.find(x => x.parentId === pid);
     if (!p) { q.index++; renderBulkQueueStep(); return; }
 
-    const amtLabel = q.mode === 'pending' ? `കുടിശ്ശിക: ₹${p.totalPending}` : `മാസ ഫീസ്: ₹${p.currentMonthlyRate}`;
-    const msg = buildIndividualReminderMsg(p, getTemplateForMode(q.mode));
+    const amtLabel = q.mode === 'pin' ? `രഹസ്യ PIN: ${p.parentPin}` : (q.mode === 'pending' ? `കുടിശ്ശിക: ₹${p.totalPending}` : `മാസ ഫീസ്: ₹${p.currentMonthlyRate}`);
+    const msg = q.mode === 'pin' ? buildParentPinMessage(p) : buildIndividualReminderMsg(p, getTemplateForMode(q.mode));
     document.getElementById('bqParentName').textContent = `${q.index + 1}. ${p.parentName} (${p.parentId})`;
     document.getElementById('bqParentMeta').textContent = `📱 ${p.mobile}  •  ${amtLabel}`;
     document.getElementById('bqMsgPreview').textContent = msg;
     const btn = document.getElementById('bqSendNextBtn');
     const nextNum = q.index + 1;
-    btn.textContent = `💬 അയക്കുക (${nextNum}/${total} — ${p.parentName} • ${q.mode === 'pending' ? '₹' + p.totalPending : '₹' + p.currentMonthlyRate})`;
+    const tagTxt = q.mode === 'pin' ? ('PIN: ' + p.parentPin) : (q.mode === 'pending' ? '₹' + p.totalPending : '₹' + p.currentMonthlyRate);
+    btn.textContent = `💬 അയക്കുക (${nextNum}/${total} — ${p.parentName} • ${tagTxt})`;
   }
 
   function sendCurrentBulkQueueItem() {
@@ -2164,7 +2410,7 @@
     const p = STATE.parentMap.get(pid) || STATE.adminData.parents.find(x => x.parentId === pid);
     if (!p) { q.index++; renderBulkQueueStep(); return; }
 
-    const msg = buildIndividualReminderMsg(p, getTemplateForMode(q.mode));
+    const msg = q.mode === 'pin' ? buildParentPinMessage(p) : buildIndividualReminderMsg(p, getTemplateForMode(q.mode));
     const url = `https://wa.me/91${String(p.mobile || '').replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(msg)}`;
     getSentSet(q.mode).add(pid);
     q.sentCount++;
@@ -2349,15 +2595,20 @@
         return `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;padding:6px 0;border-top:1px dashed var(--border);"><div><b>${esc(s.studentName)}</b> (${esc(s.studentId)}) — ക്ലാസ് ${esc(s.studentClass || '-')} | ${esc(s.branchName)} (${esc(s.branchRegNo)}) <span class="badge ${isAct ? 'badge-green' : 'badge-gray'}">${isAct ? 'പഠിക്കുന്നു' : esc(s.status)}</span>${effMeta}</div><div class="btn-row">${acts}</div></div>`;
       }).join('');
 
+      const hasValidMob = String(p.mobile || '').replace(/\D/g, '').length >= 10;
+      const pinWaBtn = (!isArch && p.parentPin && hasValidMob)
+        ? `<button type="button" class="btn btn-wa btn-sm" onclick="sendParentPinWA('${esc(p.parentId)}')">🔑 PIN അയക്കുക</button>`
+        : '';
       let parentBtns = '';
       if (isArch) {
         parentBtns = `<button type="button" class="btn btn-secondary btn-sm" onclick="openParentStatementTab('${esc(p.parentId)}')">📑 റിപ്പോർട്ട്</button><button type="button" class="btn btn-primary btn-sm" onclick="toggleArchiveParent('${esc(p.parentId)}', false)">♻️ തിരിച്ചുചേർക്കുക</button><button type="button" class="btn btn-danger btn-sm" onclick="deleteParentRecord('${esc(p.parentId)}')">🗑️ ഡിലീറ്റ്</button>`;
       } else {
         const archBtn = hasPayments ? `<button type="button" class="btn btn-secondary btn-sm" onclick="toggleArchiveParent('${esc(p.parentId)}', true)">📦 Archive</button>` : '';
-        parentBtns = `<button type="button" class="btn btn-outline btn-sm" onclick="openStudentModal('add','${esc(p.parentId)}')">+ കുട്ടി</button><button type="button" class="btn btn-secondary btn-sm" onclick="openParentStatementTab('${esc(p.parentId)}')">📑 റിപ്പോർട്ട്</button><button type="button" class="btn btn-secondary btn-sm" onclick="openEditParentModal('${esc(p.parentId)}')">എഡിറ്റ്</button>${archBtn}<button type="button" class="btn btn-danger btn-sm" onclick="deleteParentRecord('${esc(p.parentId)}')">🗑️ ഡിലീറ്റ്</button>`;
+        parentBtns = `<button type="button" class="btn btn-outline btn-sm" onclick="openStudentModal('add','${esc(p.parentId)}')">+ കുട്ടി</button>${pinWaBtn}<button type="button" class="btn btn-secondary btn-sm" onclick="openParentStatementTab('${esc(p.parentId)}')">📑 റിപ്പോർട്ട്</button><button type="button" class="btn btn-secondary btn-sm" onclick="openEditParentModal('${esc(p.parentId)}')">എഡിറ്റ്</button>${archBtn}<button type="button" class="btn btn-danger btn-sm" onclick="deleteParentRecord('${esc(p.parentId)}')">🗑️ ഡിലീറ്റ്</button>`;
       }
 
-      return `<div style="border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;background:${isArch ? '#f9fafb' : '#fff'};"><div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;"><div><b>${esc(p.parentName)}</b> <span class="badge ${isArch ? 'badge-gray' : 'badge-green'}">${esc(p.parentId)}</span> ${isArch ? '<span class="badge badge-gray">Archived</span>' : ''}<div style="font-size:0.79rem;color:var(--muted);">മൊബൈൽ: ${esc(p.mobile)} | മാസ ഫീസ്: <b>₹${p.currentMonthlyRate}</b> | കുടിശ്ശിക: <b style="color:${p.totalPending>0?'var(--danger)':'var(--primary)'}">₹${p.totalPending}</b></div></div><div class="btn-row">${parentBtns}</div></div><div style="margin-top:8px;">${stRows || '<div style="font-size:0.79rem;color:var(--muted)">കുട്ടികളെ ചേർത്തിട്ടില്ല</div>'}</div></div>`;
+      const pinBadge = p.parentPin ? `<span class="badge" style="background:#dbeafe;color:#1e40af;">🔑 PIN: ${esc(p.parentPin)}</span>` : `<span class="badge badge-red">PIN ഇല്ല</span>`;
+      return `<div style="border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;background:${isArch ? '#f9fafb' : '#fff'};"><div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;"><div><b>${esc(p.parentName)}</b> <span class="badge ${isArch ? 'badge-gray' : 'badge-green'}">${esc(p.parentId)}</span> ${pinBadge} ${isArch ? '<span class="badge badge-gray">Archived</span>' : ''}<div style="font-size:0.79rem;color:var(--muted);">മൊബൈൽ: ${esc(p.mobile || 'ഇല്ല')} | മാസ ഫീസ്: <b>₹${p.currentMonthlyRate}</b> | കുടിശ്ശിക: <b style="color:${p.totalPending>0?'var(--danger)':'var(--primary)'}">₹${p.totalPending}</b></div></div><div class="btn-row">${parentBtns}</div></div><div style="margin-top:8px;">${stRows || '<div style="font-size:0.79rem;color:var(--muted)">കുട്ടികളെ ചേർത്തിട്ടില്ല</div>'}</div></div>`;
     }).join('');
     if (list.length > lim) {
       html += `<div style="text-align:center;margin-top:10px;"><button type="button" class="btn btn-outline btn-sm" onclick="loadMoreList('parents', 40)">+ കൂടുതൽ കാണുക (${list.length - lim} രക്ഷിതാക്കൾ ബാക്കി)</button></div>`;
@@ -2622,9 +2873,45 @@
     }
   }
 
+  function fillRandomParentPinField() {
+    const mob = (document.getElementById('pmMobile') && document.getElementById('pmMobile').value) || '';
+    let p = '';
+    for (let i = 0; i < 60; i++) {
+      const cand = String(Math.floor(1000 + Math.random() * 9000));
+      if (!checkWeakParentPinClient(cand, mob)) { p = cand; break; }
+    }
+    document.getElementById('pmParentPin').value = p || String(Math.floor(1000 + Math.random() * 9000));
+  }
+
+  function sendParentPinWA(parentId) {
+    const p = STATE.parentMap.get(parentId) || (STATE.adminData.parents || []).find(x => x.parentId === parentId);
+    if (!p) return;
+    const mob = String(p.mobile || '').replace(/\D/g, '').slice(-10);
+    if (mob.length !== 10) return toast('ഈ രക്ഷിതാവിന് 10 അക്ക മൊബൈൽ നമ്പർ ചേർത്തിട്ടില്ല.');
+    if (!p.parentPin) return toast('ആദ്യം ഈ രക്ഷിതാവിന് രഹസ്യ PIN സൃഷ്ടിക്കുക (എഡിറ്റ് അല്ലെങ്കിൽ സിങ്ക് വഴി).');
+    STATE.sentPin.add(parentId);
+    saveSessionState();
+    openWhatsAppUrl(`https://wa.me/91${mob}?text=${encodeURIComponent(buildParentPinMessage(p))}`);
+  }
+
+  async function generateAllMissingParentPins() {
+    try {
+      const res = await apiCall('generateMissingParentPins', { pin: STATE.pin }, 'രക്ഷിതാക്കൾക്ക് രഹസ്യ PIN സൃഷ്ടിക്കുന്നു...');
+      if (res.data) {
+        STATE.adminData = res.data;
+        cacheAdminPayload(res.data);
+        hydrateAdminUI(false);
+      } else {
+        await refreshAdminData();
+      }
+      toast(res.message);
+    } catch (e) {}
+  }
+
   function openNewParentModal() {
     document.getElementById('pmTitle').textContent = 'പുതിയ രക്ഷിതാവ് & അഡ്മിഷൻ'; document.getElementById('pmIsNew').value = '1'; document.getElementById('pmParentId').value = '';
     document.getElementById('pmName').value = ''; document.getElementById('pmMobile').value = ''; document.getElementById('pmOldBal').value = '0'; document.getElementById('pmCustomFee').value = '';
+    fillRandomParentPinField();
     document.getElementById('pmEffMonth').value = STATE.adminData.currentYM; document.getElementById('pmFirstStudentBox').classList.remove('hidden');
     document.getElementById('pmStudentsList').innerHTML = '';
     addParentModalStudentRow();
@@ -2634,6 +2921,7 @@
     const p = STATE.parentMap.get(parentId) || STATE.adminData.parents.find(x => x.parentId === parentId); if (!p) return;
     document.getElementById('pmTitle').textContent = 'രക്ഷിതാവ് എഡിറ്റ് (' + p.parentId + ')'; document.getElementById('pmIsNew').value = '0'; document.getElementById('pmParentId').value = p.parentId;
     document.getElementById('pmName').value = p.parentName; document.getElementById('pmMobile').value = p.mobile; document.getElementById('pmOldBal').value = p.oldBalance; document.getElementById('pmCustomFee').value = p.customFee;
+    document.getElementById('pmParentPin').value = p.parentPin || '';
     document.getElementById('pmFirstStudentBox').classList.add('hidden'); openModal('parentModal');
   }
   async function submitParentForm() {
@@ -2660,6 +2948,7 @@
       mobile: document.getElementById('pmMobile').value.trim(),
       oldBalance: document.getElementById('pmOldBal').value,
       customFee: document.getElementById('pmCustomFee').value.trim(),
+      parentPin: document.getElementById('pmParentPin').value.trim(),
       effectiveMonth: document.getElementById('pmEffMonth').value,
       students: students
     };
