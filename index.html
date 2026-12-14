@@ -390,12 +390,17 @@
       <!-- TAB 3: REMINDERS -->
       <div id="tab-remind" class="admin-tab-pane hidden">
         <div class="card">
-          <div class="card-title">📢 മാസാരംഭ പൊതു ഓർമ്മപ്പെടുത്തൽ (വാട്സ്ആപ്പ് ഗ്രൂപ്പിലേക്ക്)</div>
-          <div class="field"><textarea id="groupReminderMsg" rows="6"></textarea></div>
+          <div class="card-title">
+            <span>📢 മാസാരംഭ പൊതു ഓർമ്മപ്പെടുത്തൽ (വാട്സ്ആപ്പ് ഗ്രൂപ്പിലേക്ക്)</span>
+            <span id="groupTplSavedBadge" class="badge badge-gray">ഡിഫോൾട്ട്</span>
+          </div>
+          <div class="field"><textarea id="groupReminderMsg" rows="6" oninput="onGroupReminderInput()"></textarea></div>
+          <div style="font-size:0.73rem; color:var(--muted); margin:-4px 0 9px;">ടാഗുകൾ (ഐച്ഛികം): <code>{monthName}</code>, <code>{madrasa}</code>, <code>{link}</code></div>
           <div class="btn-row">
-            <button type="button" class="btn btn-primary btn-sm" onclick="copyGroupReminder()">📋 കോപ്പി</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="saveReminderTemplatesToCloud()">💾 സേവ് ചെയ്യുക</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="copyGroupReminder()">📋 കോപ്പി</button>
             <button type="button" class="btn btn-wa btn-sm" onclick="shareGroupReminderWA()">💬 വാട്സ്ആപ്പ് ഷെയർ</button>
-            <button type="button" class="btn btn-secondary btn-sm" onclick="resetGroupReminderTemplate()">🔄 ഡിഫോൾട്ട്</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="resetGroupReminderTemplate(true)">🔄 ഡിഫോൾട്ട്</button>
           </div>
         </div>
         <div class="card">
@@ -419,10 +424,15 @@
             <div class="field"><label>ബ്രാഞ്ച്</label><select id="remBranchFilter" onchange="STATE.limits.reminders=50;renderReminderList()"><option value="">എല്ലാ ബ്രാഞ്ചുകളും</option></select></div>
             <div class="field"><label>തിരയുക</label><input id="remSearch" type="text" placeholder="പേര്, മൊബൈൽ, Parent/കുട്ടി ID..." oninput="debouncedRenderReminders()" /></div>
           </div>
-          <details style="margin-bottom:12px;">
-            <summary style="cursor:pointer; font-size:0.83rem; font-weight:600; color:var(--primary);">✏️ മെസ്സേജ് ടെംപ്ലേറ്റ് എഡിറ്റ് ചെയ്യുക</summary>
-            <div style="font-size:0.74rem; color:var(--muted); margin-top:5px;">ലഭ്യമായ ടാഗുകൾ: <code>{parent}</code>, <code>{parentId}</code>, <code>{rate}</code>, <code>{pending}</code>, <code>{months}</code>, <code>{monthName}</code>, <code>{madrasa}</code>, <code>{link}</code></div>
+          <details id="remTemplateDetails" style="margin-bottom:12px;">
+            <summary style="cursor:pointer; font-size:0.83rem; font-weight:600; color:var(--primary);">✏️ കുടിശ്ശിക / മാസാരംഭ മെസ്സേജ് ടെംപ്ലേറ്റ് എഡിറ്റ് ചെയ്ത് സേവ് ചെയ്യുക</summary>
+            <div style="font-size:0.74rem; color:var(--muted); margin-top:5px;">മുകളിലെ <b>പട്ടിക കാണേണ്ടത്</b> എന്നതിൽ നിന്ന് <i>കുടിശ്ശികയുള്ളവർ</i> അല്ലെങ്കിൽ <i>മാസാരംഭം</i> തിരഞ്ഞെടുത്ത് രണ്ടിന്റെയും മെസ്സേജുകൾ വെവ്വേറെ എഡിറ്റ് ചെയ്ത് <b>💾 സേവ് ചെയ്യുക</b> അമർത്തുക.</div>
+            <div style="font-size:0.73rem; color:var(--muted); margin-top:4px;">ലഭ്യമായ ടാഗുകൾ: <code>{parent}</code>, <code>{parentId}</code>, <code>{rate}</code>, <code>{pending}</code>, <code>{months}</code>, <code>{monthName}</code>, <code>{madrasa}</code>, <code>{link}</code></div>
             <div style="margin-top:8px;"><textarea id="remCustomTemplate" rows="5" oninput="saveCustomTemplateForMode()"></textarea></div>
+            <div class="btn-row" style="margin-top:8px;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="saveReminderTemplatesToCloud()">💾 മെസ്സേജ് സേവ് ചെയ്യുക</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="resetIndividualReminderTemplate()">🔄 ഡിഫോൾട്ട് ആക്കുക</button>
+            </div>
           </details>
           <div id="remListWrap" class="table-wrap"></div>
         </div>
@@ -900,7 +910,7 @@
     slabValues: [150, 300], appAutoSyncOn: true, autoSyncTimer: null, lastSyncMs: 0,
     sentPending: new Set(), sentMonthly: new Set(), sentPin: new Set(), filteredCollectionRows: [],
     pubAuth: { query: '', pin: '' },
-    settingsDirty: false, ratesDirty: false,
+    settingsDirty: false, ratesDirty: false, lastInputMs: 0, reminderDirty: false,
     activeTab: 'dash', receiptModalOpen: false, lastBackPressMs: 0,
     customTemplates: { pending: '', all: '' },
     bulkQueue: { active: false, mode: 'pending', ids: [], index: 0, sentCount: 0, skippedCount: 0, awaitingReturn: false },
@@ -1107,11 +1117,13 @@
   }
   function isUserEditing() {
     if (document.querySelector('.modal-backdrop.show')) return true;
-    const ae = document.activeElement;
-    if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT')) return true;
-    if (STATE.settingsDirty || STATE.ratesDirty) return true;
+    if (STATE.settingsDirty || STATE.ratesDirty || STATE.reminderDirty) return true;
     const colArea = document.getElementById('collectWorkArea');
     if (colArea && !colArea.classList.contains('hidden')) return true;
+    const ae = document.activeElement;
+    if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT')) {
+      if (Date.now() - (STATE.lastInputMs || 0) < 8000) return true;
+    }
     return false;
   }
 
@@ -1266,6 +1278,8 @@
       }
     });
 
+    document.addEventListener('input', () => { STATE.lastInputMs = Date.now(); }, true);
+    document.addEventListener('change', () => { STATE.lastInputMs = Date.now(); }, true);
     const cCard = document.getElementById('centralSettingsCard');
     if (cCard) {
       cCard.addEventListener('input', () => { STATE.settingsDirty = true; });
@@ -1909,9 +1923,10 @@
       if (STATE.signatureData) { sp.src = STATE.signatureData; sp.style.display = 'block'; } else sp.style.display = 'none';
     }
 
-    if (!document.getElementById('remCustomTemplate').value) {
+    loadSavedReminderTemplates(d.settings, isBackground);
+    if (!STATE.reminderDirty) {
       const m = document.getElementById('remAudience').value;
-      document.getElementById('remCustomTemplate').value = getDefaultReminderTemplate(m);
+      document.getElementById('remCustomTemplate').value = (STATE.customTemplates && STATE.customTemplates[m]) || getDefaultReminderTemplate(m);
     }
     const skipRatesForm = STATE.ratesDirty || (isBackground && isFocusInside('#ratesSettingsCard'));
     if (!skipRatesForm) {
@@ -2215,28 +2230,151 @@
 
   /* ==================== REMINDERS & REPORTS ==================== */
   function getPublicLinkText() { const u = (STATE.adminData && STATE.adminData.settings && STATE.adminData.settings.publicSiteUrl) || window.location.href.split('?')[0]; return u.startsWith('http') ? u : ''; }
-  function resetGroupReminderTemplate(force = true) {
-    const box = document.getElementById('groupReminderMsg'); if (!force && box.value.trim()) return;
-    const s = STATE.adminData.settings, link = getPublicLinkText();
-    box.value = `അസ്സലാമു അലൈക്കും,\n\n*${s.madrasaName}* - *${formatYMText(STATE.adminData.currentYM)}* മാസത്തെ മാസ ഫീസ് കൃത്യസമയത്ത് അടച്ച് സഹകരിക്കണമെന്ന് അഭ്യർത്ഥിക്കുന്നു.\n\n` + (link ? `ഓൺലൈൻ പരിശോധന: ${link}\n\n` : '') + `_(മാസ ഫീസ് ഇതിനകം അടച്ചിട്ടുണ്ടെങ്കിൽ ഈ മെസ്സേജ് അവഗണിക്കുക.)_`;
+
+  function getDefaultGroupReminderText() {
+    const s = (STATE.adminData && STATE.adminData.settings) || {};
+    const link = getPublicLinkText();
+    const mName = STATE.adminData ? formatYMText(STATE.adminData.currentYM) : '';
+    return `അസ്സലാമു അലൈക്കും,\n\n*${s.madrasaName || 'മദ്‌റസ'}* - *${mName}* മാസത്തെ മാസ ഫീസ് കൃത്യസമയത്ത് അടച്ച് സഹകരിക്കണമെന്ന് അഭ്യർത്ഥിക്കുന്നു.\n\n` + (link ? `ഓൺലൈൻ പരിശോധന: ${link}\n\n` : '') + `_(മാസ ഫീസ് ഇതിനകം അടച്ചിട്ടുണ്ടെങ്കിൽ ഈ മെസ്സേജ് അവഗണിക്കുക.)_`;
   }
-  function copyGroupReminder() { navigator.clipboard.writeText(document.getElementById('groupReminderMsg').value).then(() => toast('കോപ്പി ചെയ്തു!')).catch(() => toast('കോപ്പി ചെയ്യാൻ കഴിഞ്ഞില്ല.')); }
-  function shareGroupReminderWA() { openWhatsAppUrl('https://wa.me/?text=' + encodeURIComponent(document.getElementById('groupReminderMsg').value)); }
+
+  function renderGroupMessageWithTags(rawTxt) {
+    const s = (STATE.adminData && STATE.adminData.settings) || {};
+    const link = getPublicLinkText();
+    const mName = STATE.adminData ? formatYMText(STATE.adminData.currentYM) : '';
+    return String(rawTxt || '')
+      .replace(/\{monthName\}/g, mName)
+      .replace(/\{madrasa\}/g, s.madrasaName || 'മദ്‌റസ')
+      .replace(/\{link\}/g, link ? ('ഓൺലൈൻ പരിശോധന: ' + link) : '');
+  }
+
+  function persistReminderTemplatesLocal() {
+    try {
+      safeSet('madrasa_rem_templates_v1', JSON.stringify({
+        group: STATE.customTemplates.group || '',
+        pending: STATE.customTemplates.pending || '',
+        all: STATE.customTemplates.all || ''
+      }));
+    } catch (e) {}
+  }
+
+  function loadSavedReminderTemplates(settingsObj, isBackground = false) {
+    let localObj = {};
+    try { localObj = JSON.parse(safeGet('madrasa_rem_templates_v1') || '{}') || {}; } catch (e) {}
+    const s = settingsObj || {};
+    if (!STATE.reminderDirty) {
+      STATE.customTemplates.group = (s.groupReminderTemplate !== undefined && s.groupReminderTemplate !== '') ? s.groupReminderTemplate : (localObj.group || '');
+      STATE.customTemplates.pending = (s.dueReminderTemplate !== undefined && s.dueReminderTemplate !== '') ? s.dueReminderTemplate : (localObj.pending || '');
+      STATE.customTemplates.all = (s.monthlyReminderTemplate !== undefined && s.monthlyReminderTemplate !== '') ? s.monthlyReminderTemplate : (localObj.all || '');
+      persistReminderTemplatesLocal();
+    }
+    const badge = document.getElementById('groupTplSavedBadge');
+    if (badge) {
+      if (STATE.reminderDirty) {
+        badge.textContent = 'സേവ് ചെയ്തിട്ടില്ല *';
+        badge.className = 'badge badge-red';
+      } else if (STATE.customTemplates.group) {
+        badge.textContent = 'സേവ് ചെയ്തത് ✓';
+        badge.className = 'badge badge-green';
+      } else {
+        badge.textContent = 'ഡിഫോൾട്ട്';
+        badge.className = 'badge badge-gray';
+      }
+    }
+  }
+
+  function onGroupReminderInput() {
+    const box = document.getElementById('groupReminderMsg');
+    STATE.customTemplates.group = box ? box.value : '';
+    STATE.reminderDirty = true;
+    persistReminderTemplatesLocal();
+    const badge = document.getElementById('groupTplSavedBadge');
+    if (badge) { badge.textContent = 'സേവ് ചെയ്തിട്ടില്ല *'; badge.className = 'badge badge-red'; }
+  }
+
+  function resetGroupReminderTemplate(force = true) {
+    const box = document.getElementById('groupReminderMsg');
+    if (!box) return;
+    if (force) {
+      STATE.customTemplates.group = '';
+      STATE.reminderDirty = true;
+      persistReminderTemplatesLocal();
+      box.value = getDefaultGroupReminderText();
+      const badge = document.getElementById('groupTplSavedBadge');
+      if (badge) { badge.textContent = 'ഡിഫോൾട്ട് (സേവ് അമർത്തുക)'; badge.className = 'badge badge-gray'; }
+      toast('ഡിഫോൾട്ട് മെസ്സേജ് തിരികെ കൊണ്ടുവന്നു. സ്ഥിരമാക്കാൻ "💾 സേവ് ചെയ്യുക" അമർത്തുക.');
+      return;
+    }
+    if (!box.value.trim()) {
+      box.value = STATE.customTemplates.group ? STATE.customTemplates.group : getDefaultGroupReminderText();
+    }
+  }
+
+  function copyGroupReminder() {
+    const txtOut = renderGroupMessageWithTags(document.getElementById('groupReminderMsg').value);
+    navigator.clipboard.writeText(txtOut).then(() => toast('കോപ്പി ചെയ്തു!')).catch(() => toast('കോപ്പി ചെയ്യാൻ കഴിഞ്ഞില്ല.'));
+  }
+
+  function shareGroupReminderWA() {
+    const txtOut = renderGroupMessageWithTags(document.getElementById('groupReminderMsg').value);
+    openWhatsAppUrl('https://wa.me/?text=' + encodeURIComponent(txtOut));
+  }
+
   function getDefaultReminderTemplate(mode) {
     return (mode === 'pending')
       ? `അസ്സലാമു അലൈക്കും {parent} ({parentId}),\n\n*{madrasa}* മാസ ഫീസിൽ താങ്കളുടെ *{pending}* കുടിശ്ശിക ബാക്കിയുണ്ട്.\nഅടയ്ക്കാത്ത വിവരം: {months}\n\nകൃത്യസമയത്ത് അടച്ച് സഹകരിക്കണമെന്ന് അഭ്യർത്ഥിക്കുന്നു.\n{link}\n\n_(മാസ ഫീസ് ഇതിനകം അടച്ചിട്ടുണ്ടെങ്കിൽ ഈ മെസ്സേജ് അവഗണിക്കുക.)_`
       : `അസ്സലാമു അലൈക്കും {parent} ({parentId}),\n\n*{madrasa}* - *{monthName}* മാസത്തെ മാസ ഫീസ് (*{rate}*) കൃത്യസമയത്ത് അടച്ച് സഹകരിക്കണമെന്ന് ഓർമ്മപ്പെടുത്തുന്നു.\nനിലവിലെ കുടിശ്ശിക: {pending}\n{link}\n\n_(മാസ ഫീസ് ഇതിനകം അടച്ചിട്ടുണ്ടെങ്കിൽ ഈ മെസ്സേജ് അവഗണിക്കുക.)_`;
   }
+
   function getTemplateForMode(mode) {
     const curMode = document.getElementById('remAudience') ? document.getElementById('remAudience').value : 'pending';
     const box = document.getElementById('remCustomTemplate');
     if (mode === curMode && box && box.value.trim()) return box.value;
     return (STATE.customTemplates && STATE.customTemplates[mode]) || getDefaultReminderTemplate(mode);
   }
+
   function saveCustomTemplateForMode() {
     const mode = document.getElementById('remAudience').value;
     STATE.customTemplates[mode] = document.getElementById('remCustomTemplate').value;
+    STATE.reminderDirty = true;
+    persistReminderTemplatesLocal();
   }
+
+  function resetIndividualReminderTemplate() {
+    const mode = document.getElementById('remAudience').value;
+    STATE.customTemplates[mode] = '';
+    STATE.reminderDirty = true;
+    document.getElementById('remCustomTemplate').value = getDefaultReminderTemplate(mode);
+    persistReminderTemplatesLocal();
+    toast('ഡിഫോൾട്ട് ടെംപ്ലേറ്റ് തിരികെ കൊണ്ടുവന്നു. സ്ഥിരമാക്കാൻ "💾 മെസ്സേജ് സേവ് ചെയ്യുക" അമർത്തുക.');
+  }
+
+  async function saveReminderTemplatesToCloud() {
+    const gBox = document.getElementById('groupReminderMsg');
+    if (gBox && STATE.reminderDirty) STATE.customTemplates.group = gBox.value;
+    const curMode = document.getElementById('remAudience') ? document.getElementById('remAudience').value : 'pending';
+    const rBox = document.getElementById('remCustomTemplate');
+    if (rBox && STATE.reminderDirty) STATE.customTemplates[curMode] = rBox.value;
+    persistReminderTemplatesLocal();
+    try {
+      await apiCall('saveSettings', {
+        pin: STATE.pin,
+        groupReminderTemplate: STATE.customTemplates.group || '',
+        dueReminderTemplate: STATE.customTemplates.pending || '',
+        monthlyReminderTemplate: STATE.customTemplates.all || ''
+      }, 'മെസ്സേജ് ടെംപ്ലേറ്റുകൾ ക്ലൗഡിൽ സേവ് ചെയ്യുന്നു...');
+      STATE.reminderDirty = false;
+      if (STATE.adminData && STATE.adminData.settings) {
+        STATE.adminData.settings.groupReminderTemplate = STATE.customTemplates.group || '';
+        STATE.adminData.settings.dueReminderTemplate = STATE.customTemplates.pending || '';
+        STATE.adminData.settings.monthlyReminderTemplate = STATE.customTemplates.all || '';
+        cacheAdminPayload(STATE.adminData);
+      }
+      loadSavedReminderTemplates(STATE.adminData ? STATE.adminData.settings : {}, false);
+      toast('ഓർമ്മപ്പെടുത്തൽ & കുടിശ്ശിക മെസ്സേജുകൾ സ്ഥിരമായി സേവ് ചെയ്തു ✓');
+    } catch (e) {}
+  }
+
   function getSentSet(mode) { return mode === 'pin' ? STATE.sentPin : (mode === 'all' ? STATE.sentMonthly : STATE.sentPending); }
   function getEligibleParentsForMode(mode, branchReg = '', searchQ = '') {
     const q = String(searchQ || '').trim().toLowerCase();
@@ -3229,7 +3367,10 @@
         receiptQrMode: document.getElementById('setQrMode').value,
         signLabel: document.getElementById('setSignLabel').value.trim(),
         logo: STATE.centralLogoData, signature: STATE.signatureData, newPin: newPin,
-        publicReceiptDownload: isPublicReceiptAllowed()
+        publicReceiptDownload: isPublicReceiptAllowed(),
+        groupReminderTemplate: STATE.customTemplates.group || '',
+        dueReminderTemplate: STATE.customTemplates.pending || '',
+        monthlyReminderTemplate: STATE.customTemplates.all || ''
       }, 'സേവ് ചെയ്യുന്നു...');
       if (newPin && newPin.length >= 4) { STATE.pin = newPin; safeSet('madrasa_pin_hash', hashPin(newPin)); saveSessionState(); }
       STATE.settingsDirty = false;
