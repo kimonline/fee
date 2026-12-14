@@ -208,14 +208,14 @@
     <section id="publicSection">
       <div id="pubLoginCard" class="card">
         <div class="card-title">🔐 രക്ഷിതാവ് ലോഗിൻ — മാസ ഫീസ് പരിശോധന</div>
-        <div class="helper">മദ്‌റസയിൽ രജിസ്റ്റർ ചെയ്ത <b>10 അക്ക മൊബൈൽ നമ്പറും</b> (അല്ലെങ്കിൽ Parent ID), നിങ്ങൾക്ക് ലഭിച്ച <b>രഹസ്യ PIN-ഉം</b> നൽകി പരിശോധിക്കുക. സ്വന്തം വിവരങ്ങൾ മാത്രമേ കാണാനാകൂ.</div>
+        <div class="helper">മദ്‌റസയിൽ രജിസ്റ്റർ ചെയ്ത <b>10 അക്ക മൊബൈൽ നമ്പറും</b> (അല്ലെങ്കിൽ Parent ID), നിങ്ങൾക്ക് ലഭിച്ച <b>രഹസ്യ PIN-ഉം</b> നൽകി പരിശോധിക്കുക.</div>
         <div class="grid-2">
           <div class="field">
             <label>മൊബൈൽ നമ്പർ അല്ലെങ്കിൽ Parent ID *</label>
             <input id="pubQuery" type="text" placeholder="10 അക്ക മൊബൈൽ നമ്പർ / Parent ID..." onkeydown="if(event.key==='Enter'){const el=document.getElementById('pubPin'); if(el) el.focus();}" />
           </div>
           <div class="field">
-            <label>രഹസ്യ PIN (4 അക്കം) *</label>
+            <label>രഹസ്യ PIN *</label>
             <div style="display:flex; gap:6px;">
               <input id="pubPin" type="password" inputmode="numeric" maxlength="6" placeholder="രഹസ്യ PIN നൽകുക..." onkeydown="if(event.key==='Enter') runPublicCheck()" />
               <button type="button" class="btn btn-secondary btn-sm" onclick="togglePubPinVisibility()" title="കാണുക / മറയ്ക്കുക">👁️</button>
