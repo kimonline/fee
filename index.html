@@ -775,7 +775,7 @@
           <span style="font-weight:700; font-size:0.86rem; color:var(--primary);">വിദ്യാർത്ഥികളുടെ വിവരങ്ങൾ</span>
           <button type="button" class="btn btn-outline btn-sm" onclick="addParentModalStudentRow()">+ അടുത്ത കുട്ടി</button>
         </div>
-        <div class="field"><label>ഫീസ് തുടങ്ങേണ്ട മാസം *</label><input id="pmEffMonth" type="month" /></div>
+        <div class="field"><label>ഫീസ് തുടങ്ങേണ്ട മാസം (Effective Month — ഈ മാസത്തെ ഫീസും കൂട്ടും) *</label><input id="pmEffMonth" type="month" /></div>
         <div id="pmStudentsList"></div>
         <button type="button" class="btn btn-outline btn-sm" style="width:100%; border-style:dashed;" onclick="addParentModalStudentRow()">+ മറ്റൊരു കുട്ടിയെ കൂടി ചേർക്കുക</button>
       </div>
@@ -2345,7 +2345,8 @@
         const acts = isArch ? delStBtn : (isAct
           ? `<button type="button" class="btn btn-secondary btn-sm" onclick="openStudentModal('edit','${esc(p.parentId)}','${esc(s.studentId)}')">എഡിറ്റ്</button><button type="button" class="btn btn-outline btn-sm" onclick="openStudentModal('leave','${esc(p.parentId)}','${esc(s.studentId)}')">പിരിഞ്ഞുപോയി</button>${delStBtn}`
           : `<button type="button" class="btn btn-outline btn-sm" onclick="openStudentModal('rejoin','${esc(p.parentId)}','${esc(s.studentId)}')">തിരിച്ചുചേർക്കുക</button>${delStBtn}`);
-        return `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;padding:6px 0;border-top:1px dashed var(--border);"><div><b>${esc(s.studentName)}</b> (${esc(s.studentId)}) — ക്ലാസ് ${esc(s.studentClass)} | ${esc(s.branchName)} (${esc(s.branchRegNo)}) <span class="badge ${isAct ? 'badge-green' : 'badge-gray'}">${isAct ? 'പഠിക്കുന്നു' : esc(s.status)}</span></div><div class="btn-row">${acts}</div></div>`;
+        const effMeta = s.joinMonth ? ` <span style="font-size:0.74rem;color:var(--muted);">• Effective: ${esc(formatYMText(s.joinMonth))}</span>` : '';
+        return `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;padding:6px 0;border-top:1px dashed var(--border);"><div><b>${esc(s.studentName)}</b> (${esc(s.studentId)}) — ക്ലാസ് ${esc(s.studentClass || '-')} | ${esc(s.branchName)} (${esc(s.branchRegNo)}) <span class="badge ${isAct ? 'badge-green' : 'badge-gray'}">${isAct ? 'പഠിക്കുന്നു' : esc(s.status)}</span>${effMeta}</div><div class="btn-row">${acts}</div></div>`;
       }).join('');
 
       let parentBtns = '';
@@ -2675,28 +2676,30 @@
     document.getElementById('smNameWrap').classList.remove('hidden'); document.getElementById('smBranchClassWrap').classList.remove('hidden'); document.getElementById('smMonthWrap').classList.remove('hidden');
     if (mode === 'add') {
       document.getElementById('smTitle').textContent = 'പുതിയ കുട്ടിയെ ചേർക്കുക';
-      document.getElementById('smHelper').textContent = 'അഡ്മിഷൻ നമ്പറും ഫീസ് തുടങ്ങേണ്ട മാസവും നൽകുക.';
-      document.getElementById('smMonthLabel').textContent = 'ഫീസ് തുടങ്ങേണ്ട മാസം *';
+      document.getElementById('smHelper').textContent = 'അഡ്മിഷൻ നമ്പറും Effective Month-ഉം നൽകുക. തിരഞ്ഞെടുക്കുന്ന മാസത്തെ ഫീസും കൂട്ടിയാണ് കണക്കാക്കുക.';
+      document.getElementById('smMonthLabel').textContent = 'ഫീസ് തുടങ്ങേണ്ട മാസം (Effective Month) *';
       idWrap.classList.remove('hidden'); idInp.value = '';
       document.getElementById('smName').value = '';
       populateBranchesSelect('smBranch'); populateClassesForSelect('smBranch', 'smClass');
     } else if (mode === 'edit') {
       document.getElementById('smTitle').textContent = 'കുട്ടിയെ എഡിറ്റ് ചെയ്യുക';
-      document.getElementById('smHelper').textContent = 'അഡ്മിഷൻ നമ്പർ, പേര്, ബ്രാഞ്ച് അല്ലെങ്കിൽ ക്ലാസ് തിരുത്തുക.';
+      document.getElementById('smHelper').textContent = 'അഡ്മിഷൻ നമ്പർ, പേര്, ബ്രാഞ്ച്, ക്ലാസ്, Effective Month എന്നിവ തിരുത്താം. തിരഞ്ഞെടുക്കുന്ന മാസത്തെ ഫീസും ഉൾപ്പെടുത്തിയാണ് കണക്കാക്കുക.';
+      document.getElementById('smMonthLabel').textContent = 'ഫീസ് തുടങ്ങേണ്ട മാസം (Effective Month) *';
       idWrap.classList.remove('hidden'); idInp.value = st ? st.studentId : '';
       document.getElementById('smName').value = st ? st.studentName : '';
-      populateBranchesSelect('smBranch', st.branchRegNo); populateClassesForSelect('smBranch', 'smClass', st.studentClass);
-      document.getElementById('smMonthWrap').classList.add('hidden');
+      populateBranchesSelect('smBranch', st ? st.branchRegNo : ''); populateClassesForSelect('smBranch', 'smClass', st ? st.studentClass : '');
+      document.getElementById('smEffMonth').value = (st && st.joinMonth) ? st.joinMonth : STATE.adminData.currentYM;
+      document.getElementById('smMonthWrap').classList.remove('hidden');
     } else if (mode === 'leave') {
       document.getElementById('smTitle').textContent = st.studentName + ' - പിരിഞ്ഞുപോകൽ';
-      document.getElementById('smHelper').textContent = 'ഏത് മാസം മുതലാണ് ഫീസ് നിർത്തേണ്ടത് എന്ന് തിരഞ്ഞെടുക്കുക.';
+      document.getElementById('smHelper').textContent = 'ഏത് മാസം മുതലാണ് ഫീസ് നിർത്തേണ്ടത് എന്ന് തിരഞ്ഞെടുക്കുക. (ആ മാസം മുതൽ ഫീസ് ഒഴിവാക്കും; ആ മാസത്തെ ഫീസ് കൂട്ടണമെങ്കിൽ അടുത്ത മാസം നൽകുക.)';
       document.getElementById('smMonthLabel').textContent = 'ഫീസ് നിർത്തേണ്ട മാസം *';
       idWrap.classList.add('hidden');
       document.getElementById('smNameWrap').classList.add('hidden'); document.getElementById('smBranchClassWrap').classList.add('hidden');
     } else if (mode === 'rejoin') {
       document.getElementById('smTitle').textContent = st.studentName + ' - തിരിച്ചുവരവ്';
-      document.getElementById('smHelper').textContent = 'തിരിച്ചുവരുന്ന മാസവും ക്ലാസും തിരഞ്ഞെടുക്കുക.';
-      document.getElementById('smMonthLabel').textContent = 'തിരിച്ചുവരുന്ന മാസം *';
+      document.getElementById('smHelper').textContent = 'തിരിച്ചുവരുന്ന മാസവും ക്ലാസും തിരഞ്ഞെടുക്കുക. (തിരഞ്ഞെടുക്കുന്ന മാസത്തെ ഫീസും കൂട്ടിയാണ് കണക്കാക്കുക.)';
+      document.getElementById('smMonthLabel').textContent = 'തിരിച്ചുവരുന്ന മാസം (Effective Month) *';
       idWrap.classList.add('hidden');
       document.getElementById('smNameWrap').classList.add('hidden');
       populateBranchesSelect('smBranch', st.branchRegNo); populateClassesForSelect('smBranch', 'smClass', st.studentClass);
