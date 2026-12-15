@@ -212,7 +212,7 @@
         <div class="grid-2">
           <div class="field">
             <label>മൊബൈൽ നമ്പർ അല്ലെങ്കിൽ Parent ID *</label>
-            <input id="pubQuery" type="text" placeholder="10 അക്ക മൊബൈൽ നമ്പർ / Parent ID..." onkeydown="if(event.key==='Enter'){const el=document.getElementById('pubPin'); if(el) el.focus();}" />
+            <input id="pubQuery" type="text" placeholder="മൊബൈൽ നമ്പർ (+91...) / Parent ID..." onpaste="handleQueryOrMobilePaste(this)" onkeydown="if(event.key==='Enter'){const el=document.getElementById('pubPin'); if(el) el.focus();}" />
           </div>
           <div class="field">
             <label>രഹസ്യ PIN *</label>
@@ -364,8 +364,13 @@
           <div id="colPInfo" style="font-size:0.83rem; color:var(--muted); margin-bottom:10px;"></div>
           <div style="font-weight:700; font-size:0.87rem; color:var(--danger); margin-top:6px;">കുടിശ്ശികയുള്ള മാസങ്ങൾ:</div>
           <div id="colPendingMonths" class="fee-check-grid"></div>
-          <details style="margin:9px 0;">
-            <summary style="cursor:pointer; font-size:0.84rem; font-weight:600; color:var(--accent);">+ അഡ്വാൻസ് മാസങ്ങൾ (മുൻകൂർ അടയ്ക്കാൻ)</summary>
+          <details id="colAdvanceDetails" style="margin:9px 0;">
+            <summary style="cursor:pointer; font-size:0.84rem; font-weight:600; color:var(--accent);">+ അഡ്വാൻസ് മാസങ്ങൾ (1 വർഷം / 12 മാസം വരെ മുൻകൂർ അടയ്ക്കാൻ)</summary>
+            <div class="btn-row" style="margin-top:8px;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="selectAdvanceMonths(6)">6 മാസം ടിക്ക്</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="selectAdvanceMonths(12)">1 വർഷം (12 മാസം) ടിക്ക്</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="selectAdvanceMonths(0)">അഡ്വാൻസ് മാറ്റുക</button>
+            </div>
             <div id="colUpcomingMonths" class="fee-check-grid"></div>
           </details>
           <div id="colOldBalBox" class="field hidden" style="background:var(--warn-soft); padding:10px; border-radius:10px; margin-top:9px;">
@@ -477,7 +482,29 @@
             </div>
             <div id="rpSummary" style="font-size:0.84rem; margin-bottom:10px;"></div>
             <div id="rpTableWrap" class="table-wrap"></div>
+            <div id="rpArchiveActionRow" class="hidden" style="margin-top:11px; padding-top:10px; border-top:1px dashed var(--border);">
+              <button type="button" id="rpLoadArchBtn" class="btn btn-outline btn-sm" onclick="loadArchivedForSelectedParent()">🗄️ ഈ രക്ഷിതാവിന്റെ ആർക്കൈവ് ചെയ്ത പഴയ രസീതുകൾ കൂടി കാണുക</button>
+              <div id="rpArchivedWrap" class="table-wrap" style="margin-top:9px;"></div>
+            </div>
           </div>
+        </div>
+
+        <!-- ON-DEMAND ARCHIVED RECEIPTS CARD (Zero impact on active app speed!) -->
+        <div class="card" id="archivedReceiptsCard">
+          <div class="card-title">
+            <span>🗄️ ആർക്കൈവ് ചെയ്ത പഴയ രസീതുകൾ (Archived Receipts)</span>
+            <div class="btn-row">
+              <button type="button" id="archExportCsvBtn" class="btn btn-secondary btn-sm hidden" onclick="exportArchivedReceiptsCSV()">📥 CSV</button>
+            </div>
+          </div>
+          <div class="helper">ആപ്പിന്റെ വേഗത കുറയാതിരിക്കാൻ ആർക്കൈവ് ചെയ്ത വർഷങ്ങളിലെ രസീതുകൾ നിങ്ങൾ താഴെ വർഷം തിരഞ്ഞെടുത്ത് <b>കാണുക</b> അമർത്തുമ്പോൾ മാത്രമേ ലോഡ് ചെയ്യൂ.</div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:10px;">
+            <select id="archViewYearSelect" style="width:auto; min-width:170px;"></select>
+            <button type="button" id="archLoadYearBtn" class="btn btn-primary btn-sm" onclick="loadArchivedReceiptsByYear()">🔍 ആർക്കൈവ് രസീതുകൾ കാണുക</button>
+            <input id="archReceiptSearch" type="text" placeholder="രസീത് നമ്പർ, പേര്, Parent ID, മൊബൈൽ..." style="flex:1; min-width:200px;" oninput="debouncedRenderArchivedReceipts()" />
+          </div>
+          <div id="archReceiptsSummary" style="font-size:0.81rem; color:var(--primary); font-weight:600; margin-bottom:8px;"></div>
+          <div id="archReceiptsTableWrap" class="table-wrap"></div>
         </div>
       </div>
 
@@ -566,6 +593,42 @@
             <div style="font-weight:700; font-size:0.9rem; color:var(--primary); margin-bottom:6px;">🚀 GitHub Pages-നുള്ള index.html ഡൗൺലോഡ് ചെയ്യുക</div>
             <div class="field"><input id="ghScriptUrlInput" type="url" placeholder="https://script.google.com/macros/s/..../exec" /></div>
             <button type="button" class="btn btn-primary" onclick="downloadGithubIndex()">📥 GitHub-നുള്ള index.html ഡൗൺലോഡ്</button>
+          </div>
+        </div>
+
+        <!-- Yearly Data Archive & Auto-Archive Card -->
+        <div class="card" id="archiveSettingsCard">
+          <div class="card-title">
+            <span>🗄️ വാർഷിക ഡാറ്റ ആർക്കൈവ് (ദീർഘകാല വേഗതയ്ക്ക്)</span>
+            <span id="archiveCutoffBadge" class="badge badge-gray">ആർക്കൈവ് ചെയ്തിട്ടില്ല</span>
+          </div>
+          <div class="helper">പഴയ വർഷത്തെ പെയ്മെന്റുകൾ <b>Payments_Archive_YYYY</b> എന്ന പ്രത്യേക Google Sheet ടാബിലേക്ക് സുരക്ഷിതമായി മാറ്റാം. എല്ലാ രക്ഷിതാക്കളുടെയും ബാക്കി കുടിശ്ശിക തനിയെ <b>Old_Balance</b>-ലേക്ക് ചേരുന്നതിനാൽ <b>കുടിശ്ശിക ഒരു രൂപ പോലും മാറില്ല</b>; ആപ്പ് എക്കാലവും വേഗത്തിൽ പ്രവർത്തിക്കും.</div>
+
+          <div style="border:1px solid var(--border); border-radius:11px; padding:12px; background:#f9fafb; margin-bottom:12px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+            <div style="flex:1; min-width:210px;">
+              <div style="font-weight:700; font-size:0.87rem; margin-bottom:3px;">⚡ ഓട്ടോ ആർക്കൈവ് (2 വർഷം പഴക്കമുള്ളവ തനിയെ)</div>
+              <div id="autoArchiveDesc" style="font-size:0.76rem; color:var(--muted);">ON ആക്കിയാൽ 2 വർഷം പഴക്കമുള്ള പെയ്മെന്റുകൾ തനിയെ ആർക്കൈവ് ആകും (കഴിഞ്ഞ വർഷവും നടപ്പ് വർഷവും എപ്പോഴും ആപ്പിൽ തുടരും).</div>
+            </div>
+            <div class="btn-row">
+              <span id="autoArchiveBadge" class="badge badge-gray">OFF (മാനുവൽ)</span>
+              <label class="switch" title="വാർഷിക ഓട്ടോ ആർക്കൈവ് ON / OFF">
+                <input id="autoArchiveToggle" type="checkbox" onchange="toggleAutoArchiveSetting(this)" />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div style="border:1px solid #fde68a; border-radius:11px; padding:12px; background:#fffbeb;">
+            <div style="font-weight:700; font-size:0.87rem; color:#92400e; margin-bottom:7px;">📅 മാനുവൽ വാർഷിക ആർക്കൈവ് (കഴിഞ്ഞ വർഷം ക്ലോസ് ചെയ്യാൻ)</div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+              <select id="archiveYearSelect" style="width:auto; min-width:170px; flex:1;"></select>
+              <button type="button" id="archivePreviewBtn" class="btn btn-primary btn-sm" onclick="openArchiveYearPreview()">🔍 പ്രിവ്യൂ കണ്ട് ആർക്കൈവ് ചെയ്യുക</button>
+            </div>
+            <div id="archiveStatsLine" style="font-size:0.76rem; color:#78350f; margin-top:7px;"></div>
+            <div id="archiveLogLine" style="font-size:0.74rem; color:#065f46; margin-top:4px;"></div>
+            <div id="archiveViewShortcutWrap" class="hidden" style="margin-top:9px;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="jumpToArchivedReceiptsViewer()">🧾 ആർക്കൈവ് ചെയ്ത പഴയ രസീതുകൾ കാണുക</button>
+            </div>
           </div>
         </div>
 
@@ -760,6 +823,25 @@
     </div>
   </div>
 
+  <div id="archiveYearModal" class="modal-backdrop">
+    <div class="modal" style="max-width:480px; border:2px solid var(--primary);">
+      <div class="card-title">
+        <span id="ayTitle">🗄️ വാർഷിക ആർക്കൈവ് പ്രിവ്യൂ</span>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('archiveYearModal')">✕</button>
+      </div>
+      <div id="aySummary" class="helper" style="font-size:0.83rem; line-height:1.6;"></div>
+      <div id="ayDetails" style="background:#f9fafb; border:1px solid var(--border); border-radius:10px; padding:11px 13px; font-size:0.82rem; margin-bottom:12px; color:#1f2937;"></div>
+      <label style="display:flex; align-items:flex-start; gap:9px; background:#ecfdf5; border:1px solid #a7f3d0; border-radius:10px; padding:10px; cursor:pointer; margin-bottom:14px; font-size:0.81rem; color:#065f46;">
+        <input id="ayConfirmChk" type="checkbox" style="width:auto; margin-top:3px; transform:scale(1.2); accent-color:var(--primary);" onchange="toggleArchiveConfirmBtn()" />
+        <span>പഴയ പെയ്മെന്റുകൾ പ്രത്യേക ആർക്കൈവ് ഷീറ്റിലേക്ക് മാറ്റാനും, ബാക്കി കുടിശ്ശിക Old_Balance-ലേക്ക് ക്രമീകരിക്കാനും ഞാൻ സമ്മതിക്കുന്നു.</span>
+      </label>
+      <div class="btn-row" style="justify-content:flex-end;">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('archiveYearModal')">റദ്ദാക്കുക</button>
+        <button type="button" id="ayExecuteBtn" class="btn btn-primary" disabled style="opacity:0.45; cursor:not-allowed;" onclick="executeArchiveYearConfirmed()">🗄️ വർഷം ആർക്കൈവ് ചെയ്യുക</button>
+      </div>
+    </div>
+  </div>
+
   <div id="parentPinChangeModal" class="modal-backdrop">
     <div class="modal" style="max-width:390px;">
       <div class="card-title">
@@ -823,7 +905,7 @@
       <input type="hidden" id="pmIsNew" /><input type="hidden" id="pmParentId" />
       <div class="grid-2">
         <div class="field"><label>രക്ഷിതാവിന്റെ പേര് *</label><input id="pmName" type="text" /></div>
-        <div class="field"><label>മൊബൈൽ നമ്പർ (10 അക്കം) *</label><input id="pmMobile" type="tel" maxlength="10" /></div>
+        <div class="field"><label>മൊബൈൽ നമ്പർ *</label><input id="pmMobile" type="tel" maxlength="25" placeholder="ഉദാ: +91 98097 78243" onpaste="handleMobilePaste(this)" onblur="normalizeMobileField(this)" /></div>
         <div class="field"><label>മുൻവർഷ കുടിശ്ശിക (₹)</label><input id="pmOldBal" type="number" min="0" value="0" /></div>
         <div class="field"><label>പ്രത്യേക ഫീസ് ഇളവ്</label><input id="pmCustomFee" type="number" min="0" placeholder="ഒഴിച്ചിട്ടാൽ സാധാരണ നിരക്ക്" /></div>
       </div>
@@ -918,7 +1000,13 @@
     renderedTabs: new Set(),
     limits: { pending: 50, recentRec: 30, parents: 40, reminders: 50, report: 50 },
     pendingDelete: null,
-    ignoreNextPopCount: 0
+    ignoreNextPopCount: 0,
+    receiptBlobCache: { key: '', blob: null },
+    busyLock: false,
+    pendingArchiveYear: null,
+    archivedReceiptsData: null,
+    archivedReceiptMap: new Map(),
+    parentArchivedReceipts: null
   };
 
   function debounce(fn, wait = 180) {
@@ -934,6 +1022,7 @@
   const debouncedRenderReminders = debounce(() => { STATE.limits.reminders = 50; renderReminderList(); }, 180);
   const debouncedFilterCollect = debounce(() => filterCollectParents(), 150);
   const debouncedFilterReportParents = debounce(() => filterReportParents(), 150);
+  const debouncedRenderArchivedReceipts = debounce(() => renderArchivedReceiptsTable(false), 180);
 
   function buildAdminIndexes(d) {
     STATE.parentMap = new Map();
@@ -958,26 +1047,74 @@
     });
   }
 
+  function cleanMobileClient(val) {
+    const digits = String(val === null || val === undefined ? '' : val).replace(/\D/g, '');
+    return digits.length >= 10 ? digits.slice(-10) : digits;
+  }
+
+  function normalizeMobileField(el) {
+    if (!el) return;
+    const raw = String(el.value || '');
+    const digits = raw.replace(/\D/g, '');
+    if (digits.length >= 10) {
+      el.value = digits.slice(-10);
+    } else if (raw !== digits) {
+      el.value = digits;
+    }
+  }
+
+  function handleMobilePaste(el) {
+    setTimeout(() => {
+      if (!el) return;
+      const digits = String(el.value || '').replace(/\D/g, '');
+      if (digits.length >= 10) {
+        el.value = digits.slice(-10);
+      } else if (digits) {
+        el.value = digits;
+      }
+    }, 10);
+  }
+
+  function handleQueryOrMobilePaste(el) {
+    setTimeout(() => {
+      if (!el) return;
+      const raw = String(el.value || '').replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim();
+      const hasLetters = /[a-zA-Z\u0d00-\u0d7f]/.test(raw);
+      const digits = raw.replace(/\D/g, '');
+      if (!hasLetters && digits.length >= 10) {
+        el.value = digits.slice(-10);
+      } else {
+        el.value = raw;
+      }
+    }, 10);
+  }
+
   function matchParentQuery(p, rawQuery) {
-    const q = String(rawQuery || '').trim().toLowerCase();
+    const q = String(rawQuery || '').replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim().toLowerCase();
     if (!q) return true;
     const hay = p._q || '';
     if (hay.includes(q)) return true;
     const digitsOnly = q.replace(/\D/g, '');
-    if (digitsOnly.length >= 4 && digitsOnly === q.replace(/[\s\-+()]/g, '') && hay.includes(digitsOnly)) return true;
+    const hasLetters = /[a-z\u0d00-\u0d7f]/i.test(q);
+    if (!hasLetters && digitsOnly.length >= 4) {
+      const last10 = digitsOnly.length > 10 ? digitsOnly.slice(-10) : digitsOnly;
+      if (hay.includes(digitsOnly) || hay.includes(last10)) return true;
+    }
     const tokens = q.split(/\s+/).filter(Boolean);
     return tokens.length > 1 && tokens.every(t => hay.includes(t));
   }
 
   function rankParentMatch(p, rawQuery) {
-    const q = String(rawQuery || '').trim().toLowerCase();
+    const q = String(rawQuery || '').replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim().toLowerCase();
     if (!q) return 3;
     const pid = String(p.parentId || '').trim().toLowerCase();
     const mob = String(p.mobile || '').replace(/\D/g, '');
+    const qDigits = q.replace(/\D/g, '');
+    const qMob = qDigits.length > 10 ? qDigits.slice(-10) : qDigits;
     const pname = String(p.parentName || '').trim().toLowerCase();
     const sts = p.students || [];
     // Priority 0: Exact match on Student ID, Parent ID, or Mobile
-    if (pid === q || (mob && mob === q.replace(/\D/g, ''))) return 0;
+    if (pid === q || (mob && qMob && mob === qMob)) return 0;
     for (let i = 0; i < sts.length; i++) {
       if (String(sts[i].studentId || '').trim().toLowerCase() === q) return 0;
     }
@@ -1384,6 +1521,7 @@
       pinBadge.textContent = miss === 0 ? `എല്ലാവർക്കും PIN ഉണ്ട് (${tot}/${tot}) ✓` : `${miss} പേർക്ക് PIN ഇല്ല`;
       pinBadge.className = 'badge ' + (miss === 0 ? 'badge-green' : 'badge-red');
     }
+    renderArchiveSettingsUI();
   }
 
   async function toggleSheetAutoSync() {
@@ -1392,6 +1530,287 @@
       const res = await apiCall('toggleAutoSync', { pin: STATE.pin, enable: !curOn }, 'ഷീറ്റ് ഓട്ടോ സിങ്ക് മാറ്റുന്നു...');
       STATE.adminData.settings.autoSyncEnabled = res.enabled; updateSyncBadges(); toast(res.message);
     } catch (e) {}
+  }
+
+  function renderArchiveSettingsUI() {
+    if (!STATE.adminData) return;
+    const d = STATE.adminData;
+    const info = d.archiveInfo || {};
+    const s = d.settings || {};
+    const cutoff = info.cutoffMonth || s.archiveCutoffMonth || '';
+    const logStr = info.archivedYearsLog || s.archivedYearsLog || '';
+    const autoOn = !!(info.autoArchiveEnabled || s.autoArchiveEnabled);
+    const activeRows = info.activePaymentRows !== undefined ? info.activePaymentRows : (d.stats && d.stats.activePaymentRows ? d.stats.activePaymentRows : 0);
+
+    const cutB = document.getElementById('archiveCutoffBadge');
+    if (cutB) {
+      cutB.textContent = cutoff ? ('കട്ട്-ഓഫ്: ' + formatYMText(cutoff) + ' മുതൽ') : 'ആർക്കൈവ് ചെയ്തിട്ടില്ല';
+      cutB.className = 'badge ' + (cutoff ? 'badge-green' : 'badge-gray');
+    }
+
+    const aBadge = document.getElementById('autoArchiveBadge');
+    const aToggle = document.getElementById('autoArchiveToggle');
+    if (aBadge) {
+      aBadge.textContent = autoOn ? 'ON (തനിയെ)' : 'OFF (മാനുവൽ)';
+      aBadge.className = 'badge ' + (autoOn ? 'badge-green' : 'badge-gray');
+    }
+    if (aToggle) aToggle.checked = autoOn;
+
+    const sel = document.getElementById('archiveYearSelect');
+    const btn = document.getElementById('archivePreviewBtn');
+    const years = Array.isArray(info.eligibleYears) ? info.eligibleYears : [];
+    if (sel) {
+      if (years.length === 0) {
+        sel.innerHTML = '<option value="">ആർക്കൈവ് ചെയ്യാൻ കഴിഞ്ഞ വർഷങ്ങളില്ല</option>';
+        if (btn) btn.disabled = true;
+      } else {
+        const prev = sel.value;
+        sel.innerHTML = years.map(y => `<option value="${y}">${y} വർഷം വരെ ആർക്കൈവ് ചെയ്യുക</option>`).join('');
+        if (prev && years.map(String).includes(String(prev))) sel.value = prev;
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    const statsEl = document.getElementById('archiveStatsLine');
+    if (statsEl) {
+      statsEl.innerHTML = `നിലവിലെ സജീവ <b>Payments</b> വരികൾ: <b>${activeRows}</b>` +
+        (info.autoArchiveNextTarget ? ` • ഓട്ടോ ആർക്കൈവ് പരിധി: <b>${info.autoArchiveNextTarget}</b>-ഉം അതിനു മുൻപുള്ളതും` : '');
+    }
+    const logEl = document.getElementById('archiveLogLine');
+    if (logEl) {
+      logEl.textContent = logStr ? ('✅ ആർക്കൈവ് ചെയ്ത വർഷങ്ങൾ: ' + logStr) : '';
+    }
+
+    const archYears = Array.isArray(info.archivedYears) ? info.archivedYears : [];
+    const shortWrap = document.getElementById('archiveViewShortcutWrap');
+    if (shortWrap) shortWrap.classList.toggle('hidden', archYears.length === 0);
+
+    const viewSel = document.getElementById('archViewYearSelect');
+    const viewBtn = document.getElementById('archLoadYearBtn');
+    if (viewSel) {
+      if (archYears.length === 0) {
+        viewSel.innerHTML = '<option value="">ആർക്കൈവ് ചെയ്ത വർഷങ്ങളില്ല</option>';
+        if (viewBtn) viewBtn.disabled = true;
+      } else {
+        const prevV = viewSel.value;
+        viewSel.innerHTML = archYears.map(y => `<option value="${y}">${y} വർഷത്തെ രസീതുകൾ</option>`).join('');
+        if (prevV && archYears.map(String).includes(String(prevV))) viewSel.value = prevV;
+        if (viewBtn) viewBtn.disabled = false;
+      }
+    }
+  }
+
+  function jumpToArchivedReceiptsViewer() {
+    activateAdminTabByKey('reports');
+    setTimeout(() => {
+      const card = document.getElementById('archivedReceiptsCard');
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 120);
+  }
+
+  async function loadArchivedReceiptsByYear() {
+    const sel = document.getElementById('archViewYearSelect');
+    const yr = sel ? Number(sel.value) : 0;
+    if (!yr) return toast('ആർക്കൈവ് ചെയ്ത വർഷം തിരഞ്ഞെടുക്കുക.');
+    try {
+      const res = await apiCall('getArchivedReceipts', { pin: STATE.pin, year: yr }, yr + ' വർഷത്തെ ആർക്കൈവ് രസീതുകൾ എടുക്കുന്നു...');
+      const data = res.data || { year: yr, receipts: [], totalAmount: 0 };
+      (data.receipts || []).forEach(r => {
+        const p = STATE.parentMap.get(r.parentId);
+        if (p) {
+          if (!r.parentName || r.parentName === r.parentId) r.parentName = p.parentName;
+          if (!r.mobile) r.mobile = p.mobile;
+        }
+        r._q = ((r.receiptNo || '') + ' ' + (r.parentName || '') + ' ' + (r.parentId || '') + ' ' + (r.mobile || '')).toLowerCase();
+        STATE.archivedReceiptMap.set(String(r.receiptNo) + '_' + yr, r);
+      });
+      STATE.archivedReceiptsData = data;
+      STATE.limits.archivedRec = 50;
+      const csvBtn = document.getElementById('archExportCsvBtn');
+      if (csvBtn) csvBtn.classList.toggle('hidden', !(data.receipts && data.receipts.length > 0));
+      renderArchivedReceiptsTable(false);
+    } catch (e) {}
+  }
+
+  function renderArchivedReceiptsTable(loadMore = false) {
+    const data = STATE.archivedReceiptsData;
+    const sumEl = document.getElementById('archReceiptsSummary');
+    const wrapEl = document.getElementById('archReceiptsTableWrap');
+    if (!data || !wrapEl) return;
+    if (loadMore) STATE.limits.archivedRec = (STATE.limits.archivedRec || 50) + 50;
+    const lim = STATE.limits.archivedRec || 50;
+
+    const qEl = document.getElementById('archReceiptSearch');
+    const q = qEl ? qEl.value.replace(/[‎‏‪-‮⁦-⁩]/g, '').trim().toLowerCase() : '';
+    const qDig = q.replace(/\D/g, '');
+    const qMob10 = (!/[a-zഀ-ൿ]/i.test(q) && qDig.length >= 4) ? (qDig.length > 10 ? qDig.slice(-10) : qDig) : '';
+    const all = data.receipts || [];
+    const list = q ? all.filter(r => (r._q || '').includes(q) || (qMob10 && (r._q || '').includes(qMob10))) : all;
+    const shown = list.slice(0, lim);
+
+    if (sumEl) {
+      sumEl.textContent = `📦 ${data.year} ആർക്കൈവ് (${data.sheetName}) — ആകെ ${all.length} രസീതുകൾ • ആകെ തുക: ₹${data.totalAmount || 0}`;
+    }
+
+    let html = '<table><thead><tr><th>രസീത്</th><th>തീയതി</th><th>രക്ഷിതാവ്</th><th>വിവരം</th><th>രീതി</th><th>തുക</th><th>ആക്ഷൻ</th></tr></thead><tbody>';
+    if (list.length === 0) {
+      html += '<tr><td colspan="7">രസീതുകൾ കണ്ടെത്തിയില്ല.</td></tr>';
+    } else {
+      shown.forEach(r => {
+        const items = [...(r.months || []).map(formatYMText), ...(r.oldBalancePaid > 0 ? ['മുൻകുടിശ്ശിക ₹' + r.oldBalancePaid] : [])].join(', ');
+        html += `<tr><td><b>${esc(r.receiptNo)}</b></td><td>${esc(r.date)}</td><td>${esc(r.parentName)} (${esc(r.parentId)})</td><td style="font-size:0.77rem">${esc(items)}</td><td>${esc(r.mode)}</td><td><b>₹${r.total}</b></td><td><button type="button" class="btn btn-outline btn-sm" onclick="openArchivedReceiptByNo('${esc(r.receiptNo)}', ${data.year})">🧾 രസീത്</button></td></tr>`;
+      });
+    }
+    html += '</tbody></table>';
+    if (list.length > lim) {
+      html += `<div style="text-align:center;margin-top:10px;"><button type="button" class="btn btn-outline btn-sm" onclick="renderArchivedReceiptsTable(true)">+ കൂടുതൽ കാണുക (${list.length - lim} ബാക്കി)</button></div>`;
+    }
+    wrapEl.innerHTML = html;
+  }
+
+  function exportArchivedReceiptsCSV() {
+    const data = STATE.archivedReceiptsData;
+    if (!data || !data.receipts || data.receipts.length === 0) return toast('എക്സ്പോർട്ട് ചെയ്യാൻ ആർക്കൈവ് രസീതുകളില്ല.');
+    downloadCSV(
+      `Archived_Receipts_${data.year}.csv`,
+      ['Receipt No', 'Date', 'Parent ID', 'Parent Name', 'Mobile', 'Details', 'Mode', 'Collected By', 'Amount'],
+      data.receipts.map(r => [
+        r.receiptNo, r.date, r.parentId, r.parentName, r.mobile || '',
+        [...(r.months || []).map(formatYMText), ...(r.oldBalancePaid > 0 ? ['മുൻകുടിശ്ശിക ' + r.oldBalancePaid] : [])].join(' | '),
+        r.mode, r.collectedBy, r.total
+      ])
+    );
+  }
+
+  async function loadArchivedForSelectedParent() {
+    const l = STATE.selectedReportLedger;
+    if (!l || !l.parent || !l.parent.parentId) return;
+    const pid = l.parent.parentId;
+    try {
+      const res = await apiCall('getArchivedParentReceipts', { pin: STATE.pin, parentId: pid }, 'ആർക്കൈവ് ചെയ്ത പഴയ രസീതുകൾ എടുക്കുന്നു...');
+      const recs = (res.data && res.data.receipts) || [];
+      STATE.parentArchivedReceipts = recs;
+      recs.forEach(r => {
+        r.parentName = l.parent.parentName;
+        r.mobile = l.parent.mobile;
+        STATE.archivedReceiptMap.set(String(r.receiptNo) + '_' + r.archiveYear, r);
+      });
+      const btn = document.getElementById('rpLoadArchBtn');
+      if (btn) btn.classList.add('hidden');
+      const wrap = document.getElementById('rpArchivedWrap');
+      if (!wrap) return;
+      if (recs.length === 0) {
+        wrap.innerHTML = '<div style="font-size:0.8rem;color:var(--muted);">ഈ രക്ഷിതാവിന് ആർക്കൈവ് ചെയ്ത പഴയ രസീതുകളൊന്നുമില്ല.</div>';
+        return;
+      }
+      let html = `<div style="font-weight:700;font-size:0.83rem;color:var(--primary);margin-bottom:6px;">🗄️ ആർക്കൈവ് ചെയ്ത പഴയ രസീതുകൾ (${recs.length} എണ്ണം):</div>`;
+      html += '<table><thead><tr><th>വർഷം</th><th>തീയതി</th><th>രസീത്</th><th>വിവരം</th><th>രീതി</th><th>തുക</th><th>ആക്ഷൻ</th></tr></thead><tbody>';
+      recs.forEach(r => {
+        const items = [...(r.months || []).map(formatYMText), ...(r.oldBalancePaid > 0 ? ['മുൻകുടിശ്ശിക ₹' + r.oldBalancePaid] : [])].join(', ');
+        html += `<tr><td><span class="badge badge-gray">${r.archiveYear}</span></td><td>${esc(r.date)}</td><td><b>${esc(r.receiptNo)}</b></td><td>${esc(items)}</td><td>${esc(r.mode)}</td><td><b>₹${r.total}</b></td><td><button type="button" class="btn btn-outline btn-sm" onclick="openArchivedReceiptByNo('${esc(r.receiptNo)}', ${r.archiveYear})">🧾 രസീത്</button></td></tr>`;
+      });
+      wrap.innerHTML = html + '</tbody></table>';
+    } catch (e) {}
+  }
+
+  function openArchivedReceiptByNo(receiptNo, archiveYear) {
+    const key = String(receiptNo) + '_' + String(archiveYear || '');
+    const r = STATE.archivedReceiptMap.get(key);
+    if (!r) return toast('ഈ ആർക്കൈവ് രസീത് കണ്ടെത്താനായില്ല.');
+    const p = STATE.parentMap.get(r.parentId);
+    const activeKids = p ? (p.students || []).filter(s => s.status === 'Active') : [];
+    const studentsList = activeKids.length > 0 ? activeKids : (p ? (p.students || []) : []);
+    const recObj = {
+      receiptNo: r.receiptNo,
+      date: r.date,
+      parentId: r.parentId,
+      parentName: r.parentName || (p ? p.parentName : r.parentId),
+      mobile: r.mobile || (p ? p.mobile : ''),
+      students: studentsList,
+      months: r.months || [],
+      oldBalancePay: Number(r.oldBalancePaid || 0),
+      totalAmount: Number(r.total || 0),
+      mode: r.mode || 'Cash',
+      collectedBy: r.collectedBy || 'Admin',
+      remainingPending: p ? Number(p.totalPending || 0) : 0,
+      remainingMonths: p ? (p.pendingMonths || []) : [],
+      isPublicView: false
+    };
+    STATE.lastReceipt = recObj;
+    openReceiptModal(recObj);
+  }
+
+  async function toggleAutoArchiveSetting(checkboxEl) {
+    const enabled = !!(checkboxEl && checkboxEl.checked);
+    try {
+      const res = await apiCall('toggleAutoArchive', { pin: STATE.pin, enable: enabled }, enabled ? 'ഓട്ടോ ആർക്കൈവ് ഓൺ ആക്കുന്നു...' : 'ഓട്ടോ ആർക്കൈവ് ഓഫ് ആക്കുന്നു...');
+      if (STATE.adminData) {
+        if (STATE.adminData.archiveInfo) STATE.adminData.archiveInfo.autoArchiveEnabled = !!res.enabled;
+        if (STATE.adminData.settings) STATE.adminData.settings.autoArchiveEnabled = !!res.enabled;
+        cacheAdminPayload(STATE.adminData);
+      }
+      renderArchiveSettingsUI();
+      toast(res.message);
+    } catch (e) {
+      if (checkboxEl) checkboxEl.checked = !enabled;
+      renderArchiveSettingsUI();
+    }
+  }
+
+  function toggleArchiveConfirmBtn() {
+    const chk = document.getElementById('ayConfirmChk');
+    const btn = document.getElementById('ayExecuteBtn');
+    const ok = !!(chk && chk.checked);
+    btn.disabled = !ok;
+    btn.style.opacity = ok ? '1' : '0.45';
+    btn.style.cursor = ok ? 'pointer' : 'not-allowed';
+  }
+
+  async function openArchiveYearPreview() {
+    const sel = document.getElementById('archiveYearSelect');
+    const yr = sel ? Number(sel.value) : 0;
+    if (!yr) return toast('ആർക്കൈവ് ചെയ്യേണ്ട കഴിഞ്ഞ വർഷം തിരഞ്ഞെടുക്കുക.');
+    try {
+      const res = await apiCall('previewArchiveYear', { pin: STATE.pin, year: yr }, yr + ' വർഷത്തെ കണക്കുകൾ പരിശോധിക്കുന്നു...');
+      const p = res.data;
+      STATE.pendingArchiveYear = p.year;
+      document.getElementById('ayTitle').textContent = `🗄️ ${p.year} വർഷം ആർക്കൈവ് പ്രിവ്യൂ`;
+      document.getElementById('aySummary').innerHTML =
+        `<b>${p.year} ഡിസംബർ 31</b> വരെയുള്ള പെയ്മെന്റുകൾ <b>${esc(p.archiveSheetName)}</b> എന്ന പുതിയ Google Sheet ടാബിലേക്ക് മാറ്റും. പുതിയ കണക്കെടുപ്പ് തുടങ്ങുന്നത് <b>${esc(formatYMText(p.newCutoffYM))}</b> മുതലായിരിക്കും.`;
+      const diffOk = Number(p.pendingDiff) === 0;
+      document.getElementById('ayDetails').innerHTML =
+        `<ul style="padding-left:18px; line-height:1.8;">` +
+        `<li>ആർക്കൈവ് ഷീറ്റിലേക്ക് മാറുന്ന പെയ്മെന്റ് വരികൾ: <b>${p.rowsToArchive} വരികൾ</b> (ആകെ ₹${p.archivedTotalAmount})</li>` +
+        `<li>പ്രധാന Payments ഷീറ്റിൽ ബാക്കി നിൽക്കുന്നവ: <b>${p.rowsRemaining} വരികൾ</b></li>` +
+        `<li>Old_Balance-ലേക്ക് കുടിശ്ശിക മാറ്റുന്ന രക്ഷിതാക്കൾ: <b>${p.parentsCarryForwardCount} പേർ</b></li>` +
+        `<li>ആർക്കൈവിന് മുൻപുള്ള ആകെ കുടിശ്ശിക: <b>₹${p.totalPendingBefore}</b></li>` +
+        `<li>ആർക്കൈവിന് ശേഷമുള്ള ആകെ കുടിശ്ശിക: <b>₹${p.totalPendingAfter}</b> <span class="badge ${diffOk ? 'badge-green' : 'badge-red'}">${diffOk ? 'മാറ്റമില്ല ₹0 ✓' : 'വ്യത്യാസം ₹' + p.pendingDiff}</span></li>` +
+        `</ul>` +
+        `<div style="margin-top:8px;font-size:0.76rem;color:#065f46;background:#ecfdf5;padding:7px 9px;border-radius:7px;">✅ പഴയ ഡാറ്റ ഒന്നും നഷ്ടപ്പെടില്ല — Google Sheet-ലെ <b>${esc(p.archiveSheetName)}</b> ടാബിൽ എപ്പോൾ വേണമെങ്കിലും കാണാം.</div>`;
+      document.getElementById('ayConfirmChk').checked = false;
+      toggleArchiveConfirmBtn();
+      openModal('archiveYearModal');
+    } catch (e) {}
+  }
+
+  async function executeArchiveYearConfirmed() {
+    const yr = STATE.pendingArchiveYear;
+    if (!yr || !document.getElementById('ayConfirmChk').checked) return;
+    if (STATE.busyLock) return;
+    STATE.busyLock = true;
+    try {
+      const res = await apiCall('archiveYear', { pin: STATE.pin, year: yr }, yr + ' വർഷം ആർക്കൈവ് ചെയ്യുന്നു...');
+      STATE.pendingArchiveYear = null;
+      closeModal('archiveYearModal');
+      if (res.data) {
+        STATE.adminData = res.data;
+        cacheAdminPayload(res.data);
+        hydrateAdminUI(false);
+      } else {
+        await refreshAdminData();
+      }
+      toast(res.message);
+    } catch (e) {} finally { STATE.busyLock = false; }
   }
 
   async function runFullCloudSheetSync() {
@@ -1961,9 +2380,11 @@
 
   function renderRecentReceiptsTable() {
     const qEl = document.getElementById('recentRecSearch');
-    const q = qEl ? qEl.value.trim().toLowerCase() : '';
+    const q = qEl ? qEl.value.replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim().toLowerCase() : '';
+    const qDig = q.replace(/\D/g, '');
+    const qMob10 = (!/[a-z\u0d00-\u0d7f]/i.test(q) && qDig.length >= 4) ? (qDig.length > 10 ? qDig.slice(-10) : qDig) : '';
     const all = STATE.adminData.allReceipts || [];
-    const list = q ? all.filter(r => (r._q || '').includes(q)) : all;
+    const list = q ? all.filter(r => (r._q || '').includes(q) || (qMob10 && (r._q || '').includes(qMob10))) : all;
     const lim = STATE.limits.recentRec || 30;
     const shown = list.slice(0, lim);
     let html = '<table><thead><tr><th>രസീത്</th><th>തീയതി</th><th>രക്ഷിതാവ്</th><th>വിവരം</th><th>തുക</th><th>ആക്ഷൻ</th></tr></thead><tbody>';
@@ -1981,7 +2402,7 @@
 
   async function cancelReceipt(recNo) {
     if (!confirm('രസീത് നമ്പർ ' + recNo + ' റദ്ദാക്കണമോ?')) return;
-    try { const res = await apiCall('deleteReceipt', { pin: STATE.pin, receiptNo: recNo }, 'റദ്ദാക്കുന്നു...'); toast(res.message); await refreshAdminData(); } catch (e) {}
+    try { const res = await apiCall('deleteReceipt', { pin: STATE.pin, receiptNo: recNo }, 'റദ്ദാക്കുന്നു...'); if (STATE.adminData) { STATE.adminData.allReceipts = (STATE.adminData.allReceipts || []).filter(r => r.receiptNo !== recNo); STATE.adminData.recentReceipts = STATE.adminData.allReceipts.slice(0, 30); cacheAdminPayload(STATE.adminData); hydrateAdminUI(true); } toast(res.message); refreshAdminData(true); } catch (e) {}
   }
 
   function quickCollect(parentId) { switchAdminTab('collect', document.querySelectorAll('.tab-btn')[1]); loadParentForCollection(parentId); }
@@ -2028,19 +2449,28 @@
           : `<div style="font-size:0.77rem;color:var(--danger)">₹${m.amount}</div>`;
         return `<label class="fee-check ${cls}"><input type="checkbox" class="month-chk" data-ym="${m.ym}" data-amt="${m.amount}" checked onchange="recalcCollectTotal()" /><div><b>${formatYMText(m.ym)}</b>${sub}</div></label>`;
       }).join('');
-      document.getElementById('colUpcomingMonths').innerHTML = l.upcomingMonths.map(m => {
-        const cls = m.isPartial ? 'partial-chk' : 'advance-chk';
-        const sub = m.isPartial
-          ? `<div style="font-size:0.75rem;color:var(--warn)"><b>ബാക്കി ₹${m.amount}</b> <span style="color:var(--muted)">(അഡ്വാൻസ് ₹${m.paidAmount}/₹${m.expectedFee})</span></div>`
-          : `<div style="font-size:0.77rem;color:var(--accent)">₹${m.amount}</div>`;
-        return `<label class="fee-check ${cls}"><input type="checkbox" class="month-chk" data-ym="${m.ym}" data-amt="${m.amount}" onchange="recalcCollectTotal()" /><div><b>${formatYMText(m.ym)}</b>${sub}</div></label>`;
-      }).join('');
+      document.getElementById('colUpcomingMonths').innerHTML = l.upcomingMonths.length === 0
+        ? '<div style="font-size:0.82rem;color:var(--primary);grid-column:1/-1;">അടുത്ത 12 മാസത്തെ ഫീസും ഇതിനകം അടച്ചിട്ടുണ്ട് ✓</div>'
+        : l.upcomingMonths.map(m => {
+            const cls = m.isPartial ? 'partial-chk' : 'advance-chk';
+            const sub = m.isPartial
+              ? `<div style="font-size:0.75rem;color:var(--warn)"><b>ബാക്കി ₹${m.amount}</b> <span style="color:var(--muted)">(അഡ്വാൻസ് ₹${m.paidAmount}/₹${m.expectedFee})</span></div>`
+              : `<div style="font-size:0.77rem;color:var(--accent)">₹${m.amount}</div>`;
+            return `<label class="fee-check ${cls}"><input type="checkbox" class="month-chk adv-month-chk" data-ym="${m.ym}" data-amt="${m.amount}" onchange="recalcCollectTotal()" /><div><b>${formatYMText(m.ym)}</b>${sub}</div></label>`;
+          }).join('');
       const obBox = document.getElementById('colOldBalBox');
       if (l.parent.oldBalanceRemaining > 0) { obBox.classList.remove('hidden'); document.getElementById('colOldBalRem').textContent = l.parent.oldBalanceRemaining; document.getElementById('colOldBalPay').max = l.parent.oldBalanceRemaining; document.getElementById('colOldBalPay').value = 0; }
       else { obBox.classList.add('hidden'); document.getElementById('colOldBalPay').value = 0; }
       document.getElementById('colReceiptNo').value = STATE.adminData.settings.nextReceiptNo;
       recalcCollectTotal();
     } catch (e) {}
+  }
+
+  function selectAdvanceMonths(count) {
+    const chks = Array.from(document.querySelectorAll('#colUpcomingMonths .adv-month-chk'));
+    if (chks.length === 0) return toast('അഡ്വാൻസ് അടയ്ക്കാൻ മാസങ്ങൾ ബാക്കിയില്ല.');
+    chks.forEach((c, idx) => { c.checked = (count > 0 && idx < count); });
+    recalcCollectTotal();
   }
 
   function recalcCollectTotal() {
@@ -2050,7 +2480,39 @@
     document.getElementById('colGrandTotal').textContent = '₹' + total;
   }
 
+  function applyLocalCollectionPatch(rec, nextRecNo) {
+    if (!STATE.adminData || !rec) return;
+    const d = STATE.adminData;
+    d.settings.nextReceiptNo = nextRecNo;
+    d.settings.lastReceiptNo = rec.receiptNo;
+    const p = STATE.parentMap.get(rec.parentId);
+    if (p) {
+      const prevPend = Number(p.totalPending || 0);
+      const newPend = Number(rec.remainingPending || 0);
+      d.stats.totalPendingAll = Math.max(0, Number(d.stats.totalPendingAll || 0) - Math.max(0, prevPend - newPend));
+      p.totalPending = newPend;
+      p.pendingMonths = rec.remainingMonths || [];
+      p.allTimePaidTotal = Number(p.allTimePaidTotal || 0) + Number(rec.totalAmount || 0);
+      p.paymentCount = Number(p.paymentCount || 0) + 1;
+    }
+    if (rec.date === d.today) d.stats.todayCollection = Number(d.stats.todayCollection || 0) + Number(rec.totalAmount || 0);
+    if ((rec.date || '').startsWith(d.currentYM)) d.stats.monthCollection = Number(d.stats.monthCollection || 0) + Number(rec.totalAmount || 0);
+    const recEntry = {
+      receiptNo: rec.receiptNo, date: rec.date, parentId: rec.parentId,
+      parentName: rec.parentName, mobile: rec.mobile || '',
+      branches: p ? (p.branches || []) : [],
+      months: rec.months || [], oldBalancePaid: Number(rec.oldBalancePay || 0),
+      total: Number(rec.totalAmount || 0), mode: rec.mode || 'Cash',
+      collectedBy: rec.collectedBy || 'Admin'
+    };
+    d.allReceipts = [recEntry, ...(d.allReceipts || [])];
+    d.recentReceipts = d.allReceipts.slice(0, 30);
+    cacheAdminPayload(d);
+    hydrateAdminUI(true);
+  }
+
   async function submitCollection() {
+    if (STATE.busyLock) return;
     const l = STATE.selectedCollectLedger; if (!l) return;
     const months = []; document.querySelectorAll('.month-chk:checked').forEach(c => months.push({ ym: c.dataset.ym, amount: Number(c.dataset.amt) }));
     const oldBalancePay = Number(document.getElementById('colOldBalPay').value || 0);
@@ -2059,11 +2521,15 @@
     if (months.length === 0 && oldBalancePay <= 0) return toast('കുറഞ്ഞത് ഒരു മാസമോ മുൻകുടിശ്ശിക തുകയോ തിരഞ്ഞെടുക്കുക.');
     if (!receiptNo) return toast('രസീത് നമ്പർ നൽകുക.');
     safeSet('madrasa_collector', collectedBy);
+    STATE.busyLock = true;
     try {
       const res = await apiCall('collectFee', { pin: STATE.pin, parentId: l.parent.parentId, receiptNo, date, months, oldBalancePay, mode, collectedBy }, 'രസീത് സേവ് ചെയ്യുന്നു...');
-      STATE.lastReceipt = res.receipt; STATE.adminData.settings.nextReceiptNo = res.nextReceiptNo;
-      openReceiptModal(res.receipt); document.getElementById('collectWorkArea').classList.add('hidden'); refreshAdminData(true);
-    } catch (e) {}
+      STATE.lastReceipt = res.receipt;
+      document.getElementById('collectWorkArea').classList.add('hidden');
+      applyLocalCollectionPatch(res.receipt, res.nextReceiptNo);
+      openReceiptModal(res.receipt);
+      refreshAdminData(true);
+    } catch (e) {} finally { STATE.busyLock = false; }
   }
 
   /* ==================== RECEIPT (QR + SIGNATURE + UNLIMITED REPRINT/RESEND) ==================== */
@@ -2167,6 +2633,7 @@
     const signImg = document.getElementById('rcSignImg');
     if (s.signature) { signImg.src = s.signature; signImg.style.display = 'block'; } else signImg.style.display = 'none';
     document.getElementById('rcSignLabel').textContent = s.signLabel || r.collectedBy || 'അധികൃതരുടെ ഒപ്പ്';
+    STATE.receiptBlobCache = { key: '', blob: null };
     openModal('receiptModal', skipHistory);
   }
 
@@ -2211,8 +2678,14 @@
   }
 
   async function generateReceiptBlob() {
+    const key = STATE.lastReceipt ? String(STATE.lastReceipt.receiptNo || '') : '';
+    if (key && STATE.receiptBlobCache && STATE.receiptBlobCache.key === key && STATE.receiptBlobCache.blob) {
+      return STATE.receiptBlobCache.blob;
+    }
     const canvas = await html2canvas(document.getElementById('receiptCanvasArea'), { scale: 2, backgroundColor: '#ffffff', useCORS: true });
-    return new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    if (key && blob) STATE.receiptBlobCache = { key: key, blob: blob };
+    return blob;
   }
   async function downloadReceiptImage() {
     try { showLoader('ഇമേജ് തയ്യാറാക്കുന്നു...'); const blob = await generateReceiptBlob(); hideLoader(); triggerBlobDownload(blob, `Receipt_${STATE.lastReceipt.receiptNo}.png`); toast('രസീത് ഇമേജ് ഡൗൺലോഡ് ചെയ്തു.'); }
@@ -2675,6 +3148,14 @@
       if (l.recentReceipts.length === 0) html += '<tr><td colspan="6">പെയ്മെന്റുകൾ ഒന്നുമില്ല.</td></tr>';
       else l.recentReceipts.forEach(r => { html += `<tr><td>${esc(r.date)}</td><td><b>${esc(r.receiptNo)}</b></td><td>${esc(r.items.map(it => it.includes('-') ? formatYMText(it) : it).join(', '))}</td><td>${esc(r.mode)}</td><td><b>₹${r.total}</b></td><td><button type="button" class="btn btn-outline btn-sm" onclick="openSavedReceiptByNo('${esc(r.receiptNo)}')">🧾 രസീത്</button></td></tr>`; });
       document.getElementById('rpTableWrap').innerHTML = html + '</tbody></table>';
+      STATE.parentArchivedReceipts = null;
+      const archYears = (STATE.adminData && STATE.adminData.archiveInfo && STATE.adminData.archiveInfo.archivedYears) || [];
+      const archRow = document.getElementById('rpArchiveActionRow');
+      const archWrap = document.getElementById('rpArchivedWrap');
+      const archBtn = document.getElementById('rpLoadArchBtn');
+      if (archWrap) archWrap.innerHTML = '';
+      if (archBtn) archBtn.classList.remove('hidden');
+      if (archRow) archRow.classList.toggle('hidden', archYears.length === 0);
     } catch (e) {}
   }
   function printParentStatement(l) {
@@ -2817,10 +3298,30 @@
       } else {
         res = await apiCall('deleteStudent', { pin: STATE.pin, studentId: target.studentId }, 'വിദ്യാർത്ഥിയെ ഡിലീറ്റ് ചെയ്യുന്നു...');
       }
+      const prevY = window.scrollY;
+      if (STATE.adminData) {
+        if (target.type === 'parent') {
+          STATE.adminData.parents = (STATE.adminData.parents || []).filter(p => p.parentId !== target.parentId);
+          STATE.adminData.students = (STATE.adminData.students || []).filter(s => s.parentId !== target.parentId);
+          STATE.adminData.allReceipts = (STATE.adminData.allReceipts || []).filter(r => r.parentId !== target.parentId);
+        } else {
+          STATE.adminData.students = (STATE.adminData.students || []).filter(s => s.studentId !== target.studentId);
+          const p = STATE.parentMap.get(target.parentId);
+          if (p) {
+            p.students = (p.students || []).filter(s => s.studentId !== target.studentId);
+            p.activeKids = p.students.filter(s => s.status === 'Active').length;
+          }
+        }
+        STATE.adminData.stats.totalParents = (STATE.adminData.parents || []).filter(p => p.status !== 'Archived').length;
+        STATE.adminData.stats.activeStudents = (STATE.adminData.students || []).filter(s => s.status === 'Active').length;
+        cacheAdminPayload(STATE.adminData);
+        hydrateAdminUI(true);
+      }
       STATE.pendingDelete = null;
       closeModal('deleteConfirmModal');
       toast(res.message);
-      await refreshAdminData();
+      requestAnimationFrame(() => window.scrollTo(0, prevY));
+      refreshAdminData(true);
     } catch (e) {}
   }
 
@@ -2852,9 +3353,18 @@
       if (!confirm(`"${p.parentName}" (${p.parentId}) യെ തിരികെ സജീവ പട്ടികയിലേക്ക് മാറ്റണമോ?`)) return;
     }
     try {
+      const prevY = window.scrollY;
       const res = await apiCall('archiveParent', { pin: STATE.pin, parentId, archive: shouldArchive }, shouldArchive ? 'Archive ചെയ്യുന്നു...' : 'തിരികെ സജീവമാക്കുന്നു...');
+      if (STATE.adminData) {
+        const p = STATE.parentMap.get(parentId);
+        if (p) p.status = shouldArchive ? 'Archived' : 'Active';
+        STATE.adminData.stats.totalParents = (STATE.adminData.parents || []).filter(x => x.status !== 'Archived').length;
+        cacheAdminPayload(STATE.adminData);
+        hydrateAdminUI(true);
+      }
       toast(res.message);
-      await refreshAdminData();
+      requestAnimationFrame(() => window.scrollTo(0, prevY));
+      refreshAdminData(true);
     } catch (e) {}
   }
   function openParentStatementTab(parentId) { switchAdminTab('reports', document.querySelectorAll('.tab-btn')[3]); loadParentReport(parentId); }
@@ -3083,15 +3593,57 @@
       pin: STATE.pin, isNew,
       parentId: document.getElementById('pmParentId').value,
       parentName: document.getElementById('pmName').value.trim(),
-      mobile: document.getElementById('pmMobile').value.trim(),
+      mobile: cleanMobileClient(document.getElementById('pmMobile').value),
       oldBalance: document.getElementById('pmOldBal').value,
       customFee: document.getElementById('pmCustomFee').value.trim(),
       parentPin: document.getElementById('pmParentPin').value.trim(),
       effectiveMonth: document.getElementById('pmEffMonth').value,
       students: students
     };
+    if (STATE.busyLock) return;
     const prevY = window.scrollY;
-    try { const res = await apiCall('saveParent', payload, 'സേവ് ചെയ്യുന്നു...'); toast(res.message); closeModal('parentModal'); await refreshAdminData(); requestAnimationFrame(() => window.scrollTo(0, prevY)); } catch (e) {}
+    STATE.busyLock = true;
+    try {
+      const res = await apiCall('saveParent', payload, 'സേവ് ചെയ്യുന്നു...');
+      if (STATE.adminData) {
+        if (isNew && res.parentId) {
+          const brMap = STATE.branchMap;
+          const newSts = students.map(s => ({
+            studentId: s.studentId, parentId: res.parentId, studentName: s.studentName,
+            branchRegNo: s.branchRegNo, branchName: (brMap.get(s.branchRegNo) || {}).branchName || s.branchRegNo,
+            studentClass: s.studentClass, status: 'Active', joinMonth: payload.effectiveMonth || STATE.adminData.currentYM, leaveMonth: ''
+          }));
+          STATE.adminData.students = [...(STATE.adminData.students || []), ...newSts];
+          const newParentObj = {
+            parentId: res.parentId, parentName: payload.parentName, mobile: payload.mobile,
+            oldBalance: Number(payload.oldBalance || 0), oldBalanceRemaining: Number(payload.oldBalance || 0),
+            customFee: payload.customFee, status: 'Active', parentPin: res.parentPin || payload.parentPin || '',
+            activeKids: newSts.length, currentMonthlyRate: 0,
+            branches: Array.from(new Set(newSts.map(s => s.branchRegNo).filter(Boolean))),
+            students: newSts, pendingMonths: [], totalPending: Number(payload.oldBalance || 0),
+            allTimePaidTotal: 0, paymentCount: 0
+          };
+          STATE.adminData.parents = [...(STATE.adminData.parents || []), newParentObj];
+          STATE.adminData.stats.totalParents = Number(STATE.adminData.stats.totalParents || 0) + 1;
+          STATE.adminData.stats.activeStudents = Number(STATE.adminData.stats.activeStudents || 0) + newSts.length;
+        } else if (!isNew) {
+          const p = STATE.parentMap.get(payload.parentId);
+          if (p) {
+            p.parentName = payload.parentName;
+            p.mobile = payload.mobile;
+            p.oldBalance = Number(payload.oldBalance || 0);
+            p.customFee = payload.customFee;
+            if (payload.parentPin) p.parentPin = payload.parentPin;
+          }
+        }
+        cacheAdminPayload(STATE.adminData);
+        hydrateAdminUI(true);
+      }
+      toast(res.message);
+      closeModal('parentModal');
+      requestAnimationFrame(() => window.scrollTo(0, prevY));
+      refreshAdminData(true);
+    } catch (e) {} finally { STATE.busyLock = false; }
   }
   function openStudentModal(mode, parentId, studentId) {
     document.getElementById('smMode').value = mode; document.getElementById('smParentId').value = parentId; document.getElementById('smStudentId').value = studentId || ''; document.getElementById('smEffMonth').value = STATE.adminData.currentYM;
@@ -3140,12 +3692,55 @@
       if (!manualSid) return toast('കുട്ടിയുടെ അഡ്മിഷൻ നമ്പർ (ID) നൽകുക.');
       if (!checkSingleStudentId()) return toast('ഈ അഡ്മിഷൻ നമ്പർ ഇതിനകം നിലവിലുണ്ട്. ദയവായി ശരിയായ നമ്പർ നൽകുക.');
     }
+    if (STATE.busyLock) return;
+    const prevY = window.scrollY;
+    const pid = document.getElementById('smParentId').value;
+    const oldSid = document.getElementById('smStudentId').value;
+    const sName = document.getElementById('smName').value.trim();
+    const sBr = document.getElementById('smBranch').value;
+    const sCls = document.getElementById('smClass').value;
+    const sEff = document.getElementById('smEffMonth').value;
+    STATE.busyLock = true;
     try {
       const res = (mode === 'add')
-        ? await apiCall('addStudent', { pin: STATE.pin, parentId: document.getElementById('smParentId').value, studentId: manualSid, studentName: document.getElementById('smName').value.trim(), branchRegNo: document.getElementById('smBranch').value, studentClass: document.getElementById('smClass').value, effectiveMonth: document.getElementById('smEffMonth').value }, 'ചേർക്കുന്നു...')
-        : await apiCall('updateStudent', { pin: STATE.pin, studentId: document.getElementById('smStudentId').value, newStudentId: mode === 'edit' ? manualSid : undefined, actionType: mode, studentName: document.getElementById('smName').value.trim(), branchRegNo: document.getElementById('smBranch').value, studentClass: document.getElementById('smClass').value, effectiveMonth: document.getElementById('smEffMonth').value }, 'അപ്‌ഡേറ്റ് ചെയ്യുന്നു...');
-      const prevY = window.scrollY; toast(res.message); closeModal('studentModal'); await refreshAdminData(); requestAnimationFrame(() => window.scrollTo(0, prevY));
-    } catch (e) {}
+        ? await apiCall('addStudent', { pin: STATE.pin, parentId: pid, studentId: manualSid, studentName: sName, branchRegNo: sBr, studentClass: sCls, effectiveMonth: sEff }, 'ചേർക്കുന്നു...')
+        : await apiCall('updateStudent', { pin: STATE.pin, studentId: oldSid, newStudentId: mode === 'edit' ? manualSid : undefined, actionType: mode, studentName: sName, branchRegNo: sBr, studentClass: sCls, effectiveMonth: sEff }, 'അപ്‌ഡേറ്റ് ചെയ്യുന്നു...');
+      if (STATE.adminData) {
+        const brName = (STATE.branchMap.get(sBr) || {}).branchName || sBr;
+        const p = STATE.parentMap.get(pid);
+        if (mode === 'add') {
+          const stObj = { studentId: manualSid, parentId: pid, studentName: sName, branchRegNo: sBr, branchName: brName, studentClass: sCls, status: 'Active', joinMonth: sEff || STATE.adminData.currentYM, leaveMonth: '' };
+          STATE.adminData.students = [...(STATE.adminData.students || []), stObj];
+          if (p) { p.students = [...(p.students || []), stObj]; p.activeKids = (p.activeKids || 0) + 1; }
+          STATE.adminData.stats.activeStudents = Number(STATE.adminData.stats.activeStudents || 0) + 1;
+        } else {
+          const patchSt = (st) => {
+            if (!st) return;
+            if (mode === 'edit') {
+              st.studentId = manualSid; st.studentName = sName; st.branchRegNo = sBr; st.branchName = brName; st.studentClass = sCls;
+              if (sEff) st.joinMonth = sEff;
+            } else if (mode === 'leave') {
+              st.status = 'Left'; st.leaveMonth = sEff;
+            } else if (mode === 'rejoin') {
+              st.status = 'Active'; st.branchRegNo = sBr; st.branchName = brName; st.studentClass = sCls; st.leaveMonth = '';
+            }
+          };
+          patchSt((STATE.adminData.students || []).find(s => s.studentId === oldSid));
+          if (p) {
+            patchSt((p.students || []).find(s => s.studentId === oldSid));
+            p.activeKids = (p.students || []).filter(s => s.status === 'Active').length;
+          }
+          if (mode === 'leave') STATE.adminData.stats.activeStudents = Math.max(0, Number(STATE.adminData.stats.activeStudents || 0) - 1);
+          if (mode === 'rejoin') STATE.adminData.stats.activeStudents = Number(STATE.adminData.stats.activeStudents || 0) + 1;
+        }
+        cacheAdminPayload(STATE.adminData);
+        hydrateAdminUI(true);
+      }
+      toast(res.message);
+      closeModal('studentModal');
+      requestAnimationFrame(() => window.scrollTo(0, prevY));
+      refreshAdminData(true);
+    } catch (e) {} finally { STATE.busyLock = false; }
   }
   function getClassSortTuple(clsRaw) {
     const s = String(clsRaw || '').trim();
@@ -3374,7 +3969,7 @@
       }, 'സേവ് ചെയ്യുന്നു...');
       if (newPin && newPin.length >= 4) { STATE.pin = newPin; safeSet('madrasa_pin_hash', hashPin(newPin)); saveSessionState(); }
       STATE.settingsDirty = false;
-      toast(res.message); await refreshAdminData();
+      toast(res.message); refreshAdminData(true);
     } catch (e) {}
   }
 
