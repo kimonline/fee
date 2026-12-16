@@ -103,6 +103,20 @@
     }
     .nar-text { font-size: 0.9rem; line-height: 1.55; color: #111827; font-weight: 500; }
     .voice-warn { font-size: 0.72rem; color: var(--warn); margin-top: 6px; display: none; }
+    .voice-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      margin-top: 9px; padding-top: 9px; border-top: 1px dashed #d1fae5;
+      font-size: 0.74rem; color: #374151;
+    }
+    .voice-bar select {
+      flex: 1; min-width: 150px; padding: 6px 9px; border: 1px solid #a7f3d0;
+      border-radius: 9px; font-family: inherit; font-size: 0.75rem; background: #f9fafb; color: #111827;
+    }
+    .tone-btn {
+      padding: 6px 10px; border-radius: 9px; border: 1px solid #047857;
+      background: #ecfdf5; color: #065f46; font-family: inherit; font-size: 0.73rem;
+      font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
 
     /* Controls */
     .controls { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; }
@@ -161,7 +175,12 @@
         <span id="speakingStatus">▶️ പ്ലേ അമർത്തുക</span>
       </div>
       <div id="narrationText" class="nar-text"></div>
-      <div id="voiceWarn" class="voice-warn">ℹ️ ഈ ഫോണിൽ മലയാളം TTS ശബ്ദം ഇൻസ്റ്റാൾ ചെയ്തിട്ടില്ലെങ്കിൽ സ്ക്രീനിലെ എഴുത്ത് വായിച്ച് മുന്നോട്ട് പോകാം.</div>
+      <div class="voice-bar">
+        <span style="font-weight:700;color:var(--primary);">🎙️ ശബ്ദം:</span>
+        <select id="voiceSelect" onchange="onVoiceChanged()"></select>
+        <button type="button" id="toneToggleBtn" class="tone-btn" onclick="toggleMalePitch()">👨 പുരുഷ ടോൺ: ON</button>
+      </div>
+      <div id="voiceWarn" class="voice-warn">ℹ️ ഫോണിൽ പുരുഷ മലയാളം ശബ്ദം ഇല്ലെങ്കിൽ താഴ്ന്ന ടോൺ (Deep Pitch) ഉപയോഗിക്കും. ഫോൺ Settings → Text-to-speech → Malayalam-ൽ പുരുഷ ശബ്ദം (Voice II) തിരഞ്ഞെടുക്കാവുന്നതാണ്.</div>
     </div>
 
     <div class="controls">
@@ -338,6 +357,74 @@
   let isPlaying = false;
   let audioEnabled = true;
   let fallbackTimer = null;
+  let mlVoices = [];
+  let selectedVoiceURI = '';
+  let hasNativeMaleVoice = false;
+  let malePitchFallback = true;
+
+  function isLikelyMaleVoice(v) {
+    const s = ((v.name || '') + ' ' + (v.voiceURI || '')).toLowerCase();
+    if (/(mlf|female|sobhana|woman|girl)/.test(s)) return false;
+    return /(mlm|mld|male|midhun|man|boy|voice\s*2|voice\s*ii|-b-|_b_|#male)/.test(s);
+  }
+
+  function populateMalayalamVoices() {
+    if (!('speechSynthesis' in window)) return;
+    const all = window.speechSynthesis.getVoices() || [];
+    mlVoices = all.filter(v => (v.lang || '').toLowerCase().startsWith('ml'));
+    const sel = document.getElementById('voiceSelect');
+    if (!sel) return;
+    if (mlVoices.length === 0) {
+      sel.innerHTML = '<option value="">ഫോൺ ഡിഫോൾട്ട് മലയാളം</option>';
+      hasNativeMaleVoice = false;
+      updateToneBtn();
+      return;
+    }
+    // Sort male-looking voices to the top
+    const ranked = [...mlVoices].sort((a, b) => (isLikelyMaleVoice(b) ? 1 : 0) - (isLikelyMaleVoice(a) ? 1 : 0));
+    mlVoices = ranked;
+    const prev = selectedVoiceURI;
+    sel.innerHTML = mlVoices.map((v, idx) => {
+      const tag = isLikelyMaleVoice(v) ? '👨 ' : '';
+      return `<option value="${v.voiceURI.replace(/"/g, '&quot;')}">${tag}${v.name || ('Malayalam ' + (idx + 1))}</option>`;
+    }).join('');
+    if (prev && mlVoices.some(v => v.voiceURI === prev)) {
+      sel.value = prev;
+    } else {
+      selectedVoiceURI = mlVoices[0].voiceURI;
+      sel.value = selectedVoiceURI;
+    }
+    const chosen = mlVoices.find(v => v.voiceURI === selectedVoiceURI) || mlVoices[0];
+    hasNativeMaleVoice = chosen ? isLikelyMaleVoice(chosen) : false;
+    document.getElementById('voiceWarn').style.display = hasNativeMaleVoice ? 'none' : 'block';
+    updateToneBtn();
+  }
+
+  function updateToneBtn() {
+    const btn = document.getElementById('toneToggleBtn');
+    if (!btn) return;
+    if (hasNativeMaleVoice) {
+      btn.textContent = '👨 പുരുഷ ശബ്ദം ✓';
+    } else {
+      btn.textContent = malePitchFallback ? '👨 പുരുഷ ടോൺ: ON' : '👩 സാധാരണ ടോൺ';
+    }
+  }
+
+  function onVoiceChanged() {
+    const sel = document.getElementById('voiceSelect');
+    selectedVoiceURI = sel ? sel.value : '';
+    const chosen = mlVoices.find(v => v.voiceURI === selectedVoiceURI);
+    hasNativeMaleVoice = chosen ? isLikelyMaleVoice(chosen) : false;
+    document.getElementById('voiceWarn').style.display = hasNativeMaleVoice ? 'none' : 'block';
+    updateToneBtn();
+    if (isPlaying) speakCurrentAndAdvance();
+  }
+
+  function toggleMalePitch() {
+    malePitchFallback = !malePitchFallback;
+    updateToneBtn();
+    if (isPlaying) speakCurrentAndAdvance();
+  }
 
   function buildChips() {
     const box = document.getElementById('stepChips');
@@ -386,13 +473,19 @@
 
     if (audioEnabled && 'speechSynthesis' in window) {
       try {
+        if (mlVoices.length === 0) populateMalayalamVoices();
         const utter = new SpeechSynthesisUtterance(st.speech);
         utter.lang = 'ml-IN';
-        utter.rate = 0.95;
-        const voices = window.speechSynthesis.getVoices() || [];
-        const mlVoice = voices.find(v => (v.lang || '').toLowerCase().startsWith('ml'));
-        if (mlVoice) utter.voice = mlVoice;
-        else document.getElementById('voiceWarn').style.display = 'block';
+        utter.rate = 0.94;
+        const mlVoice = mlVoices.find(v => v.voiceURI === selectedVoiceURI) || mlVoices[0] || null;
+        if (mlVoice) {
+          utter.voice = mlVoice;
+          const nativeMale = isLikelyMaleVoice(mlVoice);
+          utter.pitch = nativeMale ? 0.95 : (malePitchFallback ? 0.68 : 1.0);
+        } else {
+          utter.pitch = malePitchFallback ? 0.68 : 1.0;
+          document.getElementById('voiceWarn').style.display = 'block';
+        }
 
         let advanced = false;
         const doneFn = () => {
@@ -464,7 +557,9 @@
   }
 
   if ('speechSynthesis' in window) {
-    window.speechSynthesis.onvoiceschanged = () => { window.speechSynthesis.getVoices(); };
+    window.speechSynthesis.onvoiceschanged = () => { populateMalayalamVoices(); };
+    populateMalayalamVoices();
+    setTimeout(populateMalayalamVoices, 400);
   }
   renderStep(0);
 </script>
