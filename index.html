@@ -227,6 +227,7 @@
           <span>ഈ ഫോണിൽ ഓർമ്മിക്കുക (അടുത്ത തവണ PIN അടിക്കാതെ തനിയെ തുറക്കാൻ)</span>
         </label>
         <button type="button" class="btn btn-primary" style="width:100%; padding:11px;" onclick="runPublicCheck()">🔍 ഫീസ് സ്റ്റാറ്റസ് പരിശോധിക്കുക</button>
+        <div style="text-align:center; margin-top:11px;"><a href="./guide.html" style="font-size:0.8rem; color:var(--primary); font-weight:600; text-decoration:none;">📖 ആപ്പ് ഉപയോഗിക്കുന്ന വിധം (ഓഡിയോ ഗൈഡ്)</a></div>
       </div>
 
       <div id="pubResult" class="hidden">
@@ -313,8 +314,8 @@
       <!-- TAB 1: DASHBOARD -->
       <div id="tab-dash" class="admin-tab-pane">
         <div id="defaultPinBanner" class="helper danger hidden" style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
-          <span><b>⚠️ സുരക്ഷാ മുന്നറിയിപ്പ്:</b> നിങ്ങൾ ഇപ്പോഴും ഡിഫോൾട്ട് അഡ്മിൻ PIN (1234) ആണ് ഉപയോഗിക്കുന്നത്. ഡാറ്റ കയറ്റുന്നതിന് മുൻപ് സെറ്റിംഗ്സിൽ പോയി 6 അക്ക PIN ആയി മാറ്റുക.</span>
-          <button type="button" class="btn btn-danger btn-sm" onclick="activateAdminTabByKey('settings'); setTimeout(()=>{const el=document.getElementById('setNewPin'); if(el){el.scrollIntoView({behavior:'smooth',block:'center'}); el.focus();}}, 150);">🔑 PIN മാറ്റുക</button>
+          <span><b>⚠️ സുരക്ഷാ മുന്നറിയിപ്പ്:</b> നിങ്ങൾ ഇപ്പോഴും ഡിഫോൾട്ട് യൂസർനെയിം (<b>admin</b>) അല്ലെങ്കിൽ ദുർബലമായ അഡ്മിൻ പാസ്‌വേഡ് ആണ് ഉപയോഗിക്കുന്നത്. സെറ്റിംഗ്സിൽ പോയി പുതിയ യൂസർനെയിമും അക്ഷരങ്ങളും അക്കങ്ങളും ചിഹ്നങ്ങളും ചേർന്ന ശക്തമായ പാസ്‌വേഡും സജ്ജമാക്കുക.</span>
+          <button type="button" class="btn btn-danger btn-sm" onclick="activateAdminTabByKey('settings'); setTimeout(()=>{const el=document.getElementById('setAdminUsername'); if(el){el.scrollIntoView({behavior:'smooth',block:'center'}); el.focus();}}, 150);">🔐 സുരക്ഷ മാറ്റുക</button>
         </div>
         <div class="stats-grid">
           <div class="stat-box"><div class="lbl">ഇന്നത്തെ പിരിവ്</div><div class="val" id="stToday">₹0</div></div>
@@ -662,9 +663,24 @@
             <div class="field"><label>അവസാന രസീത് നമ്പർ</label><input id="setLastRec" type="text" /></div>
             <div class="field"><label>പബ്ലിക് വെബ്സൈറ്റ് ലിങ്ക് (GitHub URL)</label><input id="setPubSiteUrl" type="url" placeholder="https://yourname.github.io/madrasa-fee/" /></div>
           </div>
-          <div class="grid-2">
-            <div class="field"><label>രസീത് അടിക്കുറിപ്പ് (Receipt Footer)</label><input id="setFooter" type="text" /></div>
-            <div class="field"><label>പുതിയ അഡ്മിൻ PIN (മാറ്റണമെങ്കിൽ മാത്രം - കുറഞ്ഞത് 4 അക്കം)</label><input id="setNewPin" type="password" placeholder="പുതിയ PIN..." /></div>
+          <div class="field"><label>രസീത് അടിക്കുറിപ്പ് (Receipt Footer)</label><input id="setFooter" type="text" /></div>
+
+          <div style="background:#fef2f2; border:1px solid #fecaca; border-radius:11px; padding:12px; margin:10px 0 12px;">
+            <div style="font-weight:700; font-size:0.88rem; color:#991b1b; margin-bottom:7px;">🔐 അഡ്മിൻ ലോഗിൻ സുരക്ഷ (യൂസർനെയിം & ശക്തമായ പാസ്‌വേഡ്)</div>
+            <div class="grid-2">
+              <div class="field" style="margin-bottom:6px;">
+                <label>അഡ്മിൻ യൂസർനെയിം (Username)</label>
+                <input id="setAdminUsername" type="text" autocomplete="off" placeholder="ഉദാ: kim_office" />
+              </div>
+              <div class="field" style="margin-bottom:6px;">
+                <label>പുതിയ അഡ്മിൻ പാസ്‌വേഡ് (മാറ്റണമെങ്കിൽ മാത്രം)</label>
+                <div style="display:flex; gap:6px;">
+                  <input id="setNewPin" type="password" autocomplete="new-password" placeholder="ഉദാ: Kim@2026#99" oninput="updateAdminPwStrengthUI()" />
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="togglePassFieldVis('setNewPin')" title="കാണുക / മറയ്ക്കുക">👁️</button>
+                </div>
+              </div>
+            </div>
+            <div id="pwStrengthHint" style="font-size:0.75rem; color:#7f1d1d;">നിബന്ധന: കുറഞ്ഞത് <b>8 അക്ഷരങ്ങൾ</b> — ഇംഗ്ലീഷ് അക്ഷരം (A–z) + അക്കം (0–9) + ചിഹ്നം (@ # $ ! % & *) എന്നിവ നിർബന്ധം.</div>
           </div>
 
           <hr style="border:none; border-top:1px solid var(--border); margin:12px 0;" />
@@ -860,13 +876,23 @@
   </div>
 
   <div id="pinModal" class="modal-backdrop">
-    <div class="modal" style="max-width:350px;">
-      <div class="card-title">അഡ്മിൻ ലോഗിൻ</div>
-      <div class="helper">അഡ്മിൻ PIN നൽകി ലോഗിൻ ചെയ്യുക.</div>
-      <div class="field"><input id="pinInput" type="password" inputmode="numeric" placeholder="PIN..." onkeydown="if(event.key==='Enter') submitAdminLogin()" /></div>
+    <div class="modal" style="max-width:390px;">
+      <div class="card-title">🔐 അഡ്മിൻ ലോഗിൻ</div>
+      <div class="helper">അഡ്മിൻ <b>യൂസർനെയിമും പാസ്‌വേഡും</b> നൽകി ലോഗിൻ ചെയ്യുക. <span style="color:#4b5563;">(ആദ്യ തവണ യൂസർനെയിം <b>admin</b> ഉം നിലവിലെ PIN-ഉം ഉപയോഗിക്കാം.)</span></div>
+      <div class="field">
+        <label>യൂസർനെയിം (Username) *</label>
+        <input id="adminUserInput" type="text" autocomplete="username" placeholder="യൂസർനെയിം (ഉദാ: admin)..." onkeydown="if(event.key==='Enter'){const el=document.getElementById('pinInput'); if(el) el.focus();}" />
+      </div>
+      <div class="field">
+        <label>പാസ്‌വേഡ് (Password) *</label>
+        <div style="display:flex; gap:6px;">
+          <input id="pinInput" type="password" autocomplete="current-password" placeholder="അഡ്മിൻ പാസ്‌വേഡ്..." onkeydown="if(event.key==='Enter') submitAdminLogin()" />
+          <button type="button" class="btn btn-secondary btn-sm" onclick="togglePassFieldVis('pinInput')" title="കാണുക / മറയ്ക്കുക">👁️</button>
+        </div>
+      </div>
       <div class="btn-row" style="justify-content:flex-end;">
         <button type="button" class="btn btn-secondary" onclick="closeModal('pinModal')">റദ്ദാക്കുക</button>
-        <button type="button" class="btn btn-primary" onclick="submitAdminLogin()">ലോഗിൻ</button>
+        <button type="button" class="btn btn-primary" onclick="submitAdminLogin()">🔓 ലോഗിൻ</button>
       </div>
     </div>
   </div>
@@ -986,7 +1012,7 @@
   let CLEAN_INITIAL_HTML = '';
 
   let STATE = {
-    pin: '', pubInfo: null, adminData: null, lastPublicLedger: null,
+    adminUser: '', pin: '', pubInfo: null, adminData: null, lastPublicLedger: null,
     selectedCollectLedger: null, selectedReportLedger: null, lastReceipt: null,
     centralLogoData: '', signatureData: '', branchLogoData: '', branchKeepOldLogo: true,
     slabValues: [150, 300], appAutoSyncOn: true, autoSyncTimer: null, lastSyncMs: 0,
@@ -1165,6 +1191,7 @@
       const inAdmin = !document.getElementById('adminSection').classList.contains('hidden');
       const todayKey = (STATE.adminData && STATE.adminData.today) || new Date().toISOString().slice(0, 10);
       const payload = {
+        adminUser: STATE.adminUser ? btoa(unescape(encodeURIComponent(STATE.adminUser))) : '',
         pin: STATE.pin ? btoa(unescape(encodeURIComponent(STATE.pin))) : '',
         inAdmin: inAdmin,
         activeTab: STATE.activeTab || 'dash',
@@ -1189,6 +1216,9 @@
       if (!raw) return null;
       const obj = JSON.parse(raw);
       if (!obj || (Date.now() - (obj.ts || 0) > 7 * 24 * 60 * 60 * 1000)) return null;
+      if (obj.adminUser) {
+        try { obj.adminUser = decodeURIComponent(escape(atob(obj.adminUser))); } catch (e) { obj.adminUser = ''; }
+      }
       if (obj.pin) {
         try { obj.pin = decodeURIComponent(escape(atob(obj.pin))); } catch (e) { obj.pin = ''; }
       }
@@ -1276,6 +1306,10 @@
   }
 
   function apiCall(action, payload = {}, loaderMsg = 'ലോഡ് ചെയ്യുന്നു...', silent = false) {
+    const reqPayload = { ...payload };
+    if (reqPayload.pin !== undefined && reqPayload.username === undefined) {
+      reqPayload.username = STATE.adminUser || '';
+    }
     if (!silent) showLoader(loaderMsg);
     return new Promise((resolve, reject) => {
       const done = (res) => {
@@ -1293,10 +1327,10 @@
           method: 'POST',
           redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action, ...payload })
+          body: JSON.stringify({ action, ...reqPayload })
         }).then(r => r.json()).then(done).catch(fail);
       } else if (typeof google !== 'undefined' && google.script && google.script.run) {
-        google.script.run.withSuccessHandler(done).withFailureHandler(fail).clientCall(action, payload);
+        google.script.run.withSuccessHandler(done).withFailureHandler(fail).clientCall(action, reqPayload);
       } else {
         if (!silent) { hideLoader(); toast('SCRIPT_URL നൽകിയിട്ടില്ല!'); }
         reject(new Error('Missing SCRIPT_URL'));
@@ -2076,12 +2110,15 @@
   }
 
   function restoreAdminSession(sess) {
+    const adminUser = sess.adminUser || '';
     const pin = sess.pin;
+    if (!adminUser || !pin) { clearSessionState(); return; }
     try {
       const cachedAdminStr = safeGet('madrasa_admin_cache');
       if (cachedAdminStr) {
         const cachedData = JSON.parse(cachedAdminStr);
         if (cachedData && cachedData.settings) {
+          STATE.adminUser = adminUser;
           STATE.pin = pin;
           STATE.adminData = cachedData;
           STATE.settingsDirty = false;
@@ -2103,14 +2140,14 @@
             setTimeout(() => resumeBulkQueueUI(true), 150);
           }
           document.getElementById('syncStatusText').textContent = 'ക്ലൗഡിൽ നിന്ന് പുതുക്കുന്നു...';
-          apiCall('adminLogin', { pin }, '', true).then(res => {
+          apiCall('adminLogin', { username: adminUser, pin }, '', true).then(res => {
             if (STATE.pin !== pin) return;
             STATE.adminData = res.data; STATE.lastSyncMs = Date.now();
             cacheAdminPayload(res.data);
             hydrateAdminUI(true);
             startAppAutoSyncLoop();
           }).catch(err => {
-            if (err && String(err.message || '').includes('PIN')) {
+            if (err && (String(err.message || '').includes('PIN') || String(err.message || '').includes('പാസ്‌വേഡ്') || String(err.message || '').includes('യൂസർനെയിം'))) {
               safeDel('madrasa_pin_hash'); safeDel('madrasa_admin_cache'); clearSessionState();
               logoutAdmin();
               toast('അഡ്മിൻ PIN മാറ്റിയിട്ടുണ്ട്. പുതിയ PIN നൽകി ലോഗിൻ ചെയ്യുക.');
@@ -2124,9 +2161,9 @@
     } catch (e) {}
 
     // Fallback if cache was empty but session PIN exists
-    apiCall('adminLogin', { pin }, 'സെഷൻ പുനഃസ്ഥാപിക്കുന്നു...').then(res => {
-      STATE.pin = pin; STATE.adminData = res.data; STATE.lastSyncMs = Date.now();
-      safeSet('madrasa_pin_hash', hashPin(pin));
+    apiCall('adminLogin', { username: adminUser, pin }, 'സെഷൻ പുനഃസ്ഥാപിക്കുന്നു...').then(res => {
+      STATE.adminUser = adminUser; STATE.pin = pin; STATE.adminData = res.data; STATE.lastSyncMs = Date.now();
+      safeSet('madrasa_pin_hash', hashPin(adminUser.toLowerCase() + '::' + pin));
       cacheAdminPayload(res.data);
       document.getElementById('publicSection').classList.add('hidden');
       document.getElementById('adminSection').classList.remove('hidden');
@@ -2147,9 +2184,12 @@
       saveSessionState();
       return;
     }
+    const lastU = safeGet('madrasa_last_admin_user') || '';
+    document.getElementById('adminUserInput').value = lastU;
     document.getElementById('pinInput').value = '';
+    document.getElementById('pinInput').type = 'password';
     openModal('pinModal');
-    setTimeout(() => { try { document.getElementById('pinInput').focus(); } catch (e) {} }, 120);
+    setTimeout(() => { try { (lastU ? document.getElementById('pinInput') : document.getElementById('adminUserInput')).focus(); } catch (e) {} }, 120);
   }
 
   function cacheAdminPayload(d) {
@@ -2171,21 +2211,60 @@
     }
   }
 
-  async function submitAdminLogin() {
-    const pin = document.getElementById('pinInput').value.trim();
-    if (!pin) return toast('PIN നൽകുക.');
+  function togglePassFieldVis(inputId) {
+    const inp = document.getElementById(inputId);
+    if (inp) inp.type = (inp.type === 'password') ? 'text' : 'password';
+  }
 
-    // Instant open if this device already verified this PIN & has cached data
+  function validateStrongAdminPasswordClient(pw) {
+    const p = String(pw || '');
+    if (p.length < 8) return 'കുറഞ്ഞത് 8 അക്ഷരങ്ങൾ വേണം.';
+    if (/\s/.test(p)) return 'സ്പേസ് അനുവദനീയമല്ല.';
+    if (!/[A-Za-z]/.test(p)) return 'ഇംഗ്ലീഷ് അക്ഷരം (A–z) വേണം.';
+    if (!/[0-9]/.test(p)) return 'അക്കം (0–9) വേണം.';
+    if (!/[^A-Za-z0-9]/.test(p)) return 'ചിഹ്നം (@ # $ ! % & *) വേണം.';
+    return '';
+  }
+
+  function updateAdminPwStrengthUI() {
+    const inp = document.getElementById('setNewPin');
+    const hint = document.getElementById('pwStrengthHint');
+    if (!inp || !hint) return;
+    const v = inp.value;
+    if (!v) {
+      hint.innerHTML = 'നിബന്ധന: കുറഞ്ഞത് <b>8 അക്ഷരങ്ങൾ</b> — ഇംഗ്ലീഷ് അക്ഷരം (A–z) + അക്കം (0–9) + ചിഹ്നം (@ # $ ! % & *) എന്നിവ നിർബന്ധം.';
+      hint.style.color = '#7f1d1d';
+      return;
+    }
+    const err = validateStrongAdminPasswordClient(v);
+    if (!err) {
+      hint.innerHTML = '✅ <b>ശക്തമായ പാസ്‌വേഡ് തയ്യാറാണ്!</b>';
+      hint.style.color = '#065f46';
+    } else {
+      hint.innerHTML = '⚠️ ' + esc(err);
+      hint.style.color = '#b91c1c';
+    }
+  }
+
+  async function submitAdminLogin() {
+    const username = document.getElementById('adminUserInput').value.trim();
+    const pin = document.getElementById('pinInput').value.trim();
+    if (!username) return toast('അഡ്മിൻ യൂസർനെയിം നൽകുക.');
+    if (!pin) return toast('അഡ്മിൻ പാസ്‌വേഡ് നൽകുക.');
+
+    const credHash = hashPin(username.toLowerCase() + '::' + pin);
+    // Instant open if this device already verified this Username + Password & has cached data
     let usedCache = false;
     try {
       const savedHash = safeGet('madrasa_pin_hash');
       const cachedAdminStr = safeGet('madrasa_admin_cache');
-      if (savedHash && savedHash === hashPin(pin) && cachedAdminStr) {
+      if (savedHash && savedHash === credHash && cachedAdminStr) {
         const cachedData = JSON.parse(cachedAdminStr);
         if (cachedData && cachedData.settings) {
           usedCache = true;
-          STATE.pin = pin; STATE.adminData = cachedData;
+          STATE.adminUser = username; STATE.pin = pin; STATE.adminData = cachedData;
           STATE.settingsDirty = false; STATE.ratesDirty = false;
+          safeSet('madrasa_last_admin_user', username);
           closeModal('pinModal', true);
           document.getElementById('publicSection').classList.add('hidden');
           document.getElementById('adminSection').classList.remove('hidden');
@@ -2195,16 +2274,16 @@
           saveSessionState();
           try { history.pushState({ appLayer: 'admin', tab: 'dash' }, ''); } catch (e) {}
           document.getElementById('syncStatusText').textContent = 'ക്ലൗഡിൽ നിന്ന് പുതുക്കുന്നു...';
-          apiCall('adminLogin', { pin }, '', true).then(res => {
-            if (STATE.pin !== pin) return;
+          apiCall('adminLogin', { username, pin }, '', true).then(res => {
+            if (STATE.pin !== pin || STATE.adminUser !== username) return;
             STATE.adminData = res.data; STATE.lastSyncMs = Date.now();
             cacheAdminPayload(res.data);
             hydrateAdminUI(true); startAppAutoSyncLoop();
           }).catch(err => {
-            if (err && String(err.message || '').includes('PIN')) {
+            if (err && (String(err.message || '').includes('PIN') || String(err.message || '').includes('പാസ്‌വേഡ്') || String(err.message || '').includes('യൂസർനെയിം'))) {
               safeDel('madrasa_pin_hash'); safeDel('madrasa_admin_cache');
               logoutAdmin();
-              toast('അഡ്മിൻ PIN മാറ്റിയിട്ടുണ്ട്. പുതിയ PIN നൽകി ലോഗിൻ ചെയ്യുക.');
+              toast('അഡ്മിൻ ലോഗിൻ വിവരങ്ങൾ മാറ്റിയിട്ടുണ്ട്. പുതിയ യൂസർനെയിമും പാസ്‌വേഡും നൽകി ലോഗിൻ ചെയ്യുക.');
             } else {
               document.getElementById('syncStatusText').textContent = 'ഓഫ്‌ലൈൻ കാഷ് (സിങ്ക് അമർത്തുക)';
             }
@@ -2216,10 +2295,11 @@
     if (usedCache) return;
 
     try {
-      const res = await apiCall('adminLogin', { pin }, 'അഡ്മിൻ പാനൽ തുറക്കുന്നു...');
-      STATE.pin = pin; STATE.adminData = res.data; STATE.lastSyncMs = Date.now();
+      const res = await apiCall('adminLogin', { username, pin }, 'അഡ്മിൻ പാനൽ തുറക്കുന്നു...');
+      STATE.adminUser = username; STATE.pin = pin; STATE.adminData = res.data; STATE.lastSyncMs = Date.now();
       STATE.settingsDirty = false; STATE.ratesDirty = false;
-      safeSet('madrasa_pin_hash', hashPin(pin));
+      safeSet('madrasa_last_admin_user', username);
+      safeSet('madrasa_pin_hash', credHash);
       cacheAdminPayload(res.data);
       closeModal('pinModal', true);
       document.getElementById('publicSection').classList.add('hidden');
@@ -2234,7 +2314,7 @@
   }
 
   function logoutAdmin() {
-    STATE.pin = ''; STATE.adminData = null; STATE.settingsDirty = false; STATE.ratesDirty = false;
+    STATE.adminUser = ''; STATE.pin = ''; STATE.adminData = null; STATE.settingsDirty = false; STATE.ratesDirty = false;
     STATE.activeTab = 'dash'; STATE.receiptModalOpen = false;
     clearSessionState();
     if (STATE.autoSyncTimer) clearInterval(STATE.autoSyncTimer);
@@ -2332,7 +2412,9 @@
       document.getElementById('setUpiId').value = d.settings.upiId || '';
       document.getElementById('setQrMode').value = d.settings.receiptQrMode || 'verify';
       document.getElementById('setSignLabel').value = d.settings.signLabel || 'അധികൃതരുടെ ഒപ്പ്';
+      const auEl = document.getElementById('setAdminUsername'); if (auEl) auEl.value = d.settings.adminUsername || STATE.adminUser || 'admin';
       document.getElementById('setNewPin').value = '';
+      updateAdminPwStrengthUI();
 
       STATE.centralLogoData = d.settings.logo || '';
       const lp = document.getElementById('setLogoPreview');
@@ -2583,6 +2665,7 @@
       collectedBy: r.collectedBy || 'Admin',
       remainingPending: Number(d.totalPending || 0),
       remainingMonths: (d.pendingMonthsAll || []).map(x => x.ym),
+      receiptSignature: d.receiptSignature || '',
       isPublicView: true
     };
     STATE.lastReceipt = recObj;
@@ -2631,7 +2714,8 @@
       qrCap.textContent = 'വെരിഫൈഡ് രസീത് QR';
     }
     const signImg = document.getElementById('rcSignImg');
-    if (s.signature) { signImg.src = s.signature; signImg.style.display = 'block'; } else signImg.style.display = 'none';
+    const sigSrc = r.isPublicView ? (r.receiptSignature || '') : (s.signature || '');
+    if (sigSrc) { signImg.src = sigSrc; signImg.style.display = 'block'; } else signImg.style.display = 'none';
     document.getElementById('rcSignLabel').textContent = s.signLabel || r.collectedBy || 'അധികൃതരുടെ ഒപ്പ്';
     STATE.receiptBlobCache = { key: '', blob: null };
     openModal('receiptModal', skipHistory);
@@ -3944,7 +4028,15 @@
   function clearCentralLogo() { STATE.centralLogoData = ''; STATE.settingsDirty = true; document.getElementById('setLogoPreview').style.display = 'none'; document.getElementById('setLogoFile').value = ''; }
 
   async function saveCentralSettings() {
+    const newUsername = (document.getElementById('setAdminUsername') ? document.getElementById('setAdminUsername').value : '').trim();
     const newPin = document.getElementById('setNewPin').value.trim();
+    if (newUsername && !/^[A-Za-z0-9._-]{4,30}$/.test(newUsername)) {
+      return toast('അഡ്മിൻ യൂസർനെയിം 4–30 ഇംഗ്ലീഷ് അക്ഷരങ്ങൾ/അക്കങ്ങൾ (സ്പേസ് ഇല്ലാതെ) ആയിരിക്കണം.');
+    }
+    if (newPin) {
+      const pwErr = validateStrongAdminPasswordClient(newPin);
+      if (pwErr) return toast('ശക്തമായ പാസ്‌വേഡ് നൽകുക: ' + pwErr);
+    }
     try {
       const res = await apiCall('saveSettings', {
         pin: STATE.pin,
@@ -3961,13 +4053,27 @@
         upiId: document.getElementById('setUpiId').value.trim(),
         receiptQrMode: document.getElementById('setQrMode').value,
         signLabel: document.getElementById('setSignLabel').value.trim(),
-        logo: STATE.centralLogoData, signature: STATE.signatureData, newPin: newPin,
+        logo: STATE.centralLogoData, signature: STATE.signatureData,
+        newUsername: newUsername, newPin: newPin,
         publicReceiptDownload: isPublicReceiptAllowed(),
         groupReminderTemplate: STATE.customTemplates.group || '',
         dueReminderTemplate: STATE.customTemplates.pending || '',
         monthlyReminderTemplate: STATE.customTemplates.all || ''
       }, 'സേവ് ചെയ്യുന്നു...');
-      if (newPin && newPin.length >= 4) { STATE.pin = newPin; safeSet('madrasa_pin_hash', hashPin(newPin)); saveSessionState(); }
+      let credChanged = false;
+      if (newUsername && newUsername !== STATE.adminUser) {
+        STATE.adminUser = newUsername;
+        safeSet('madrasa_last_admin_user', newUsername);
+        credChanged = true;
+      }
+      if (newPin) {
+        STATE.pin = newPin;
+        credChanged = true;
+      }
+      if (credChanged) {
+        safeSet('madrasa_pin_hash', hashPin(STATE.adminUser.toLowerCase() + '::' + STATE.pin));
+        saveSessionState();
+      }
       STATE.settingsDirty = false;
       toast(res.message); refreshAdminData(true);
     } catch (e) {}
