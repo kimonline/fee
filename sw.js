@@ -1,5 +1,5 @@
 /* KIM Fee Management System — PWA Service Worker */
-const CACHE_NAME = 'kim-fee-pwa-v23';
+const CACHE_NAME = 'kim-fee-pwa-v25';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -62,6 +62,18 @@ self.addEventListener('fetch', (event) => {
           return res;
         }).catch(() => cached);
         return cached || netFetch;
+      })
+    );
+  }
+});
+
+self.addEventListener('sync', (event) => {
+  if (event && event.tag === 'kim-offline-fee-sync') {
+    event.waitUntil(
+      self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+        list.forEach((client) => {
+          try { client.postMessage({ type: 'KIM_TRIGGER_OFFLINE_SYNC' }); } catch (e) {}
+        });
       })
     );
   }
